@@ -109,6 +109,14 @@
    "legenda": "legendas/refrigeracao3d.txt",
    "aprovado": true,
    "status": "publicado 25/11: https://www.instagram.com/reel/DgLI8MFIEEV/"
+  },
+  {
+   "nome": "carrossel-prompts-ia-eletricista",
+   "tipo": "carrossel",
+   "arquivo": "carrosseis/prompts-ia-eletricista/01.png a 09.png",
+   "legenda": "legendas/carrossel-prompts-ia.txt",
+   "aprovado": false,
+   "status": "criado 28/11; aguardando aprovação do dono. Antes de postar, alguém precisa responder os comentários ELÉTRICA (MyChatBot sem respostas)."
   }
  ]
 }

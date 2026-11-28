@@ -21,3 +21,6 @@ Referência: `kit/scenes3d/qdc3d.js` (26 mil visualizações, 591 salvamentos, 1
 - Gancho de 2 s: erro, perigo ou promessa ("Todo eletricista precisa saber ...").
 - Roteiro técnico sempre revisado pelo dono antes de postar (marcar o que for incerto).
 - Legenda no padrão QDC: 1ª linha de gancho, lista curta dos passos, "o segredo", UM pedido só, 5 hashtags do nicho, assinatura do @rhaylook.
+
+## Chamada final (28/11/2026)
+Use "Comenta <PALAVRA> que a gente te chama no direct" em carrosséis e Reels (ver `kit/TATICA-COMENTA-PALAVRA.md`). Só funciona se alguém responder rápido.
