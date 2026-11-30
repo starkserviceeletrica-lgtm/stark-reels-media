@@ -998,6 +998,7 @@
    "b": 4.1,
    "y": 235,
    "cls": "card",
+   "fx": "flipX",
    "html": "<div class=\"num\"><b>⚡</b>3 perguntas em 1 minuto</div><div class=\"ttl\"><span>Bate-bola</span> com Fabiano</div>"
   },
   {
@@ -1005,42 +1006,242 @@
    "b": 15.6,
    "y": 235,
    "cls": "card tight",
+   "fx": "flipX",
    "html": "<div class=\"num\"><b>01</b>pergunta</div><div class=\"q\">Tô começando na elétrica. Qual o melhor curso pra começar?</div>"
   },
   {
-   "a": 8.0,
+   "a": 8.1,
    "b": 15.6,
-   "y": 900,
-   "cls": "card",
-   "html": "<div class=\"num\"><b>✓</b>resposta</div><div class=\"chips\"><span class=\"chip acc\" data-t=\"8.1\">Elétrica Predial</span></div><div class=\"row\" data-t=\"10.0\"><div class=\"ico acc\">1</div><div>curso base, de entrada</div></div><div class=\"sub\" data-t=\"12.8\">dá base pra diversos outros cursos</div>"
+   "x": 545,
+   "w": 490,
+   "y": 880,
+   "cls": "card mini accb",
+   "fx": "pop",
+   "bob": true,
+   "ry": -16,
+   "html": "<div class=\"t big\"><span class=acc>Elétrica Predial</span></div><div class=\"s\">o curso base</div>"
+  },
+  {
+   "a": 10.0,
+   "b": 15.6,
+   "x": 40,
+   "w": 420,
+   "y": 960,
+   "cls": "card mini",
+   "fx": "flipY",
+   "from": -90,
+   "bob": true,
+   "phase": 1,
+   "ry": 16,
+   "html": "<div class=\"t\">curso de início</div>"
+  },
+  {
+   "a": 11.8,
+   "b": 15.6,
+   "x": 600,
+   "w": 430,
+   "y": 1110,
+   "cls": "card mini",
+   "fx": "flipY",
+   "bob": true,
+   "phase": 2,
+   "ry": -16,
+   "html": "<div class=\"t\">porta de entrada</div>"
+  },
+  {
+   "a": 12.8,
+   "b": 15.6,
+   "x": 50,
+   "w": 460,
+   "y": 1110,
+   "cls": "card mini",
+   "fx": "flipY",
+   "from": -90,
+   "bob": true,
+   "phase": 3,
+   "ry": 16,
+   "html": "<div class=\"t\">base pra outros cursos</div>"
   },
   {
    "a": 15.8,
    "b": 38.2,
    "y": 235,
    "cls": "card tight",
+   "fx": "flipX",
    "html": "<div class=\"num\"><b>02</b>pergunta</div><div class=\"q\">Já tenho Predial. Qual o próximo curso?</div>"
-  },
-  {
-   "a": 19.0,
-   "b": 38.2,
-   "y": 900,
-   "cls": "card",
-   "html": "<div class=\"num\"><b>✓</b>depois do Predial</div><div class=\"chips\"><span class=\"chip acc\" data-t=\"22.3\">Comandos Elétricos</span><span class=\"chip\" data-t=\"28.6\">Automação Residencial</span><span class=\"chip\" data-t=\"30.9\">Segurança Eletrônica</span><span class=\"chip\" data-t=\"32.7\">Refrigeração</span></div><div class=\"sub\" data-t=\"24.2\">Comandos: a parte de indústria, mais técnica</div>"
   },
   {
    "a": 38.4,
    "b": 54.1,
    "y": 235,
    "cls": "card tight",
+   "fx": "flipX",
    "html": "<div class=\"num\"><b>03</b>pergunta</div><div class=\"q\">Quero entrar na indústria. Qual curso fazer?</div>"
   },
   {
-   "a": 41.6,
+   "a": 43.8,
    "b": 54.1,
-   "y": 900,
-   "cls": "card",
-   "html": "<div class=\"num\"><b>✓</b>caminho da indústria</div><div class=\"chips\"><span class=\"chip\" data-t=\"43.8\">1º Comandos Elétricos</span></div><div class=\"sub\" data-t=\"45.9\">↓ a parte mais avançada</div><div class=\"chips\"><span class=\"chip acc\" data-t=\"48.6\">2º Automação Industrial</span></div>"
+   "x": 30,
+   "w": 470,
+   "y": 870,
+   "cls": "card mini",
+   "fx": "flipY",
+   "from": -90,
+   "bob": true,
+   "ry": 18,
+   "html": "<div class=\"t\">Comandos Elétricos</div><div class=\"s\">1º passo</div>"
+  },
+  {
+   "a": 45.9,
+   "b": 54.1,
+   "x": 0,
+   "w": 1080,
+   "y": 0,
+   "html": "<svg width=\"1080\" height=\"1300\" style=\"position:absolute;left:0;top:0;overflow:visible\"><path class=\"route\" data-a=\"45.9\" data-b=\"47.4\" d=\"M300 1000 C 330 1090, 560 1010, 740 1052\"/><path class=\"route\" data-a=\"47.2\" data-b=\"47.6\" d=\"M716 1030 L748 1054 L714 1074\"/><text data-t=\"46.3\" x=\"290\" y=\"1112\" fill=\"#fff\" font-size=\"30\" font-weight=\"700\" style=\"paint-order:stroke;stroke:#000;stroke-width:6px\">mais avançado</text></svg>"
+  },
+  {
+   "a": 48.6,
+   "b": 54.1,
+   "x": 555,
+   "w": 500,
+   "y": 1060,
+   "cls": "card mini accb",
+   "fx": "pop",
+   "bob": true,
+   "phase": 2,
+   "ry": -18,
+   "html": "<div class=\"t\"><span class=acc>Automação Industrial</span></div><div class=\"s\">2º passo</div>"
+  }
+ ],
+ "orbits": [
+  {
+   "a": 19.0,
+   "b": 38.2,
+   "cx": 540,
+   "cy": 1010,
+   "rx": 250,
+   "ry": 140,
+   "period": 12,
+   "items": [
+    {
+     "t": 22.3,
+     "html": "Comandos Elétricos<small>indústria, mais técnica</small>"
+    },
+    {
+     "t": 28.6,
+     "html": "Automação Residencial"
+    },
+    {
+     "t": 30.9,
+     "html": "Segurança Eletrônica"
+    },
+    {
+     "t": 32.7,
+     "html": "Refrigeração"
+    }
+   ]
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0.1,
+   "k": "whoosh",
+   "g": 0.7
+  },
+  {
+   "t": 0.45,
+   "k": "ding"
+  },
+  {
+   "t": 4.2,
+   "k": "whoosh",
+   "g": 0.6
+  },
+  {
+   "t": 4.4,
+   "k": "pop"
+  },
+  {
+   "t": 8.15,
+   "k": "ding",
+   "g": 0.9
+  },
+  {
+   "t": 10.05,
+   "k": "pop",
+   "g": 0.9
+  },
+  {
+   "t": 11.850000000000001,
+   "k": "pop",
+   "g": 0.9
+  },
+  {
+   "t": 12.850000000000001,
+   "k": "pop",
+   "g": 0.9
+  },
+  {
+   "t": 15.8,
+   "k": "whoosh",
+   "g": 0.6
+  },
+  {
+   "t": 16.0,
+   "k": "pop"
+  },
+  {
+   "t": 38.4,
+   "k": "whoosh",
+   "g": 0.6
+  },
+  {
+   "t": 38.6,
+   "k": "pop"
+  },
+  {
+   "t": 43.849999999999994,
+   "k": "pop",
+   "g": 0.9
+  },
+  {
+   "t": 48.65,
+   "k": "ding",
+   "g": 0.9
+  },
+  {
+   "t": 22.35,
+   "k": "ding",
+   "g": 0.8
+  },
+  {
+   "t": 28.650000000000002,
+   "k": "ding2",
+   "g": 0.8
+  },
+  {
+   "t": 30.95,
+   "k": "ding",
+   "g": 0.8
+  },
+  {
+   "t": 32.75,
+   "k": "ding2",
+   "g": 0.8
+  },
+  {
+   "t": 45.9,
+   "k": "whoosh",
+   "g": 0.6
+  },
+  {
+   "t": 55.55,
+   "k": "whoosh",
+   "g": 0.8
+  },
+  {
+   "t": 55.9,
+   "k": "ding2"
   }
  ],
  "end": {

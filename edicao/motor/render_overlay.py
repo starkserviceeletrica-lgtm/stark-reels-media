@@ -8,6 +8,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('spec'); ap.add_argument('video'); ap.add_argument('out')
 ap.add_argument('--max', type=float); ap.add_argument('--frames', help='só gera PNGs desses segundos (prévia)')
 ap.add_argument('--fps', type=int, default=30); ap.add_argument('--crf', type=int, default=25)
+ap.add_argument('--sfx', help='wav de efeitos (gerado por sfx.py) mixado sobre a voz'); ap.add_argument('--sfx-gain', type=float, default=0.55)
 ap.add_argument('--preset', default='medium'); ap.add_argument('--abr', default='128k')
 a = ap.parse_args()
 spec = json.load(open(a.spec)); here = os.path.dirname(os.path.abspath(__file__))
@@ -40,8 +41,9 @@ if a.frames:  # prévia: quadros compostos em PNG
 
 fc = (f'[0:v]{tone}fps={a.fps},scale=1080:1920:flags=lanczos,setsar=1,format=yuv420p[b];color=c=0x07070a:s=1080x1920:r={a.fps}:d={max(extra,.04)},format=yuv420p[c];[b][c]concat=n=2:v=1:a=0[v];'
       f'[v][1:v]overlay=format=auto,format=yuv420p[o];'
-      f'[0:a]loudnorm=I=-16:TP=-1.5:LRA=11,apad[a]')
-cmd = ['ffmpeg', '-v', 'error', '-y', '-i', a.video, '-f', 'image2pipe', '-framerate', str(a.fps), '-c:v', 'png', '-i', '-',
+      + (f'[0:a]loudnorm=I=-16:TP=-1.5:LRA=11,apad[va];[2:a]volume={a.sfx_gain},apad[sx];[va][sx]amix=inputs=2:normalize=0:duration=first[a]' if a.sfx else
+       f'[0:a]loudnorm=I=-16:TP=-1.5:LRA=11,apad[a]'))
+cmd = ['ffmpeg', '-v', 'error', '-y', '-i', a.video, '-f', 'image2pipe', '-framerate', str(a.fps), '-c:v', 'png', '-i', '-'] + (['-i', a.sfx] if a.sfx else []) + [
        '-filter_complex', fc, '-map', '[o]', '-map', '[a]', '-t', f'{total:.3f}',
        '-c:v', 'libx264', '-preset', a.preset, '-crf', str(a.crf), '-profile:v', 'high', '-r', str(a.fps),
        '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
