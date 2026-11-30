@@ -114,8 +114,8 @@
    "nome": "bate-bola-fabiano-3-perguntas",
    "arquivo": "videos/bate_bola.mp4",
    "legenda": "legendas/bate_bola.txt",
-   "aprovado": false,
-   "status": "editado 30/11, aguardando aprovação do dono"
+   "aprovado": true,
+   "status": "aprovado pelo dono em 30/11; postar"
   }
  ]
 }
