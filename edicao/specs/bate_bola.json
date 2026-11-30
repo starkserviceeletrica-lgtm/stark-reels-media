@@ -1,0 +1,1052 @@
+{
+ "capTop": 1290,
+ "words": [
+  {
+   "w": "Bate",
+   "s": 0.0,
+   "e": 0.7,
+   "key": true
+  },
+  {
+   "w": "bola",
+   "s": 0.7,
+   "e": 0.88,
+   "key": true
+  },
+  {
+   "w": "com",
+   "s": 0.84,
+   "e": 1.06,
+   "key": false
+  },
+  {
+   "w": "Fabiano",
+   "s": 1.06,
+   "e": 1.56,
+   "key": false
+  },
+  {
+   "w": "3",
+   "s": 1.56,
+   "e": 1.78,
+   "key": false
+  },
+  {
+   "w": "perguntas",
+   "s": 1.78,
+   "e": 2.22,
+   "key": false
+  },
+  {
+   "w": "em",
+   "s": 2.22,
+   "e": 2.4,
+   "key": false
+  },
+  {
+   "w": "1",
+   "s": 2.34,
+   "e": 2.52,
+   "key": false
+  },
+  {
+   "w": "minuto",
+   "s": 2.5,
+   "e": 2.94,
+   "key": false
+  },
+  {
+   "w": "rápido",
+   "s": 2.94,
+   "e": 3.16,
+   "key": false
+  },
+  {
+   "w": "rápido",
+   "s": 3.16,
+   "e": 3.48,
+   "key": false
+  },
+  {
+   "w": "rápido",
+   "s": 3.48,
+   "e": 4.18,
+   "key": false
+  },
+  {
+   "w": "Estou",
+   "s": 4.32,
+   "e": 4.5,
+   "key": false
+  },
+  {
+   "w": "iniciando",
+   "s": 4.48,
+   "e": 4.86,
+   "key": false
+  },
+  {
+   "w": "agora",
+   "s": 4.86,
+   "e": 5.1,
+   "key": false
+  },
+  {
+   "w": "na",
+   "s": 5.1,
+   "e": 5.28,
+   "key": false
+  },
+  {
+   "w": "área",
+   "s": 5.2,
+   "e": 5.38,
+   "key": false
+  },
+  {
+   "w": "de",
+   "s": 5.36,
+   "e": 5.54,
+   "key": false
+  },
+  {
+   "w": "elétrica",
+   "s": 5.54,
+   "e": 5.98,
+   "key": true
+  },
+  {
+   "w": "qual",
+   "s": 6.06,
+   "e": 6.24,
+   "key": false
+  },
+  {
+   "w": "o",
+   "s": 6.12,
+   "e": 6.3,
+   "key": false
+  },
+  {
+   "w": "melhor",
+   "s": 6.24,
+   "e": 6.5,
+   "key": false
+  },
+  {
+   "w": "curso",
+   "s": 6.5,
+   "e": 6.68,
+   "key": false
+  },
+  {
+   "w": "para",
+   "s": 6.62,
+   "e": 6.82,
+   "key": false
+  },
+  {
+   "w": "começar",
+   "s": 6.82,
+   "e": 7.44,
+   "key": false
+  },
+  {
+   "w": "Predial",
+   "s": 8.08,
+   "e": 8.6,
+   "key": true
+  },
+  {
+   "w": "elétrica",
+   "s": 8.76,
+   "e": 9.04,
+   "key": true
+  },
+  {
+   "w": "seja",
+   "s": 9.04,
+   "e": 9.24,
+   "key": false
+  },
+  {
+   "w": "predial",
+   "s": 9.24,
+   "e": 9.86,
+   "key": true
+  },
+  {
+   "w": "é",
+   "s": 9.88,
+   "e": 10.06,
+   "key": false
+  },
+  {
+   "w": "o",
+   "s": 9.96,
+   "e": 10.14,
+   "key": false
+  },
+  {
+   "w": "curso",
+   "s": 10.04,
+   "e": 10.28,
+   "key": false
+  },
+  {
+   "w": "base",
+   "s": 10.28,
+   "e": 10.72,
+   "key": true
+  },
+  {
+   "w": "é",
+   "s": 10.72,
+   "e": 10.9,
+   "key": false
+  },
+  {
+   "w": "o",
+   "s": 10.8,
+   "e": 10.98,
+   "key": false
+  },
+  {
+   "w": "curso",
+   "s": 10.86,
+   "e": 11.04,
+   "key": false
+  },
+  {
+   "w": "de",
+   "s": 11.02,
+   "e": 11.24,
+   "key": false
+  },
+  {
+   "w": "início",
+   "s": 11.24,
+   "e": 11.44,
+   "key": false
+  },
+  {
+   "w": "e",
+   "s": 11.44,
+   "e": 11.62,
+   "key": false
+  },
+  {
+   "w": "de",
+   "s": 11.56,
+   "e": 11.76,
+   "key": false
+  },
+  {
+   "w": "entrada",
+   "s": 11.76,
+   "e": 12.14,
+   "key": false
+  },
+  {
+   "w": "que",
+   "s": 12.34,
+   "e": 12.54,
+   "key": false
+  },
+  {
+   "w": "ele",
+   "s": 12.54,
+   "e": 12.84,
+   "key": false
+  },
+  {
+   "w": "dá",
+   "s": 12.84,
+   "e": 13.02,
+   "key": false
+  },
+  {
+   "w": "base",
+   "s": 13.02,
+   "e": 13.34,
+   "key": true
+  },
+  {
+   "w": "para",
+   "s": 13.34,
+   "e": 13.8,
+   "key": false
+  },
+  {
+   "w": "diversos",
+   "s": 13.8,
+   "e": 14.14,
+   "key": false
+  },
+  {
+   "w": "outros",
+   "s": 14.14,
+   "e": 14.44,
+   "key": false
+  },
+  {
+   "w": "cursos",
+   "s": 14.44,
+   "e": 15.12,
+   "key": false
+  },
+  {
+   "w": "Ok",
+   "s": 15.92,
+   "e": 16.24,
+   "key": false
+  },
+  {
+   "w": "já",
+   "s": 16.24,
+   "e": 16.44,
+   "key": false
+  },
+  {
+   "w": "tenho",
+   "s": 16.44,
+   "e": 16.62,
+   "key": false
+  },
+  {
+   "w": "predial",
+   "s": 16.58,
+   "e": 17.04,
+   "key": true
+  },
+  {
+   "w": "qual",
+   "s": 17.04,
+   "e": 17.22,
+   "key": false
+  },
+  {
+   "w": "seria",
+   "s": 17.22,
+   "e": 17.42,
+   "key": false
+  },
+  {
+   "w": "o",
+   "s": 17.42,
+   "e": 17.6,
+   "key": false
+  },
+  {
+   "w": "outro",
+   "s": 17.56,
+   "e": 17.74,
+   "key": false
+  },
+  {
+   "w": "curso",
+   "s": 17.72,
+   "e": 17.9,
+   "key": false
+  },
+  {
+   "w": "para",
+   "s": 17.86,
+   "e": 18.04,
+   "key": false
+  },
+  {
+   "w": "eu",
+   "s": 18.0,
+   "e": 18.18,
+   "key": false
+  },
+  {
+   "w": "realizar",
+   "s": 18.12,
+   "e": 18.48,
+   "key": false
+  },
+  {
+   "w": "Bem",
+   "s": 19.14,
+   "e": 19.32,
+   "key": false
+  },
+  {
+   "w": "para",
+   "s": 19.3,
+   "e": 19.48,
+   "key": false
+  },
+  {
+   "w": "quem",
+   "s": 19.44,
+   "e": 19.62,
+   "key": false
+  },
+  {
+   "w": "já",
+   "s": 19.56,
+   "e": 19.74,
+   "key": false
+  },
+  {
+   "w": "tem",
+   "s": 19.72,
+   "e": 19.9,
+   "key": false
+  },
+  {
+   "w": "predial",
+   "s": 19.84,
+   "e": 20.4,
+   "key": true
+  },
+  {
+   "w": "já",
+   "s": 20.4,
+   "e": 20.58,
+   "key": false
+  },
+  {
+   "w": "fez",
+   "s": 20.56,
+   "e": 20.74,
+   "key": false
+  },
+  {
+   "w": "predial",
+   "s": 20.68,
+   "e": 21.38,
+   "key": true
+  },
+  {
+   "w": "a",
+   "s": 21.4,
+   "e": 21.58,
+   "key": false
+  },
+  {
+   "w": "gente",
+   "s": 21.46,
+   "e": 21.64,
+   "key": false
+  },
+  {
+   "w": "indica",
+   "s": 21.64,
+   "e": 21.96,
+   "key": false
+  },
+  {
+   "w": "muito",
+   "s": 21.96,
+   "e": 22.28,
+   "key": false
+  },
+  {
+   "w": "comandos",
+   "s": 22.28,
+   "e": 22.64,
+   "key": true
+  },
+  {
+   "w": "elétricos",
+   "s": 22.64,
+   "e": 23.3,
+   "key": true
+  },
+  {
+   "w": "que",
+   "s": 23.48,
+   "e": 23.66,
+   "key": false
+  },
+  {
+   "w": "é",
+   "s": 23.52,
+   "e": 23.86,
+   "key": false
+  },
+  {
+   "w": "mais",
+   "s": 23.86,
+   "e": 24.1,
+   "key": false
+  },
+  {
+   "w": "a",
+   "s": 24.1,
+   "e": 24.28,
+   "key": false
+  },
+  {
+   "w": "parte",
+   "s": 24.18,
+   "e": 24.38,
+   "key": false
+  },
+  {
+   "w": "de",
+   "s": 24.38,
+   "e": 24.56,
+   "key": false
+  },
+  {
+   "w": "indústria",
+   "s": 24.56,
+   "e": 25.26,
+   "key": true
+  },
+  {
+   "w": "para",
+   "s": 25.3,
+   "e": 25.48,
+   "key": false
+  },
+  {
+   "w": "seguir",
+   "s": 25.44,
+   "e": 25.78,
+   "key": false
+  },
+  {
+   "w": "por",
+   "s": 25.78,
+   "e": 26.04,
+   "key": false
+  },
+  {
+   "w": "uma",
+   "s": 26.04,
+   "e": 26.24,
+   "key": false
+  },
+  {
+   "w": "área",
+   "s": 26.24,
+   "e": 26.68,
+   "key": false
+  },
+  {
+   "w": "mais",
+   "s": 26.68,
+   "e": 27.1,
+   "key": false
+  },
+  {
+   "w": "técnica",
+   "s": 27.1,
+   "e": 27.52,
+   "key": false
+  },
+  {
+   "w": "mas",
+   "s": 27.52,
+   "e": 27.96,
+   "key": false
+  },
+  {
+   "w": "também",
+   "s": 27.96,
+   "e": 28.28,
+   "key": false
+  },
+  {
+   "w": "temos",
+   "s": 28.28,
+   "e": 28.56,
+   "key": false
+  },
+  {
+   "w": "automação",
+   "s": 28.56,
+   "e": 29.14,
+   "key": true
+  },
+  {
+   "w": "residencial",
+   "s": 29.14,
+   "e": 30.18,
+   "key": true
+  },
+  {
+   "w": "temos",
+   "s": 30.48,
+   "e": 30.66,
+   "key": false
+  },
+  {
+   "w": "também",
+   "s": 30.48,
+   "e": 30.86,
+   "key": false
+  },
+  {
+   "w": "segurança",
+   "s": 30.86,
+   "e": 31.12,
+   "key": true
+  },
+  {
+   "w": "eletrônica",
+   "s": 31.12,
+   "e": 32.12,
+   "key": true
+  },
+  {
+   "w": "refrigeração",
+   "s": 32.66,
+   "e": 33.26,
+   "key": true
+  },
+  {
+   "w": "enfim",
+   "s": 33.34,
+   "e": 33.68,
+   "key": false
+  },
+  {
+   "w": "o",
+   "s": 33.7,
+   "e": 33.88,
+   "key": false
+  },
+  {
+   "w": "curso",
+   "s": 33.76,
+   "e": 33.94,
+   "key": false
+  },
+  {
+   "w": "é",
+   "s": 33.94,
+   "e": 34.12,
+   "key": false
+  },
+  {
+   "w": "Predial",
+   "s": 34.12,
+   "e": 34.82,
+   "key": true
+  },
+  {
+   "w": "-ideal",
+   "s": 34.82,
+   "e": 35.24,
+   "key": false
+  },
+  {
+   "w": "ele",
+   "s": 35.24,
+   "e": 35.42,
+   "key": false
+  },
+  {
+   "w": "dá",
+   "s": 35.34,
+   "e": 35.52,
+   "key": false
+  },
+  {
+   "w": "uma",
+   "s": 35.46,
+   "e": 35.66,
+   "key": false
+  },
+  {
+   "w": "base",
+   "s": 35.66,
+   "e": 35.92,
+   "key": true
+  },
+  {
+   "w": "para",
+   "s": 35.92,
+   "e": 36.1,
+   "key": false
+  },
+  {
+   "w": "você",
+   "s": 36.08,
+   "e": 36.28,
+   "key": false
+  },
+  {
+   "w": "fazer",
+   "s": 36.28,
+   "e": 36.46,
+   "key": false
+  },
+  {
+   "w": "qualquer",
+   "s": 36.44,
+   "e": 36.76,
+   "key": false
+  },
+  {
+   "w": "curso",
+   "s": 36.76,
+   "e": 36.96,
+   "key": false
+  },
+  {
+   "w": "da",
+   "s": 36.96,
+   "e": 37.18,
+   "key": false
+  },
+  {
+   "w": "Stark",
+   "s": 37.18,
+   "e": 37.66,
+   "key": true
+  },
+  {
+   "w": "Quero",
+   "s": 38.6,
+   "e": 38.84,
+   "key": false
+  },
+  {
+   "w": "ingressar",
+   "s": 38.84,
+   "e": 39.28,
+   "key": false
+  },
+  {
+   "w": "a",
+   "s": 39.28,
+   "e": 39.46,
+   "key": false
+  },
+  {
+   "w": "indústria",
+   "s": 39.38,
+   "e": 39.78,
+   "key": true
+  },
+  {
+   "w": "qual",
+   "s": 39.78,
+   "e": 39.96,
+   "key": false
+  },
+  {
+   "w": "o",
+   "s": 39.88,
+   "e": 40.06,
+   "key": false
+  },
+  {
+   "w": "melhor",
+   "s": 39.96,
+   "e": 40.16,
+   "key": false
+  },
+  {
+   "w": "curso",
+   "s": 40.16,
+   "e": 40.34,
+   "key": false
+  },
+  {
+   "w": "para",
+   "s": 40.32,
+   "e": 40.54,
+   "key": false
+  },
+  {
+   "w": "realizar",
+   "s": 40.54,
+   "e": 41.02,
+   "key": false
+  },
+  {
+   "w": "Aí",
+   "s": 41.84,
+   "e": 42.08,
+   "key": false
+  },
+  {
+   "w": "entrou",
+   "s": 42.08,
+   "e": 42.32,
+   "key": false
+  },
+  {
+   "w": "na",
+   "s": 42.32,
+   "e": 42.5,
+   "key": false
+  },
+  {
+   "w": "parte",
+   "s": 42.46,
+   "e": 42.68,
+   "key": false
+  },
+  {
+   "w": "de",
+   "s": 42.68,
+   "e": 42.86,
+   "key": false
+  },
+  {
+   "w": "indústria",
+   "s": 42.86,
+   "e": 43.18,
+   "key": true
+  },
+  {
+   "w": "a",
+   "s": 43.18,
+   "e": 43.36,
+   "key": false
+  },
+  {
+   "w": "gente",
+   "s": 43.24,
+   "e": 43.42,
+   "key": false
+  },
+  {
+   "w": "tem",
+   "s": 43.4,
+   "e": 43.6,
+   "key": false
+  },
+  {
+   "w": "o",
+   "s": 43.6,
+   "e": 43.78,
+   "key": false
+  },
+  {
+   "w": "comandos",
+   "s": 43.76,
+   "e": 44.08,
+   "key": true
+  },
+  {
+   "w": "elétricos",
+   "s": 44.08,
+   "e": 44.72,
+   "key": true
+  },
+  {
+   "w": "e",
+   "s": 45.2,
+   "e": 45.38,
+   "key": false
+  },
+  {
+   "w": "a",
+   "s": 45.36,
+   "e": 45.54,
+   "key": false
+  },
+  {
+   "w": "parte",
+   "s": 45.5,
+   "e": 45.68,
+   "key": false
+  },
+  {
+   "w": "mais",
+   "s": 45.68,
+   "e": 45.98,
+   "key": false
+  },
+  {
+   "w": "avançada",
+   "s": 45.98,
+   "e": 46.6,
+   "key": true
+  },
+  {
+   "w": "para",
+   "s": 46.62,
+   "e": 46.82,
+   "key": false
+  },
+  {
+   "w": "quem",
+   "s": 46.82,
+   "e": 47.08,
+   "key": false
+  },
+  {
+   "w": "já",
+   "s": 47.08,
+   "e": 47.32,
+   "key": false
+  },
+  {
+   "w": "fez",
+   "s": 47.32,
+   "e": 47.5,
+   "key": false
+  },
+  {
+   "w": "comandos",
+   "s": 47.48,
+   "e": 47.88,
+   "key": true
+  },
+  {
+   "w": "elétricos",
+   "s": 47.88,
+   "e": 48.28,
+   "key": true
+  },
+  {
+   "w": "vai",
+   "s": 48.34,
+   "e": 48.52,
+   "key": false
+  },
+  {
+   "w": "fazer",
+   "s": 48.36,
+   "e": 48.64,
+   "key": false
+  },
+  {
+   "w": "automação",
+   "s": 48.64,
+   "e": 49.38,
+   "key": true
+  },
+  {
+   "w": "industrial",
+   "s": 49.38,
+   "e": 50.0,
+   "key": true
+  },
+  {
+   "w": "e",
+   "s": 50.4,
+   "e": 50.6,
+   "key": false
+  },
+  {
+   "w": "aí",
+   "s": 50.6,
+   "e": 50.84,
+   "key": false
+  },
+  {
+   "w": "você",
+   "s": 50.84,
+   "e": 51.12,
+   "key": false
+  },
+  {
+   "w": "já",
+   "s": 51.12,
+   "e": 51.4,
+   "key": false
+  },
+  {
+   "w": "está",
+   "s": 51.4,
+   "e": 52.02,
+   "key": false
+  },
+  {
+   "w": "bem",
+   "s": 52.02,
+   "e": 52.46,
+   "key": false
+  },
+  {
+   "w": "hypado",
+   "s": 52.46,
+   "e": 52.9,
+   "key": false
+  },
+  {
+   "w": "aí",
+   "s": 52.9,
+   "e": 53.12,
+   "key": false
+  },
+  {
+   "w": "na",
+   "s": 53.12,
+   "e": 53.3,
+   "key": false
+  },
+  {
+   "w": "área",
+   "s": 53.24,
+   "e": 53.66,
+   "key": false
+  },
+  {
+   "w": "Obrigada",
+   "s": 54.26,
+   "e": 54.86,
+   "key": false
+  }
+ ],
+ "els": [
+  {
+   "a": 0.2,
+   "b": 4.1,
+   "y": 235,
+   "cls": "card",
+   "html": "<div class=\"num\"><b>⚡</b>3 perguntas em 1 minuto</div><div class=\"ttl\"><span>Bate-bola</span> com Fabiano</div>"
+  },
+  {
+   "a": 4.2,
+   "b": 15.6,
+   "y": 235,
+   "cls": "card tight",
+   "html": "<div class=\"num\"><b>01</b>pergunta</div><div class=\"q\">Tô começando na elétrica. Qual o melhor curso pra começar?</div>"
+  },
+  {
+   "a": 8.0,
+   "b": 15.6,
+   "y": 900,
+   "cls": "card",
+   "html": "<div class=\"num\"><b>✓</b>resposta</div><div class=\"chips\"><span class=\"chip acc\" data-t=\"8.1\">Elétrica Predial</span></div><div class=\"row\" data-t=\"10.0\"><div class=\"ico acc\">1</div><div>curso base, de entrada</div></div><div class=\"sub\" data-t=\"12.8\">dá base pra diversos outros cursos</div>"
+  },
+  {
+   "a": 15.8,
+   "b": 38.2,
+   "y": 235,
+   "cls": "card tight",
+   "html": "<div class=\"num\"><b>02</b>pergunta</div><div class=\"q\">Já tenho Predial. Qual o próximo curso?</div>"
+  },
+  {
+   "a": 19.0,
+   "b": 38.2,
+   "y": 900,
+   "cls": "card",
+   "html": "<div class=\"num\"><b>✓</b>depois do Predial</div><div class=\"chips\"><span class=\"chip acc\" data-t=\"22.3\">Comandos Elétricos</span><span class=\"chip\" data-t=\"28.6\">Automação Residencial</span><span class=\"chip\" data-t=\"30.9\">Segurança Eletrônica</span><span class=\"chip\" data-t=\"32.7\">Refrigeração</span></div><div class=\"sub\" data-t=\"24.2\">Comandos: a parte de indústria, mais técnica</div>"
+  },
+  {
+   "a": 38.4,
+   "b": 54.1,
+   "y": 235,
+   "cls": "card tight",
+   "html": "<div class=\"num\"><b>03</b>pergunta</div><div class=\"q\">Quero entrar na indústria. Qual curso fazer?</div>"
+  },
+  {
+   "a": 41.6,
+   "b": 54.1,
+   "y": 900,
+   "cls": "card",
+   "html": "<div class=\"num\"><b>✓</b>caminho da indústria</div><div class=\"chips\"><span class=\"chip\" data-t=\"43.8\">1º Comandos Elétricos</span></div><div class=\"sub\" data-t=\"45.9\">↓ a parte mais avançada</div><div class=\"chips\"><span class=\"chip acc\" data-t=\"48.6\">2º Automação Industrial</span></div>"
+  }
+ ],
+ "end": {
+  "t": 55.77,
+  "extra": 3.0,
+  "cta": "Fala com a gente<br>no <span>direct</span>",
+  "sub": "Stark Service · Vitória de Santo Antão – PE"
+ }
+}
