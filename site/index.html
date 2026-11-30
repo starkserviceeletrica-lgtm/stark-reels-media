@@ -354,6 +354,7 @@ footer nav a:hover{color:var(--fg)}
     <ul class="nav-links">
       <li><a href="#apostilas">Apostilas</a></li>
       <li><a href="#cursos">Cursos</a></li>
+      <li><a href="curso-energia-solar.html">Energia Solar</a></li>
       <li><a href="#sobre">Sobre</a></li>
       <li><a href="#historia">História</a></li>
       <li><a href="#diferenciais">Diferenciais</a></li>
@@ -367,6 +368,7 @@ footer nav a:hover{color:var(--fg)}
     <nav class="menu" id="menu" hidden aria-label="Menu">
       <a href="#apostilas">Apostilas</a>
       <a href="#cursos">Cursos</a>
+      <a href="curso-energia-solar.html">Energia Solar</a>
       <a href="#sobre">Sobre</a>
       <a href="#historia">História</a>
       <a href="#diferenciais">Diferenciais</a>
@@ -677,12 +679,12 @@ const COURSES = [
     duration:'120 horas', audience:'Técnicos, eletricistas e profissionais da indústria.',
     syllabus:['Introdução à automação e sistemas de controle','Programação de CLP (Ladder)','Sensores, atuadores e transdutores','IHM (Interface Homem Máquina)','Redes industriais e comunicação'],
     benefits:['Alta demanda no mercado industrial','Prática em bancadas com CLPs reais','Base para carreira em engenharia de automação'], photos:[] },
-  { slug:'energia-solar', name:'Energia Solar Fotovoltaica', icon:'sun', color:'#f28c12', short:'80 h',
-    card:'Dimensionamento, instalação e homologação de sistemas on-grid.',
-    about:'Curso completo para atuar no mercado de energia solar. Aprenda a dimensionar, instalar e homologar sistemas fotovoltaicos on-grid residenciais e comerciais.',
-    duration:'80 horas', audience:'Eletricistas, técnicos e empreendedores do setor solar.',
-    syllabus:['Fundamentos de energia solar fotovoltaica','Dimensionamento de sistemas on-grid','Instalação de módulos, inversores e proteções','Homologação junto à concessionária','Manutenção e monitoramento de sistemas'],
-    benefits:['Um dos mercados que mais cresce no Brasil','Prática com módulos e inversores reais','Preparação para abrir seu próprio negócio'], photos:[] },
+  { slug:'energia-solar', name:'Energia Solar', icon:'sun', color:'#f28c12', short:'80 h', page:'curso-energia-solar.html',
+    card:'Instalação na prática: do dimensionamento à homologação, focado no que você faz no telhado.',
+    about:'Curso direto ao ponto, focado no que você faz no telhado. Turmas de até 8 a 10 alunos, 100% presencial e com equipamento individual.',
+    duration:'80 horas', audience:'Eletricistas, técnicos de refrigeração e automação, e quem já trabalha com instalação e quer aprender o passo a passo do solar.',
+    syllabus:['Princípios básicos: como a luz vira energia elétrica, corrente contínua e alternada','Componentes do sistema: módulos, inversor, string box, estrutura, cabos e proteções','Leitura de projeto: diagrama unifilar','Dimensionamento: potência, quantidade de módulos e escolha do inversor','Instalação da estrutura no telhado, laje ou solo, com segurança','Montagem elétrica: strings, cabeamento CC e CA, proteções e aterramento','Comissionamento: medições, testes e configuração do inversor','Manutenção e defeitos comuns','Documentação e homologação junto à concessionária'],
+    benefits:['Montagem real: você monta e testa o sistema com as próprias mãos','Turma pequena, com acompanhamento de cada aluno','Foco em segurança no trabalho em altura e em eletricidade'], photos:[] },
   { slug:'refrigeracao', name:'Refrigeração e Climatização', icon:'snow', color:'#1f56e6', short:'100 h',
     card:'Split, VRF e refrigeração comercial com foco em prática.',
     about:'Formação em instalação e manutenção de sistemas de refrigeração e climatização, incluindo split, VRF e refrigeração comercial.',
@@ -775,7 +777,7 @@ function fill(c) {
     <div><h3>Por que fazer com a Stark</h3><ul class="checks">${c.benefits.map((b) => `<li>${CHECK}${esc(b)}</li>`).join('')}</ul></div>
     ${c.photos.length ? `<div><h3>Nossos alunos em ação</h3><div class="photos">${c.photos.map(([f, a]) => `<img src="img/${f}" alt="${esc(a)}" loading="lazy">`).join('')}</div></div>` : ''}
     <div class="sheet-cta"><p><strong>Pronto para começar?</strong> Fale agora com nossa equipe pelo WhatsApp e garanta sua vaga no curso de ${esc(c.name)}.</p>
-      <a class="btn btn-wa" href="${wa(`Olá! Quero garantir minha vaga no curso de ${c.name}.`)}" target="_blank" rel="noopener">Falar no WhatsApp · (81) 98374-7177</a></div>`;
+      <a class="btn btn-wa" href="${wa(`Olá! Quero garantir minha vaga no curso de ${c.name}.`)}" target="_blank" rel="noopener">Falar no WhatsApp · (81) 98374-7177</a>${c.page ? `<a class="btn btn-ghost" href="${c.page}">Ver a página completa do curso</a>` : ''}</div>`;
   body.scrollTop = 0;
 }
 
