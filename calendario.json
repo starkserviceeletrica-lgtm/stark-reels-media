@@ -109,6 +109,13 @@
    "legenda": "legendas/caminho_stark.txt",
    "aprovado": true,
    "status": "publicado 26/11 (Reel, share_to_feed false), media_id 17988102333105886"
+  },
+  {
+   "nome": "bate-bola-fabiano-3-perguntas",
+   "arquivo": "videos/bate_bola.mp4",
+   "legenda": "legendas/bate_bola.txt",
+   "aprovado": false,
+   "status": "editado 30/11, aguardando aprovação do dono"
   }
  ]
 }
