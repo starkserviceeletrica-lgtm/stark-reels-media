@@ -31,3 +31,7 @@ Leia o CLAUDE.md deste repositório e siga a seção "Rotina diária". Produza S
 - A sessão filha também gasta crédito (do modelo Opus).
 - A cota grátis da voz (cerca de 10 falas por dia por modelo) vale para qualquer sessão: sem plano pago, saem ~2 vídeos por dia.
 - A conversa atual continua no modelo que o dono escolheu; o dono não vê "a troca", só o resultado.
+
+
+## Um canal só (decisão do dono, 01/12/2026)
+O dono quer tudo neste chat. Sessões filhas só produzem, fazem commit/push e avisam; NÃO postam. Quando a filha terminar: conferir o vídeo no repositório (git fetch + checar o arquivo e o tamanho), mandar o vídeo e a legenda ao dono NESTE chat com SendUserFile, e arquivar a sessão filha com archive_session (só as que não têm pendência). Toda postagem sai daqui, depois do OK do dono.
