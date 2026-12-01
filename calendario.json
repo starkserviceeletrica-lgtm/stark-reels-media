@@ -116,13 +116,13 @@
    "legenda": "legendas/disjuntor-desarma3d.txt",
    "aprovado": false,
    "status": "em produção: roteiro aprovado 01/12; cena pronta; voz Orus (3.8): 7 de 9 falas em kit/audio_parcial/disjuntor3d, cota diária esgotou; termina quando a cota liberar (02/12 cedo)"
-   },
-   {
+  },
+  {
    "nome": "ar-pingando-3d",
    "arquivo": "videos/ar-pingando3d.mp4",
    "legenda": "legendas/ar-pingando3d.txt",
-   "aprovado": false,
-   "status": "em produção: cena e legenda prontas; voz Orus com 6 de 9 falas (kit/audio_parcial/ar-pingando3d), cota diária do Gemini esgotou em 01/12. Faltam as falas 7 a 9, render e MP4. Depois: pronto, aguardando o dono ver o vídeo."
+   "aprovado": true,
+   "status": "publicado 01/12 (media 18022551143950899)"
   }
  ]
 }
