@@ -1,0 +1,96 @@
+{
+ "title": "Refrigeração: ar-condicionado pingando (bancada)",
+ "voice": "Orus",
+ "model": "gemini-2.5-flash-preview-tts",
+ "pause_between_requests": 8,
+ "scene": "arpingando3d",
+ "pill": "Digita REFRIGERAÇÃO no direct",
+ "lines": [
+  {
+   "text": "Seu ar-condicionado está pingando? Pode ser normal, ou não.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "pingando": "pingando",
+    "normal0": "normal"
+   }
+  },
+  {
+   "text": "Pingando fora de casa é normal. Pingando dentro de casa, não é.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "fora": "fora",
+    "dentro": "dentro"
+   }
+  },
+  {
+   "text": "Passo um: desligue o aparelho na tomada ou no disjuntor.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "desligue": "desligue",
+    "tomada": "tomada",
+    "disjuntor": "disjuntor"
+   }
+  },
+  {
+   "text": "Passo dois: tire e lave o filtro. Filtro sujo atrapalha o ar, a serpentina forma gelo, e o gelo derrete e pinga.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "tire": "tire",
+    "lave": "lave",
+    "sujo": "sujo",
+    "atrapalha": "atrapalha",
+    "serpentina": "serpentina",
+    "gelo": "gelo",
+    "derrete": "derrete",
+    "pinga": "pinga"
+   }
+  },
+  {
+   "text": "Passo três: confira o dreno. Mangueira dobrada ou entupida não deixa a água sair.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "dreno": "dreno",
+    "dobrada": "dobrada",
+    "entupida": "entupida",
+    "sair": "sair"
+   }
+  },
+  {
+   "text": "Passo quatro: veja se o aparelho está nivelado, com uma leve descida para o lado do dreno.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "nivelado": "nivelado",
+    "descida": "descida",
+    "dreno4": "dreno"
+   }
+  },
+  {
+   "text": "Alerta: gás refrigerante é só com técnico. Se continuar pingando, chame um.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "alerta": "Alerta",
+    "gas": "gás",
+    "tecnico": "técnico",
+    "chame": "chame"
+   }
+  },
+  {
+   "text": "E o segredo? Quase sempre é filtro sujo ou dreno entupido.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "segredo": "segredo",
+    "filtro8": "filtro",
+    "dreno8": "dreno"
+   }
+  },
+  {
+   "text": "Digita REFRIGERAÇÃO no direct e adquira a apostila de Refrigeração.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "spoken": "Digita refrigeração no direct e adquira a apostila de refrigeração"
+  }
+ ],
+ "cards": [],
+ "fx": {},
+ "end_line": 8,
+ "scene_opts": {}
+}
