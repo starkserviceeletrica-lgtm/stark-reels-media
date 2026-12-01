@@ -1,0 +1,24 @@
+{
+ "title": "Disjuntor desarma sozinho 3D",
+ "voice": "Orus",
+ "model": "gemini-3.8-flash-tts",
+ "trim_instruction": true,
+ "pause_between_requests": 8,
+ "scene": "disjuntor3d",
+ "pill": "Digita ELÉTRICA no direct",
+ "lines": [
+  {"text": "Seu disjuntor desarma sozinho? Não troque por um maior.", "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:", "events": {"desarma": "desarma", "maior": "maior"}},
+  {"text": "Disjuntor maior deixa passar mais corrente do que o fio aguenta. O fio esquenta.", "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:", "events": {"corrente": "corrente", "aguenta": "aguenta", "esquenta": "esquenta"}},
+  {"text": "Passo um: veja quando desarma. Ao ligar um aparelho, ou com tudo desligado?", "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:", "events": {"p1": "Passo", "ligar": "ligar", "desligado": "desligado"}},
+  {"text": "Passo dois: desligue o disjuntor e desconecte os aparelhos desse circuito.", "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:", "events": {"p2": "Passo", "desligue": "desligue", "desconecte": "desconecte"}},
+  {"text": "Passo três: ligue um aparelho por vez. Desarmou com um só? O defeito é nele.", "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:", "events": {"p3": "Passo", "desarmou": "Desarmou", "defeito": "defeito"}},
+  {"text": "Desarma só com vários juntos? É sobrecarga. Desarma sem nada ligado? Chame um eletricista.", "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:", "events": {"varios": "vários", "sobrecarga": "sobrecarga", "nada": "nada", "chame": "Chame"}},
+  {"text": "Alerta: nunca abra o quadro nem mexa em fio com o disjuntor ligado.", "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:", "events": {"alerta": "Alerta", "abra": "abra", "mexa": "mexa"}},
+  {"text": "E o segredo? O disjuntor protege o fio, não o aparelho.", "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:", "events": {"segredo": "segredo", "protege": "protege", "aparelho": "aparelho"}},
+  {"text": "Digita ELÉTRICA no direct e adquira a apostila de Elétrica.", "spoken": "Digita elétrica no direct e adquira a apostila de elétrica", "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"}
+ ],
+ "cards": [],
+ "fx": {},
+ "end_line": 8,
+ "scene_opts": {}
+}

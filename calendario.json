@@ -109,6 +109,13 @@
    "legenda": "legendas/refrigeracao3d.txt",
    "aprovado": true,
    "status": "publicado 25/11: https://www.instagram.com/reel/DgLI8MFIEEV/"
+  },
+  {
+   "nome": "disjuntor-desarma3d",
+   "arquivo": "videos/disjuntor-desarma3d.mp4",
+   "legenda": "legendas/disjuntor-desarma3d.txt",
+   "aprovado": false,
+   "status": "em produção: roteiro aprovado 01/12; cena pronta; voz Orus (3.8): 7 de 9 falas em kit/audio_parcial/disjuntor3d, cota diária esgotou; termina quando a cota liberar (02/12 cedo)"
   }
  ]
 }
