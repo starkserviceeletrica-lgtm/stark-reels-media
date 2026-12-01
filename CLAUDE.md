@@ -35,3 +35,6 @@ Leia `kit/ESTILO-QDC.md` ANTES de criar qualquer cena ou roteiro. Os vídeos em 
 
 ## Voz fixa
 Todo vídeo novo usa a voz Orus (modelo gemini-3.1-flash-tts-preview), escolhida pelo dono em 24/11/2026. Detalhes em `.claude/skills/video-estilo-qdc/SKILL.md`.
+
+## Como falar com o dono (decisão dele, 02/12/2026)
+Mensagens curtas. Não narrar o que eu faço sozinho. Só avisar o que importa: (1) o que ficou pronto, em uma linha; (2) o que o dono PRECISA fazer, só o que é obrigatório e sem alternativa, numerado. Opções e explicações longas só se ele pedir.
