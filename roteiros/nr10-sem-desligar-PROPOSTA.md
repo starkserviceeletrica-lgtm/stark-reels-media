@@ -11,5 +11,5 @@ Tutorial: sequência de desenergização em 5 passos. ~45 s. Voz Orus. Cena: pai
 | 7 | Passo cinco: sinalize que o circuito está em serviço. | 5/5 SINALIZE |
 | 8 | Alerta: só profissional treinado e autorizado faz isso. E o segredo? O teste de tensão vem antes de qualquer toque. | ALERTA / O SEGREDO |
 | 9 | Digita NR10 no direct e adquira a apostila do Pacote NR. | capa do Pacote NR |
-Revisar (dono): ordem e texto dos passos (baseados na sequência de desenergização da NR-10) e a fala 2 (exceção do trabalho com energia).
+APROVADO pelo dono em 03/12/2026. Pontos que ele já viu: ordem e texto dos passos (baseados na sequência de desenergização da NR-10) e a fala 2 (exceção do trabalho com energia).
 Legenda: "Pode mexer na instalação sem desligar? A NR-10 responde. ⚡ A regra é desenergizar antes: seccionar, travar, testar, aterrar e sinalizar. Trabalho com energia só com procedimento e profissional autorizado. O teste de tensão vem antes de qualquer toque. Digita NR10 no direct para adquirir a apostila do Pacote NR. Vídeo criado por @rhaylook, da Stark Service. #nr10 #segurancadotrabalho #eletricista #segurancaeletrica #desenergizacao"
