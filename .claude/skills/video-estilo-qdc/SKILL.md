@@ -45,3 +45,6 @@ Antes de qualquer roteiro: escolher o gancho em `kit/BANCO-DE-GANCHOS.md` (texto
 
 ## Chamada final = apostila (decisão do dono, 28/11/2026)
 Não há curso online. A chamada final oferece a apostila: "Digita <PALAVRA> no direct e adquira a apostila de <tema>" (ELÉTRICA, REFRIGERAÇÃO, NR10, NR35, COMBO) com a capa da apostila no cartão final (kit/assets/apostila-nr35.png é o modelo; END_IMG e END_SUB no render3d.js). Nunca inventar preço, link ou prazo. Ver kit/FORMULA-VIRAL-QDC.md, seção 10.
+
+
+Atenção (03/12/2026): não colocar @rhaylook nem nome de pessoa nas legendas; o dono desativou a conta.

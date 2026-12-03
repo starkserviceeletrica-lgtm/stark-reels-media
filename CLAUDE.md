@@ -11,7 +11,7 @@ Você publica Reels/posts no Instagram `starkservice_cursos` (conector Windsor `
 6. Avise o dono com o link do Reel. Lembre: se aparecer na grade principal, ⋯ > "Remover da grade" (só no app).
 
 ## Regras
-- Vídeos criados pelo dono levam "Vídeo criado por @rhaylook, da Stark Service." na legenda; artes de datas comemorativas saem sem menção.
+- NÃO colocar menção a @rhaylook nem a nome de pessoa nas legendas (o dono desativou essa conta em 03/12/2026). A legenda termina na chamada e nas hashtags.
 - Artes (imagem): `create_image_post`. Reels: `create_video_post` com `share_to_feed false`.
 - Não invente dados da escola (preço, vagas, datas). Cursos: Elétrica Predial, Comandos Elétricos, Automação Residencial, Segurança Eletrônica, Refrigeração, NR-10 (+SEP), NR-35. Cidade: Vitória de Santo Antão, PE.
 - O assistente do MyChatBot responde "elétrica" no direct (plano em teste até 26/11/2026; precisa de plano pago).
@@ -26,7 +26,7 @@ Passo a passo de cada dia:
 3. Crie `spec` no formato de `kit/specs/*.json` (gancho nos 2 primeiros segundos, 3 a 6 passos, alerta, segredo, chamada final "Manda <PALAVRA> no direct"). Voz: `python3 kit/gen_audio.py <spec> <build>` (cota grátis ~10 falas/dia por modelo; se esgotar, avise o dono, não troque de modelo no meio do vídeo).
 4. Faça a cena 3D copiando a mais parecida de `kit/scenes3d/` (qdc3d = bancada com peças modulares; tomada3d = parede e tomada; refri3d = unidade de ar-condicionado). Estilo: peças realistas e sem marca, câmera afastada com closes só para ler rótulos, legenda de uma palavra por vez, marca d'água da Stark (logo completa).
 5. Confira uma folha de contato de 8 a 10 quadros antes de renderizar tudo. Renderize com `node kit/render3d.js <build>` (4 workers, 10 a 20 min; rode em background) e junte o áudio com ffmpeg (crf 25, <15 MB).
-6. Suba o vídeo em `videos/`, a legenda em `legendas/` (1 linha forte, 2 blocos curtos, uma chamada, 3 a 5 hashtags, "Vídeo criado por @rhaylook, da Stark Service."), atualize `calendario.json` e `cronograma.json` e faça o commit (git config user.name Claude, user.email noreply@anthropic.com).
+6. Suba o vídeo em `videos/`, a legenda em `legendas/` (1 linha forte, 2 blocos curtos, uma chamada, 3 a 5 hashtags, (sem menção a @rhaylook)), atualize `calendario.json` e `cronograma.json` e faça o commit (git config user.name Claude, user.email noreply@anthropic.com).
 7. Poste conforme a seção "Como postar" acima (checar duplicata, timeout não é falha) e avise o dono com o link.
 Nunca invente dado da escola, preço ou norma. Conteúdo técnico incerto: peça revisão ao dono.
 

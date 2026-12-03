@@ -20,4 +20,7 @@ Referência: `kit/scenes3d/qdc3d.js` (26 mil visualizações, 591 salvamentos, 1
 - Proibido vídeo só de "o que é" ou "tem como automatizar". Se o tema for conceito, mostre a aplicação passo a passo.
 - Gancho de 2 s: erro, perigo ou promessa ("Todo eletricista precisa saber ...").
 - Roteiro técnico sempre revisado pelo dono antes de postar (marcar o que for incerto).
-- Legenda no padrão QDC: 1ª linha de gancho, lista curta dos passos, "o segredo", UM pedido só, 5 hashtags do nicho, assinatura do @rhaylook.
+- Legenda no padrão QDC: 1ª linha de gancho, lista curta dos passos, "o segredo", UM pedido só, 5 hashtags do nicho.
+
+
+Atenção (03/12/2026): não colocar @rhaylook nem nome de pessoa nas legendas; o dono desativou a conta.
