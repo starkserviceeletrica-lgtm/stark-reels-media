@@ -1,0 +1,99 @@
+{
+ "title": "NR-10: pode mexer sem desligar? (bancada)",
+ "voice": "Orus",
+ "model": "gemini-3.1-flash-tts-preview",
+ "pause_between_requests": 8,
+ "scene": "nr10desliga3d",
+ "pill": "Digita NR10 no direct",
+ "lines": [
+  {
+   "text": "Pode mexer na instalação elétrica sem desligar? A NR-10 responde.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "spoken": "Pode mexer na instalação elétrica sem desligar? A ene érre dez responde.",
+   "events": {
+    "mexer": "mexer",
+    "desligar": "desligar",
+    "responde": "responde"
+   }
+  },
+  {
+   "text": "A regra é desenergizar antes. Trabalho com energia é exceção, só com procedimento e profissional autorizado.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "regra": "regra",
+    "desenergizar": "desenergizar",
+    "excecao": "exceção",
+    "procedimento": "procedimento",
+    "autorizado2": "autorizado"
+   }
+  },
+  {
+   "text": "Passo um: seccione, desligue o circuito.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "p1": "Passo",
+    "seccione": "seccione",
+    "desligue": "desligue"
+   }
+  },
+  {
+   "text": "Passo dois: impeça que alguém religue, com cadeado e etiqueta.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "p2": "Passo",
+    "religue": "religue",
+    "cadeado": "cadeado",
+    "etiqueta": "etiqueta"
+   }
+  },
+  {
+   "text": "Passo três: confirme com o detector que não há tensão.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "p3": "Passo",
+    "detector": "detector",
+    "tensao3": "tensão"
+   }
+  },
+  {
+   "text": "Passo quatro: faça o aterramento temporário e proteja o que continua energizado por perto.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "p4": "Passo",
+    "aterramento": "aterramento",
+    "proteja": "proteja",
+    "energizado": "energizado"
+   }
+  },
+  {
+   "text": "Passo cinco: sinalize que o circuito está em serviço.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "p5": "Passo",
+    "sinalize": "sinalize",
+    "servico": "serviço"
+   }
+  },
+  {
+   "text": "Alerta: só profissional treinado e autorizado faz isso. E o segredo? O teste de tensão vem antes de qualquer toque.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "alerta": "Alerta",
+    "treinado": "treinado",
+    "segredo": "segredo",
+    "teste": "teste",
+    "antes": "antes",
+    "toque": "toque"
+   }
+  },
+  {
+   "text": "Digita NR10 no direct e adquira a apostila do Pacote NR.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "spoken": "Digita ene érre dez no direct e adquira a apostila do pacote ene érre"
+  }
+ ],
+ "cards": [],
+ "fx": {},
+ "end_line": 8,
+ "scene_opts": {}
+}

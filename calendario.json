@@ -130,6 +130,13 @@
    "legenda": "legendas/benjamim3d.txt",
    "aprovado": false,
    "status": "pronto, aguardando o dono ver o vídeo"
+  },
+  {
+   "nome": "nr10-desliga-3d",
+   "arquivo": "videos/nr10-desliga3d.mp4",
+   "legenda": "legendas/nr10-desliga3d.txt",
+   "aprovado": false,
+   "status": "pronto, aguardando o dono ver o vídeo"
   }
  ]
 }
