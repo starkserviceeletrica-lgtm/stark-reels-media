@@ -31,8 +31,7 @@ y16=librosa.resample(y,orig_sr=sr,target_sr=16000);seg,_=wm.transcribe(y16,langu
 DIG={'1':'um','2':'dois','3':'tres','4':'quatro','5':'cinco'}
 ws=[(DIG.get(norm(w.word),norm(w.word)),w.start) for s in seg for w in s.words]
 starts=[];pos=0
-for i,l in enumerate(L):
-    tgt=''.join(norm(x) for x in l.get('spoken',l['text']).split()[:3])
+def acha(tgt,pos):
     best=None;bs=0
     for k in range(pos,len(ws)):
         cand='';m=k
@@ -40,6 +39,12 @@ for i,l in enumerate(L):
         sc=difflib.SequenceMatcher(None,cand[:len(tgt)],tgt).ratio()
         if sc>bs: bs=sc;best=k
         if sc>=0.85: best=k;break
+    return best,bs
+for i,l in enumerate(L):
+    pal=l.get('spoken',l['text']).split()
+    for n in (3,2):   # com 2 palavras quando a 3a é número (o Whisper escreve "220" em vez de "duzentos e vinte")
+        tgt=''.join(norm(x) for x in pal[:n]);best,bs=acha(tgt,pos)
+        if best is not None and bs>=0.7: break
     if best is None or bs<0.7: raise SystemExit(f'não achei o começo da fala {i}: {tgt} (melhor {bs:.2f}) palavras: {[w for w,_ in ws[:12]]}')
     starts.append(ws[best][1]);pos=best+1
 print('inícios (s):',[round(s,2) for s in starts])

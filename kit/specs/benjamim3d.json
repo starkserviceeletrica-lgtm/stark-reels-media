@@ -1,0 +1,118 @@
+{
+ "title": "Elétrica Predial: vários aparelhos no benjamim",
+ "voice": "Orus",
+ "model": "gemini-3.1-flash-tts-preview",
+ "pause_between_requests": 8,
+ "scene": "benjamim3d",
+ "pill": "Digita ELÉTRICA no direct",
+ "lines": [
+  {
+   "text": "Pode ligar vários aparelhos no benjamim? Pode esquentar e derreter a tomada.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "varios": "vários",
+    "aparelhos": "aparelhos",
+    "benjamim": "benjamim",
+    "esquentar": "esquentar",
+    "derreter": "derreter",
+    "tomada1": "tomada"
+   }
+  },
+  {
+   "text": "Passo um: veja a potência de cada aparelho. Ela está escrita na etiqueta, em watts.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "passo1": "Passo",
+    "potencia": "potência",
+    "cada": "cada",
+    "etiqueta": "etiqueta",
+    "watts2": "watts"
+   }
+  },
+  {
+   "text": "Passo dois: some a potência de tudo que vai ligado no mesmo benjamim.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "passo2": "Passo",
+    "some": "some",
+    "tudo": "tudo",
+    "mesmo": "mesmo"
+   }
+  },
+  {
+   "text": "Passo três: divida pela tensão. Watts divididos por volts dão a corrente, em amperes.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "passo3": "Passo",
+    "divida": "divida",
+    "tensao": "tensão",
+    "watts4": "Watts",
+    "volts4": "volts",
+    "corrente": "corrente",
+    "amperes4": "amperes"
+   }
+  },
+  {
+   "text": "Exemplo com duzentos e vinte volts: três mil e quinhentos watts dão quase dezesseis amperes.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "exemplo": "Exemplo",
+    "duzentos": "duzentos",
+    "volts5": "volts",
+    "tres": "três",
+    "quinhentos": "quinhentos",
+    "watts5": "watts",
+    "quase": "quase",
+    "dezesseis": "dezesseis",
+    "amperes5": "amperes"
+   }
+  },
+  {
+   "text": "Passo quatro: compare com o valor escrito na tomada. Passou? Tire um aparelho.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "passo4": "Passo",
+    "compare": "compare",
+    "valor": "valor",
+    "escrito": "escrito",
+    "passou": [
+     "Passou",
+     1
+    ],
+    "tire": "Tire"
+   }
+  },
+  {
+   "text": "Alerta: tomada quente, plástico mole ou cheiro de queimado? Desligue o disjuntor e chame um eletricista.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "alerta": "Alerta",
+    "quente": "quente",
+    "plastico": "plástico",
+    "cheiro": "cheiro",
+    "desligue": "Desligue",
+    "disjuntor": "disjuntor",
+    "eletricista": "eletricista"
+   }
+  },
+  {
+   "text": "E o segredo? O benjamim não aumenta a tomada, só divide o mesmo limite.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "segredo": "segredo",
+    "aumenta": "aumenta",
+    "divide": "divide",
+    "limite": "limite"
+   }
+  },
+  {
+   "text": "Digita ELÉTRICA no direct e adquira a apostila de Elétrica.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "spoken": "Digita elétrica no direct e adquira a apostila de elétrica"
+  }
+ ],
+ "cards": [],
+ "fx": {},
+ "end_line": 8,
+ "scene_opts": {}
+}

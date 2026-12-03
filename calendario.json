@@ -123,6 +123,13 @@
    "legenda": "legendas/ar-pingando3d.txt",
    "aprovado": true,
    "status": "publicado 01/12 (media 18022551143950899)"
+  },
+  {
+   "nome": "benjamim3d",
+   "arquivo": "videos/benjamim3d.mp4",
+   "legenda": "legendas/benjamim3d.txt",
+   "aprovado": false,
+   "status": "pronto, aguardando o dono ver o vídeo"
   }
  ]
 }
