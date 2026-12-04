@@ -53,14 +53,19 @@ if a.frames:  # prévia: compõe em HDR e mostra uma versão SDR só para confer
 
 fc = (f'[0:v]format=yuv420p10le,{TAGS},setsar=1[b0];'
       f'color=c=black:s={W}x{H}:r={fr}:d={max(extra, .04)},format=yuv420p10le,{TAGS},setsar=1[c];[b0][c]concat=n=2:v=1:a=0[b];'
-      + ov_chain('[1:v]') + f'[b][ov]overlay=format=yuv420p10,{TAGS}[o];'
-      + (f'[0:a]aresample=48000,apad[va];[2:a]volume={a.sfx_gain},apad[sx];[va][sx]amix=inputs=2:normalize=0:duration=first[a]'
-         if a.sfx else '[0:a]aresample=48000,apad[a]'))
+      + ov_chain('[1:v]') + f'[b][ov]overlay=format=yuv420p10,{TAGS}[o]'
+      )
+# áudio mixado antes, num WAV já com a duração final (no gráfico único o ffmpeg cortava o áudio no fim do vídeo original)
+amix_wav = a.out + '.audio.wav'
+afc = (f'[0:a]aresample=48000,apad=whole_dur={total:.3f}[va];[1:a]volume={a.sfx_gain},apad=whole_dur={total:.3f}[sx];'
+       f'[va][sx]amix=inputs=2:normalize=0:duration=first,atrim=0:{total:.3f}[a]' if a.sfx
+       else f'[0:a]aresample=48000,apad=whole_dur={total:.3f},atrim=0:{total:.3f}[a]')
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a.video] + (['-i', a.sfx] if a.sfx else [])
+               + ['-filter_complex', afc, '-map', '[a]', '-c:a', 'pcm_s24le', amix_wav], check=True)
 x265 = 'colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc:range=limited:repeat-headers=1'
 if a.maxrate: x265 += f':vbv-maxrate={int(a.maxrate.rstrip("M"))*1000}:vbv-bufsize={int(a.maxrate.rstrip("M"))*2000}'
 cmd = (['ffmpeg', '-v', 'error', '-y', '-i', a.video, '-f', 'image2pipe', '-framerate', fr, '-c:v', 'png', '-i', '-']
-       + (['-i', a.sfx] if a.sfx else [])
-       + ['-filter_complex', fc, '-map', '[o]', '-map', '[a]', '-t', f'{total:.3f}',
+       + ['-i', amix_wav, '-filter_complex', fc, '-map', '[o]', '-map', '2:a', '-t', f'{total:.3f}',
           '-c:v', 'libx265', '-pix_fmt', 'yuv420p10le', '-preset', a.preset, '-crf', str(a.crf), '-x265-params', x265,
           '-color_primaries', 'bt2020', '-color_trc', 'arib-std-b67', '-colorspace', 'bt2020nc', '-color_range', 'tv',
           '-tag:v', 'hvc1', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', a.out])
@@ -72,4 +77,4 @@ with sync_playwright() as p:
         ff.stdin.write(pg.screenshot(type='png', omit_background=True))
         if i % 300 == 0: print(f'{i}/{n}', flush=True)
     b.close()
-ff.stdin.close(); ff.wait(); print('ok', a.out, n, 'quadros', W, 'x', H, f'{fps:.2f} fps', 'rc', ff.returncode)
+ff.stdin.close(); ff.wait(); os.remove(amix_wav); print('ok', a.out, n, 'quadros', W, 'x', H, f'{fps:.2f} fps', 'rc', ff.returncode)
