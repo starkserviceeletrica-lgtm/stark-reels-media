@@ -1,0 +1,770 @@
+{
+ "capTop": 1330,
+ "words": [
+  {
+   "w": "Ai",
+   "s": 0.14,
+   "e": 0.32,
+   "key": false
+  },
+  {
+   "w": "meu",
+   "s": 0.3,
+   "e": 0.48,
+   "key": false
+  },
+  {
+   "w": "Deus",
+   "s": 0.44,
+   "e": 0.62,
+   "key": false
+  },
+  {
+   "w": "do",
+   "s": 0.62,
+   "e": 0.8,
+   "key": false
+  },
+  {
+   "w": "céu",
+   "s": 0.8,
+   "e": 0.98,
+   "key": false
+  },
+  {
+   "w": "um",
+   "s": 0.96,
+   "e": 1.22,
+   "key": false
+  },
+  {
+   "w": "parquinho",
+   "s": 1.22,
+   "e": 1.88,
+   "key": true
+  },
+  {
+   "w": "Que",
+   "s": 3.99,
+   "e": 4.39,
+   "key": false
+  },
+  {
+   "w": "parquinho",
+   "s": 4.39,
+   "e": 4.79,
+   "key": true
+  },
+  {
+   "w": "o",
+   "s": 4.79,
+   "e": 5.11,
+   "key": false
+  },
+  {
+   "w": "quê",
+   "s": 5.11,
+   "e": 5.39,
+   "key": false
+  },
+  {
+   "w": "menina",
+   "s": 5.39,
+   "e": 5.75,
+   "key": false
+  },
+  {
+   "w": "Isso",
+   "s": 5.79,
+   "e": 5.97,
+   "key": false
+  },
+  {
+   "w": "aí",
+   "s": 5.97,
+   "e": 6.15,
+   "key": false
+  },
+  {
+   "w": "é",
+   "s": 6.03,
+   "e": 6.21,
+   "key": false
+  },
+  {
+   "w": "uma",
+   "s": 6.13,
+   "e": 6.31,
+   "key": false
+  },
+  {
+   "w": "estrutura",
+   "s": 6.27,
+   "e": 6.57,
+   "key": false
+  },
+  {
+   "w": "da",
+   "s": 6.57,
+   "e": 6.81,
+   "key": false
+  },
+  {
+   "w": "gente",
+   "s": 6.81,
+   "e": 7.07,
+   "key": false
+  },
+  {
+   "w": "NR-35",
+   "s": 7.07,
+   "e": 8.25,
+   "key": true
+  },
+  {
+   "w": "Tu",
+   "s": 8.27,
+   "e": 8.45,
+   "key": false
+  },
+  {
+   "w": "acha",
+   "s": 8.41,
+   "e": 8.59,
+   "key": false
+  },
+  {
+   "w": "que",
+   "s": 8.53,
+   "e": 8.71,
+   "key": false
+  },
+  {
+   "w": "isso",
+   "s": 8.63,
+   "e": 8.81,
+   "key": false
+  },
+  {
+   "w": "aí",
+   "s": 8.75,
+   "e": 8.93,
+   "key": false
+  },
+  {
+   "w": "é",
+   "s": 8.77,
+   "e": 8.95,
+   "key": false
+  },
+  {
+   "w": "parquinho",
+   "s": 8.85,
+   "e": 9.41,
+   "key": true
+  },
+  {
+   "w": "É",
+   "s": 9.41,
+   "e": 9.65,
+   "key": false
+  },
+  {
+   "w": "pelo",
+   "s": 9.65,
+   "e": 9.83,
+   "key": false
+  },
+  {
+   "w": "amor",
+   "s": 9.69,
+   "e": 9.95,
+   "key": false
+  },
+  {
+   "w": "de",
+   "s": 9.95,
+   "e": 10.15,
+   "key": false
+  },
+  {
+   "w": "Deus",
+   "s": 10.15,
+   "e": 10.33,
+   "key": false
+  },
+  {
+   "w": "desce",
+   "s": 10.33,
+   "e": 10.59,
+   "key": false
+  },
+  {
+   "w": "daí",
+   "s": 10.59,
+   "e": 11.09,
+   "key": false
+  },
+  {
+   "w": "Tu",
+   "s": 11.17,
+   "e": 11.35,
+   "key": false
+  },
+  {
+   "w": "tá",
+   "s": 11.29,
+   "e": 11.47,
+   "key": false
+  },
+  {
+   "w": "sem",
+   "s": 11.43,
+   "e": 11.61,
+   "key": false
+  },
+  {
+   "w": "equipamento",
+   "s": 11.59,
+   "e": 12.31,
+   "key": true
+  },
+  {
+   "w": "Por",
+   "s": 12.33,
+   "e": 12.55,
+   "key": false
+  },
+  {
+   "w": "que",
+   "s": 12.55,
+   "e": 12.73,
+   "key": false
+  },
+  {
+   "w": "equipamento",
+   "s": 12.65,
+   "e": 13.41,
+   "key": true
+  },
+  {
+   "w": "Pra",
+   "s": 13.69,
+   "e": 13.87,
+   "key": false
+  },
+  {
+   "w": "que",
+   "s": 13.85,
+   "e": 14.03,
+   "key": false
+  },
+  {
+   "w": "saber",
+   "s": 13.97,
+   "e": 14.21,
+   "key": false
+  },
+  {
+   "w": "isso",
+   "s": 14.21,
+   "e": 14.57,
+   "key": false
+  },
+  {
+   "w": "Por",
+   "s": 14.57,
+   "e": 14.75,
+   "key": false
+  },
+  {
+   "w": "que",
+   "s": 14.75,
+   "e": 14.93,
+   "key": false
+  },
+  {
+   "w": "NR-35",
+   "s": 14.91,
+   "e": 15.77,
+   "key": true
+  },
+  {
+   "w": "Isso",
+   "s": 15.85,
+   "e": 16.09,
+   "key": false
+  },
+  {
+   "w": "aqui",
+   "s": 16.09,
+   "e": 16.35,
+   "key": false
+  },
+  {
+   "w": "é",
+   "s": 16.35,
+   "e": 17.11,
+   "key": false
+  },
+  {
+   "w": "pra",
+   "s": 17.11,
+   "e": 17.29,
+   "key": false
+  },
+  {
+   "w": "sua",
+   "s": 17.29,
+   "e": 17.47,
+   "key": false
+  },
+  {
+   "w": "segurança",
+   "s": 17.47,
+   "e": 18.09,
+   "key": true
+  },
+  {
+   "w": "A",
+   "s": 18.33,
+   "e": 18.51,
+   "key": false
+  },
+  {
+   "w": "NR-35",
+   "s": 18.45,
+   "e": 19.17,
+   "key": true
+  },
+  {
+   "w": "é",
+   "s": 19.17,
+   "e": 19.41,
+   "key": false
+  },
+  {
+   "w": "a",
+   "s": 19.41,
+   "e": 19.59,
+   "key": false
+  },
+  {
+   "w": "norma",
+   "s": 19.53,
+   "e": 19.73,
+   "key": false
+  },
+  {
+   "w": "regulamentadora",
+   "s": 19.73,
+   "e": 20.55,
+   "key": false
+  },
+  {
+   "w": "que",
+   "s": 20.55,
+   "e": 21.03,
+   "key": false
+  },
+  {
+   "w": "protege",
+   "s": 21.03,
+   "e": 21.31,
+   "key": false
+  },
+  {
+   "w": "você",
+   "s": 21.31,
+   "e": 21.75,
+   "key": false
+  },
+  {
+   "w": "dos",
+   "s": 21.75,
+   "e": 22.05,
+   "key": false
+  },
+  {
+   "w": "trabalhos",
+   "s": 22.05,
+   "e": 22.63,
+   "key": false
+  },
+  {
+   "w": "acima",
+   "s": 22.63,
+   "e": 22.95,
+   "key": false
+  },
+  {
+   "w": "de",
+   "s": 22.95,
+   "e": 23.15,
+   "key": false
+  },
+  {
+   "w": "dois",
+   "s": 23.15,
+   "e": 23.33,
+   "key": true
+  },
+  {
+   "w": "metros",
+   "s": 23.29,
+   "e": 23.47,
+   "key": true
+  },
+  {
+   "w": "de",
+   "s": 23.45,
+   "e": 23.63,
+   "key": false
+  },
+  {
+   "w": "altura",
+   "s": 23.59,
+   "e": 23.97,
+   "key": true
+  },
+  {
+   "w": "Dito",
+   "s": 24.15,
+   "e": 24.41,
+   "key": false
+  },
+  {
+   "w": "isso",
+   "s": 24.41,
+   "e": 24.87,
+   "key": false
+  },
+  {
+   "w": "desce",
+   "s": 25.01,
+   "e": 25.35,
+   "key": false
+  },
+  {
+   "w": "daí",
+   "s": 25.35,
+   "e": 25.61,
+   "key": false
+  },
+  {
+   "w": "que",
+   "s": 25.61,
+   "e": 25.79,
+   "key": false
+  },
+  {
+   "w": "tu",
+   "s": 25.67,
+   "e": 25.85,
+   "key": false
+  },
+  {
+   "w": "tá",
+   "s": 25.79,
+   "e": 25.97,
+   "key": false
+  },
+  {
+   "w": "sem",
+   "s": 25.85,
+   "e": 26.03,
+   "key": false
+  },
+  {
+   "w": "equipamento",
+   "s": 26.01,
+   "e": 26.69,
+   "key": true
+  },
+  {
+   "w": "Vixe",
+   "s": 26.89,
+   "e": 27.35,
+   "key": false
+  },
+  {
+   "w": "depois",
+   "s": 27.35,
+   "e": 27.63,
+   "key": false
+  },
+  {
+   "w": "disso",
+   "s": 27.63,
+   "e": 27.81,
+   "key": false
+  },
+  {
+   "w": "eu",
+   "s": 27.79,
+   "e": 27.97,
+   "key": false
+  },
+  {
+   "w": "vou",
+   "s": 27.87,
+   "e": 28.05,
+   "key": false
+  },
+  {
+   "w": "até",
+   "s": 28.01,
+   "e": 28.27,
+   "key": false
+  },
+  {
+   "w": "descer",
+   "s": 28.27,
+   "e": 28.73,
+   "key": false
+  },
+  {
+   "w": "Isso",
+   "s": 28.99,
+   "e": 29.23,
+   "key": false
+  },
+  {
+   "w": "Você",
+   "s": 30.39,
+   "e": 30.87,
+   "key": false
+  },
+  {
+   "w": "quer",
+   "s": 30.87,
+   "e": 31.11,
+   "key": false
+  },
+  {
+   "w": "aprender",
+   "s": 31.11,
+   "e": 31.37,
+   "key": false
+  },
+  {
+   "w": "a",
+   "s": 31.37,
+   "e": 31.55,
+   "key": false
+  },
+  {
+   "w": "NR-35",
+   "s": 31.49,
+   "e": 32.13,
+   "key": true
+  },
+  {
+   "w": "e",
+   "s": 32.13,
+   "e": 32.73,
+   "key": false
+  },
+  {
+   "w": "tem",
+   "s": 32.73,
+   "e": 32.91,
+   "key": false
+  },
+  {
+   "w": "uma",
+   "s": 32.89,
+   "e": 33.07,
+   "key": false
+  },
+  {
+   "w": "segurança",
+   "s": 33.03,
+   "e": 33.25,
+   "key": true
+  },
+  {
+   "w": "melhor",
+   "s": 33.25,
+   "e": 33.91,
+   "key": false
+  },
+  {
+   "w": "Vem",
+   "s": 34.37,
+   "e": 34.55,
+   "key": false
+  },
+  {
+   "w": "pra",
+   "s": 34.47,
+   "e": 34.65,
+   "key": false
+  },
+  {
+   "w": "Stark",
+   "s": 34.63,
+   "e": 34.83,
+   "key": true
+  },
+  {
+   "w": "Service",
+   "s": 34.83,
+   "e": 35.25,
+   "key": true
+  }
+ ],
+ "els": [
+  {
+   "a": 0.9,
+   "b": 3.9,
+   "y": 250,
+   "cls": "card",
+   "fx": "flipX",
+   "html": "<div class=\"ttl\" style=\"font-size:72px\">Um <span>parquinho</span>? 🤔</div>"
+  },
+  {
+   "a": 7.05,
+   "b": 10.9,
+   "x": 40,
+   "w": 430,
+   "y": 800,
+   "cls": "card mini accb",
+   "fx": "pop",
+   "bob": true,
+   "ry": 16,
+   "html": "<div class=\"t big\"><span class=acc>NR-35</span></div><div class=\"s\">trabalho em altura</div>"
+  },
+  {
+   "a": 11.2,
+   "b": 14.4,
+   "x": 60,
+   "w": 520,
+   "y": 1040,
+   "cls": "card mini accb",
+   "fx": "pop",
+   "bob": true,
+   "ry": 14,
+   "html": "<div class=\"t\"><span class=acc>⚠️ sem equipamento</span></div>"
+  },
+  {
+   "a": 17.1,
+   "b": 18.2,
+   "x": 230,
+   "w": 620,
+   "y": 1040,
+   "cls": "card mini",
+   "fx": "flipY",
+   "bob": true,
+   "html": "<div class=\"t\">✅ é pra sua segurança</div>"
+  },
+  {
+   "a": 18.35,
+   "b": 24.1,
+   "y": 1000,
+   "cls": "card",
+   "fx": "flipX",
+   "html": "<div class=\"num\"><b>NR-35</b>norma regulamentadora</div><div class=\"row\" data-t=\"21.0\"><div class=\"ico acc\">🛡</div><div>protege quem trabalha em altura</div></div><div class=\"row\" data-t=\"22.6\"><div class=\"ico acc\">↕</div><div>acima de <span class=\"acc\">2 metros</span></div></div>"
+  },
+  {
+   "a": 22.5,
+   "b": 24.1,
+   "x": 0,
+   "w": 1080,
+   "y": 0,
+   "html": "<svg width=\"1080\" height=\"1000\" style=\"position:absolute;left:0;top:0;overflow:visible\"><path class=\"route\" data-a=\"22.6\" data-b=\"23.3\" d=\"M90 960 L90 600\"/><path class=\"route\" data-a=\"22.60\" data-b=\"22.70\" d=\"M90 960 L135 960\"/><path class=\"route\" data-a=\"22.72\" data-b=\"22.82\" d=\"M90 900 L120 900\"/><path class=\"route\" data-a=\"22.84\" data-b=\"22.94\" d=\"M90 840 L135 840\"/><path class=\"route\" data-a=\"22.96\" data-b=\"23.06\" d=\"M90 780 L120 780\"/><path class=\"route\" data-a=\"23.08\" data-b=\"23.18\" d=\"M90 720 L135 720\"/><path class=\"route\" data-a=\"23.20\" data-b=\"23.30\" d=\"M90 660 L120 660\"/><path class=\"route\" data-a=\"23.32\" data-b=\"23.42\" d=\"M90 600 L135 600\"/><text data-t=\"23.15\" x=\"70\" y=\"575\" fill=\"#FFC21A\" font-size=\"56\" font-weight=\"800\" style=\"paint-order:stroke;stroke:#000;stroke-width:8px\">2 m</text></svg>"
+  },
+  {
+   "a": 25.6,
+   "b": 27.0,
+   "x": 60,
+   "w": 520,
+   "y": 1040,
+   "cls": "card mini accb",
+   "fx": "pop",
+   "bob": true,
+   "ry": 14,
+   "html": "<div class=\"t\"><span class=acc>⚠️ sem equipamento</span></div>"
+  },
+  {
+   "a": 30.4,
+   "b": 36.5,
+   "y": 1000,
+   "cls": "card",
+   "fx": "flipX",
+   "html": "<div class=\"num\"><b>⚡</b>curso de NR-35</div><div class=\"ttl\" style=\"font-size:58px\">Quer aprender<br>com <span>segurança</span>?</div><div class=\"row\" data-t=\"34.4\"><img src=\"logo.png\" style=\"height:64px\"><div>vem pra <span class=\"acc\">Stark Service</span></div></div>"
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0.9,
+   "k": "whoosh",
+   "g": 0.6
+  },
+  {
+   "t": 1.15,
+   "k": "pop"
+  },
+  {
+   "t": 7.1,
+   "k": "ding"
+  },
+  {
+   "t": 11.25,
+   "k": "pop",
+   "g": 0.9
+  },
+  {
+   "t": 11.3,
+   "k": "click"
+  },
+  {
+   "t": 17.15,
+   "k": "pop",
+   "g": 0.8
+  },
+  {
+   "t": 18.35,
+   "k": "whoosh",
+   "g": 0.6
+  },
+  {
+   "t": 21.05,
+   "k": "pop",
+   "g": 0.7
+  },
+  {
+   "t": 22.65,
+   "k": "ding2"
+  },
+  {
+   "t": 25.65,
+   "k": "pop",
+   "g": 0.9
+  },
+  {
+   "t": 30.4,
+   "k": "whoosh",
+   "g": 0.6
+  },
+  {
+   "t": 34.45,
+   "k": "ding"
+  },
+  {
+   "t": 36.4,
+   "k": "whoosh",
+   "g": 0.8
+  },
+  {
+   "t": 36.75,
+   "k": "ding2"
+  }
+ ],
+ "end": {
+  "t": 36.59,
+  "extra": 3.0,
+  "cta": "Fala com a gente<br>no <span>direct</span>",
+  "sub": "Stark Service · Vitória de Santo Antão – PE"
+ }
+}
