@@ -4,3 +4,4 @@ edicao/saida/*_HQ.mp4
 
 # saídas HDR 4K (grandes)
 edicao/saida/*_HDR.mov
+edicao/saida/*.audio.wav
