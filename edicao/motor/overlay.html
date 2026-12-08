@@ -40,6 +40,11 @@ svg path.ghost{fill:none;stroke:rgba(255,255,255,.18);stroke-width:7;stroke-dash
 #end .sub{font-size:38px;opacity:.7;text-align:center}
 </style></head><body><div id="root"></div><div id="cap"></div><img id="wm" src="logo.png">
 <div id="end"><img src="logo.png"><div class="cta"></div><div class="sub"></div></div>
+<div id="endA" style="position:absolute;inset:0;display:none;background:radial-gradient(circle at 50% 46%,#1c0b0e 0%,#07070a 62%)">
+ <div class="lg" style="position:absolute;left:90px;top:780px;width:900px;height:293px">
+  <img class="L" src="prec_letras.png" style="position:absolute;left:0;top:0;width:900px">
+  <div class="D" style="position:absolute;left:801px;top:66px;width:98px;height:98px;border-radius:50%;background:#ec1c24;box-shadow:0 0 50px rgba(236,28,36,.75)"></div>
+  <img class="T" src="prec_frase.png" style="position:absolute;left:0;top:240px;width:900px"></div></div>
 <script>
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const back=t=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)};
@@ -53,6 +58,7 @@ window.init=function(spec){S=spec;const root=document.getElementById('root');
   E.push({d,o,kids,paths,dots})});
  // anel 3D: itens girando em volta da pessoa (o lado de trás fica menor, apagado e desfocado)
  (S.orbits||[]).forEach(o=>{const items=o.items.map((it,i)=>{const d=document.createElement('div');d.className='orb chip'+(it.acc?' acc':'');d.innerHTML=it.html;root.appendChild(d);return{d,it,i}});O.push({o,items})});
+ if(S.wm){const w=document.getElementById('wm');w.src=S.wm;if(S.wmW)w.style.width=S.wmW+'px'}
  if(S.capTop)document.getElementById('cap').style.top=S.capTop+'px';
  if(S.end){const e=document.getElementById('end');e.querySelector('.cta').innerHTML=S.end.cta;e.querySelector('.sub').textContent=S.end.sub||''}
 };
@@ -82,9 +88,19 @@ window.setT=function(t){
    d.style.zIndex=Math.round(dep*100);d.style.filter=`blur(${(1-dep)*2.2}px)`;
    d.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) perspective(900px) rotateY(${-Math.cos(ang)*28}deg) scale(${sc})`;});
  });
+ document.querySelectorAll('.blink').forEach(b=>b.style.opacity=Math.floor(t*2)%2?.15:1);  // REC piscando
  const cp=document.getElementById('cap');let cur=null;(S.words||[]).forEach(w=>{if(t>=w.s&&t<w.e)cur=w});
  if(cur){cp.textContent=cur.w;cp.className=cur.key?'key':'';cp.style.display='block'}else cp.style.display='none';
- const endOn=S.end&&t>=S.end.t;document.getElementById('end').style.display=endOn?'flex':'none';
- document.getElementById('wm').style.display=endOn?'none':'block';
+ const endOn=S.end&&t>=S.end.t;document.getElementById('end').style.display=endOn&&!S.end.anim?'flex':'none';
+ // final animado da logo (PREC): fundo entra, letras "batem" desfocando, ponto vermelho estoura e pisca como REC, frase revela
+ const A=document.getElementById('endA');
+ if(S.end&&S.end.anim&&endOn){const u=t-S.end.t;A.style.display='block';A.style.opacity=clamp(u/.35);
+  const p=clamp((u-.2)/.7),q=clamp((u-.95)/.45),w=clamp((u-1.25)/.6);
+  A.querySelector('.lg').style.transform=`scale(${1+.035*Math.max(0,u-.9)})`;
+  const L=A.querySelector('.L');L.style.opacity=clamp(p*2);L.style.transform=`scale(${1+.55*(1-ease(p))})`;L.style.filter=`blur(${(1-p)*26}px)`;
+  const D=A.querySelector('.D');D.style.transform=`scale(${q>0?back(q):0})`;D.style.opacity=u>1.7&&Math.floor((u-1.7)/.42)%2?.2:1;
+  const T=A.querySelector('.T');T.style.clipPath=`inset(0 ${(1-ease(w))*100}% 0 0)`;T.style.transform=`translateY(${(1-ease(w))*14}px)`;
+ }else A.style.display='none';
+ document.getElementById('wm').style.display=(endOn||S.noWm)?'none':'block';
 };
 </script></body></html>
