@@ -137,6 +137,13 @@
    "legenda": "legendas/nr10-desliga3d.txt",
    "aprovado": true,
    "status": "enviado 03/12 ~22h UTC com timeout: conferir no perfil antes de repetir"
+  },
+  {
+   "nome": "paralelo3d",
+   "arquivo": "videos/paralelo3d.mp4",
+   "legenda": "legendas/paralelo3d.txt",
+   "aprovado": false,
+   "status": "pronto, aguardando o dono ver o vídeo"
   }
  ]
 }

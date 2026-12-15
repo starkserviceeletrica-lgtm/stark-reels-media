@@ -47,7 +47,7 @@ if(window.LOOP_END&&window.END_IMG){Object.assign($('endimg').style,{left:'650px
 const KEYS=(SC.keywords||[]).map(w=>w.toLowerCase());
 const norm=w=>w.toLowerCase().replace(/[^a-zà-ú0-9]/gi,'');
 function render(tn){
- ctx.tn=tn;ctx.vig=0;ctx.shake=0;ctx.flash=[];
+ ctx.tn=tn;ctx.vig=0;ctx.shake=0;ctx.flash=[];ctx.capHide=false;
  SC.render(ctx);
  // tremor
  if(ctx.shake>0){camera.position.x+=Math.sin(tn*90)*0.01*ctx.shake;camera.position.y+=Math.cos(tn*77)*0.01*ctx.shake}
@@ -57,7 +57,7 @@ function render(tn){
  const words=TL.SUBS[li].split(' '),kw=TL.KW[li];let k=0;while(k<words.length-1&&tn>=kw[k+1])k++;
  const w=words[k],key=KEYS.includes(norm(w)),since=tn-kw[k];
  const cap=$('cap');cap.textContent=w;cap.style.fontSize=(w.length>10?Math.floor(128*10/w.length):128)+'px';cap.style.color=key?'#ffc400':'#fff';
- const on=tn>=0.05&&tn<(LOOP?tFin-0.25:tEnd-0.05);cap.style.opacity=on?1:0;cap.style.transform=`scale(${0.82+0.18*eob(since/0.16)})`;
+ const on=tn>=0.05&&tn<(LOOP?tFin-0.25:tEnd-0.05)&&!ctx.capHide;cap.style.opacity=on?1:0;cap.style.transform=`scale(${0.82+0.18*eob(since/0.16)})`;
  $('title').style.opacity=SC.title?(seg(tn,0.1,0.5)*(1-seg(tn,TF-0.4,TF-0.05))):0;
  $('wm').style.opacity=(HAS&&BR!=='none')?0.9*Math.min(seg(tn,0.3,0.8),1-seg(tn,TF-0.4,TF-0.05)):0;
  // marca no topo

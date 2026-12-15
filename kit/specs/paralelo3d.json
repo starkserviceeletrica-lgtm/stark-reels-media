@@ -1,0 +1,120 @@
+{
+ "title": "Elétrica Predial: interruptor paralelo",
+ "voice": "Orus",
+ "model": "gemini-3.1-flash-tts-preview",
+ "pause_between_requests": 8,
+ "scene": "paralelo3d",
+ "pill": "Digita ELÉTRICA no direct",
+ "gap_after": {
+  "0": 3.0
+ },
+ "lines": [
+  {
+   "text": "Uma lâmpada, dois interruptores. Tu liga isso sem olhar o esquema? Pausa e tenta.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "lampada0": "lâmpada",
+    "dois0": "dois",
+    "interruptores0": "interruptores",
+    "esquema": "esquema",
+    "pausa": "Pausa",
+    "tenta": "tenta"
+   }
+  },
+  {
+   "text": "Cada interruptor tem três bornes: um comum e dois retornos.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "cada": "Cada",
+    "bornes": "bornes",
+    "comum1": "comum",
+    "dois1": "dois",
+    "retornos1": "retornos"
+   }
+  },
+  {
+   "text": "Passo um: a fase entra no comum do primeiro interruptor.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "passo1": "Passo",
+    "fase2": "fase",
+    "entra": "entra",
+    "comum2": "comum",
+    "primeiro": "primeiro"
+   }
+  },
+  {
+   "text": "Passo dois: dois fios ligam os retornos de um interruptor aos retornos do outro.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "passo2": "Passo",
+    "fios3": "fios",
+    "ligam": "ligam",
+    "retornos3a": "retornos",
+    "retornos3b": [
+     "retornos",
+     1
+    ],
+    "outro": "outro"
+   }
+  },
+  {
+   "text": "Passo três: o comum do segundo interruptor leva o retorno até a lâmpada.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "passo3": "Passo",
+    "comum4": "comum",
+    "segundo": "segundo",
+    "leva": "leva",
+    "retorno4": "retorno",
+    "lampada4": "lâmpada"
+   }
+  },
+  {
+   "text": "Passo quatro: o neutro vai direto na lâmpada.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "passo4": "Passo",
+    "neutro": "neutro",
+    "direto": "direto",
+    "lampada5": "lâmpada"
+   }
+  },
+  {
+   "text": "Alerta: desligue o disjuntor e confira com o detector de tensão.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "alerta": "Alerta",
+    "desligue": "desligue",
+    "disjuntor": "disjuntor",
+    "confira": "confira",
+    "detector": "detector",
+    "tensao": "tensão"
+   }
+  },
+  {
+   "text": "O segredo: o comum é o borne que sai para a fase e para a lâmpada.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "segredo": "segredo",
+    "comum7": "comum",
+    "borne7": "borne",
+    "fase7": "fase",
+    "lampada7": "lâmpada"
+   }
+  },
+  {
+   "text": "Digita ELÉTRICA no direct e adquira a apostila de Elétrica.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "digita": "Digita",
+    "apostila": "apostila"
+   },
+   "spoken": "Digita elétrica no direct e adquira a apostila de elétrica"
+  }
+ ],
+ "cards": [],
+ "fx": {},
+ "end_line": 8,
+ "scene_opts": {}
+}

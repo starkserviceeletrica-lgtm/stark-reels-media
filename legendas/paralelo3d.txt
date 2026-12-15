@@ -1,0 +1,9 @@
+Uma lâmpada, dois interruptores. Tu liga sem olhar o esquema? 💡
+
+Cada interruptor paralelo tem 3 bornes: um comum e dois retornos. A fase entra no comum do primeiro, os retornos de um vão nos retornos do outro, o comum do segundo leva o retorno até a lâmpada e o neutro vai direto na lâmpada.
+
+O segredo: o comum é o borne que sai para a fase e para a lâmpada. Antes de mexer, desligue o disjuntor e confira com o detector de tensão.
+
+Digita ELÉTRICA no direct e adquira a apostila de Elétrica.
+
+#interruptorparalelo #eletricista #eletricapredial #instalacaoeletrica #eletricidade
