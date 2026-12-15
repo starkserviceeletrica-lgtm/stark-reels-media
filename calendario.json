@@ -151,6 +151,13 @@
    "legenda": "legendas/dr3d.txt",
    "aprovado": false,
    "status": "pronto, aguardando o dono ver o vídeo"
+  },
+  {
+   "nome": "partidadireta3d",
+   "arquivo": "videos/partidadireta3d.mp4",
+   "legenda": "legendas/partidadireta3d.txt",
+   "aprovado": false,
+   "status": "pronto, aguardando o dono ver o vídeo"
   }
  ]
 }

@@ -1,0 +1,9 @@
+Soltei o botão e o motor continuou ligado. Quem está segurando? ⚙️
+
+Na partida direta, o botão LIGA energiza a bobina do contator (A1-A2). O contato auxiliar 13-14 fecha junto e fica em paralelo com o LIGA: é o contato de selo, que mantém a bobina ligada depois que você solta o botão.
+
+O DESLIGA (NF) fica em série e abre o circuito: o selo cai e o motor para. O relé térmico (95-96) também abre o circuito se o motor sobrecarregar.
+
+Digita COMANDOS no direct para falar do curso presencial de Comandos Elétricos da Stark Service.
+
+#comandoseletricos #partidadireta #contator #motoreletrico #eletricista

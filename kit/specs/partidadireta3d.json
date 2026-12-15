@@ -1,0 +1,106 @@
+{
+ "title": "Comandos: partida direta, contato de selo (loop)",
+ "voice": "Orus",
+ "model": "gemini-3.1-flash-tts-preview",
+ "pause_between_requests": 8,
+ "scene": "partidadireta3d",
+ "pill": "Digita COMANDOS no direct",
+ "lines": [
+  {
+   "text": "Eu soltei o botão. Ninguém tá apertando nada. Então quem tá segurando esse motor ligado?",
+   "events": {
+    "soltei": "soltei",
+    "ninguem": "Ninguém",
+    "apertando": "apertando",
+    "quem": "quem",
+    "segurando": "segurando",
+    "motor0": "motor"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Quando você aperta o botão liga, a bobina do contator energiza e o motor parte.",
+   "events": {
+    "aperta": "aperta",
+    "liga1": "liga",
+    "bobina": "bobina",
+    "contator1": "contator",
+    "energiza": "energiza",
+    "parte": "parte"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "É ele. O contato 13, 14.",
+   "spoken": "É ele. O contato treze, quatorze.",
+   "events": {
+    "ele": "ele",
+    "treze": "treze",
+    "quatorze": "quatorze"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Esse contato auxiliar fecha junto com o contator e fica em paralelo com o botão liga.",
+   "events": {
+    "auxiliar": "auxiliar",
+    "fecha": "fecha",
+    "paralelo": "paralelo",
+    "liga3": "liga"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Por isso você pode soltar o botão: o contator segura a própria bobina ligada. Isso é o contato de selo.",
+   "events": {
+    "soltar": "soltar",
+    "segura": "segura",
+    "propria": "própria",
+    "bobina4": "bobina",
+    "selo4": "selo"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Para desligar, o botão desliga abre o circuito e o selo cai.",
+   "events": {
+    "desligar": "desligar",
+    "desliga5": "desliga",
+    "abre": "abre",
+    "selo5": "selo",
+    "cai": "cai"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "O relé térmico também desliga o circuito se o motor sobrecarregar.",
+   "events": {
+    "rele": "relé",
+    "termico": "térmico",
+    "desliga6": "desliga",
+    "sobrecarregar": "sobrecarregar"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "O segredo: o selo é o contato do próprio contator, em paralelo com o botão liga.",
+   "events": {
+    "segredo": "segredo",
+    "selo7": "selo",
+    "proprio7": "próprio",
+    "paralelo7": "paralelo",
+    "liga7": "liga"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Digita COMANDOS no direct para falar do curso de Comandos Elétricos.",
+   "spoken": "Digita comandos no direct para falar do curso de comandos elétricos",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  }
+ ],
+ "cards": [],
+ "fx": {},
+ "end_line": 8,
+ "scene_opts": {}
+}
