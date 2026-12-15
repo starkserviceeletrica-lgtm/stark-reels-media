@@ -1,0 +1,102 @@
+{
+ "title": "Elétrica Predial: DR salva do choque (loop)",
+ "voice": "Orus",
+ "model": "gemini-3.1-flash-tts-preview",
+ "pause_between_requests": 8,
+ "scene": "dr3d",
+ "pill": "Digita ELÉTRICA no direct",
+ "lines": [
+  {
+   "text": "Ele vai encostar nessa máquina. E só uma peça pode salvar ele.",
+   "events": {
+    "encostar": "encostar",
+    "maquina": "máquina",
+    "peca": "peça",
+    "salvar": "salvar"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Essa peça é o DR. Ele confere a corrente que vai e a corrente que volta.",
+   "spoken": "Essa peça é o dê érre. Ele confere a corrente que vai e a corrente que volta.",
+   "events": {
+    "essa": "Essa",
+    "confere": "confere",
+    "vai": "vai",
+    "volta": "volta"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Se parte da corrente foge pelo corpo, as duas deixam de ser iguais.",
+   "events": {
+    "parte": "parte",
+    "foge": "foge",
+    "corpo": "corpo",
+    "iguais": "iguais"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Com trinta miliamperes de diferença, o DR desliga tudo em uma fração de segundo.",
+   "spoken": "Com trinta miliamperes de diferença, o dê érre desliga tudo em uma fração de segundo.",
+   "events": {
+    "trinta": "trinta",
+    "diferenca": "diferença",
+    "desliga": "desliga",
+    "fracao": "fração"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Desarmou.",
+   "events": {
+    "desarmou": "Desarmou"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "O disjuntor não faz isso. Ele protege o fio, não você.",
+   "events": {
+    "disjuntor": "disjuntor",
+    "faz": "faz",
+    "fio": "fio",
+    "voce": "você"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Passo único: uma vez por mês, aperte o botão T do DR. Ele tem que desarmar.",
+   "spoken": "Passo único: uma vez por mês, aperte o botão tê do dê érre. Ele tem que desarmar.",
+   "events": {
+    "passo": "Passo",
+    "mes": "mês",
+    "aperte": "aperte",
+    "botao": "botão",
+    "desarmar": "desarmar"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Alerta: o DR reduz o risco, não substitui cuidado. Não desarmou? Chame um eletricista.",
+   "spoken": "Alerta: o dê érre reduz o risco, não substitui cuidado. Não desarmou? Chame um eletricista.",
+   "events": {
+    "alerta": "Alerta",
+    "reduz": "reduz",
+    "substitui": "substitui",
+    "naodes": "desarmou",
+    "chame": "Chame"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Digita ELÉTRICA no direct e adquira a apostila de Elétrica.",
+   "spoken": "Digita elétrica no direct e adquira a apostila de elétrica",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  }
+ ],
+ "cards": [],
+ "fx": {},
+ "end_line": 8,
+ "scene_opts": {}
+}

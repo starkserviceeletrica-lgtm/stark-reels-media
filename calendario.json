@@ -144,6 +144,13 @@
    "legenda": "legendas/paralelo3d.txt",
    "aprovado": false,
    "status": "pronto, aguardando o dono ver o vídeo"
+  },
+  {
+   "nome": "dr3d",
+   "arquivo": "videos/dr3d.mp4",
+   "legenda": "legendas/dr3d.txt",
+   "aprovado": false,
+   "status": "pronto, aguardando o dono ver o vídeo"
   }
  ]
 }
