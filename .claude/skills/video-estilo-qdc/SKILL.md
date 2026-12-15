@@ -48,3 +48,6 @@ Não há curso online. A chamada final oferece a apostila: "Digita <PALAVRA> no 
 
 
 Atenção (03/12/2026): não colocar @rhaylook nem nome de pessoa nas legendas; o dono desativou a conta.
+
+## Vídeo em loop (decisão do dono, 15/12/2026)
+O último quadro emenda no primeiro. Renderizar com LOOP_END=1 (junto com END_IMG/END_SUB quando houver capa de apostila): o cartão final escuro é desligado, a capa da apostila e o pill aparecem sobre a cena, e título, marca d'água e legenda somem nos últimos 0,4 s. A cena precisa terminar com a câmera e os objetos no estado do quadro 0. O texto da capa (ex.: 'ISSO NÃO DEVIA ESTAR LIGADO') fica grande na tela desde o início; ao postar usar thumb_offset para a capa mostrar esse texto.

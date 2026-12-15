@@ -29,7 +29,7 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>x*x*(3-2*x),seg=(t,a,
 const eob=x=>{x=clamp(x)-1;return 1+2.70158*x*x*x+1.70158*x*x};
 const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(1080,1920,false);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1080/1920,0.05,100);
-const NB=TL.N,E=TL.EV,tEnd=NB[TL.END];
+const NB=TL.N,E=TL.EV,tEnd=NB[TL.END],tFin=NB[NB.length-1],LOOP=!!window.LOOP_END,TF=LOOP?tFin:tEnd;
 // rótulos HTML presos a pontos 3D
 const labs={};
 function label(id,txt,pos3,{bg='#fff',fg='#0b0f1a',a=1,s=1,dx=0,dy=0}={}){let d=labs[id];if(!d){d=labs[id]=document.createElement('div');d.className='lb';$('labels').appendChild(d)}
@@ -42,6 +42,8 @@ if(HAS){$('mini').innerHTML='<img src="assets/logo.png" style="height:84px">';$(
 $('pill').textContent=TL.PILL||'';
 if(window.END_IMG){$('endimg').innerHTML='<img src="'+window.END_IMG+'" style="width:100%;display:block;border-radius:6px;box-shadow:0 30px 60px rgba(0,0,0,.65)">';$('endsub').textContent=window.END_SUB||'';$('pill').style.top='1285px';if(HAS){$('endlogo').innerHTML='<img src="assets/logo.png" style="width:520px;display:block">';Object.assign($('endlogo').style,{left:'280px',top:'240px'})}}
 const SC=window.SCENE;SC.init(ctx);const BR=SC.brand||'full';if(HAS&&BR!=='none'){$('wm').innerHTML=BR==='s'?'<img src="assets/logo_s.png" style="height:96px;display:block">':'<img src="assets/logo.png" style="width:300px;display:block">'}if(SC.title)$('title').textContent=SC.title;
+if(window.LOOP_END){$('pill').style.top='1090px';$('pill').style.fontSize='44px';$('endlogo').innerHTML='';$('endsub').style.display='none'}
+if(window.LOOP_END&&window.END_IMG){Object.assign($('endimg').style,{left:'650px',top:'430px',width:'360px'})}
 const KEYS=(SC.keywords||[]).map(w=>w.toLowerCase());
 const norm=w=>w.toLowerCase().replace(/[^a-zà-ú0-9]/gi,'');
 function render(tn){
@@ -55,19 +57,19 @@ function render(tn){
  const words=TL.SUBS[li].split(' '),kw=TL.KW[li];let k=0;while(k<words.length-1&&tn>=kw[k+1])k++;
  const w=words[k],key=KEYS.includes(norm(w)),since=tn-kw[k];
  const cap=$('cap');cap.textContent=w;cap.style.fontSize=(w.length>10?Math.floor(128*10/w.length):128)+'px';cap.style.color=key?'#ffc400':'#fff';
- const on=tn>=0.05&&tn<tEnd-0.05;cap.style.opacity=on?1:0;cap.style.transform=`scale(${0.82+0.18*eob(since/0.16)})`;
- $('title').style.opacity=SC.title?(seg(tn,0.1,0.5)*(1-seg(tn,tEnd-0.4,tEnd-0.05))):0;
- $('wm').style.opacity=(HAS&&BR!=='none')?0.9*Math.min(seg(tn,0.3,0.8),1-seg(tn,tEnd-0.4,tEnd-0.05)):0;
+ const on=tn>=0.05&&tn<(LOOP?tFin-0.25:tEnd-0.05);cap.style.opacity=on?1:0;cap.style.transform=`scale(${0.82+0.18*eob(since/0.16)})`;
+ $('title').style.opacity=SC.title?(seg(tn,0.1,0.5)*(1-seg(tn,TF-0.4,TF-0.05))):0;
+ $('wm').style.opacity=(HAS&&BR!=='none')?0.9*Math.min(seg(tn,0.3,0.8),1-seg(tn,TF-0.4,TF-0.05)):0;
  // marca no topo
  $('mini').style.opacity=0;
  // vinheta e flash
  $('vig').style.background=`radial-gradient(ellipse at center, rgba(0,0,0,0) 35%, rgba(0,0,0,${ctx.vig}) 100%)`;
  let fa=0,fc='#fff';ctx.flash.forEach(([t0,amp,du,col])=>{if(tn>=t0&&tn<t0+du){const a=amp*(1-(tn-t0)/du);if(a>fa){fa=a;fc=col}}});$('flash').style.background=fc;$('flash').style.opacity=fa;
  // fechamento
- $('endbg').style.opacity=seg(tn,tEnd-0.1,tEnd+0.25);
+ $('endbg').style.opacity=LOOP?0:seg(tn,tEnd-0.1,tEnd+0.25);
  $('endlogo').style.opacity=(HAS&&tn>=tEnd)?seg(tn,tEnd+0.1,tEnd+0.5):0;
- if(window.END_IMG){$('endimg').style.opacity=(tn>=tEnd)?seg(tn,tEnd+0.25,tEnd+0.7):0;$('endsub').style.opacity=(tn>=tEnd)?seg(tn,tEnd+0.6,tEnd+1.0):0}
- $('pill').style.opacity=seg(tn,tEnd+0.9,tEnd+1.4);$('pill').style.transform=`scale(${0.9+0.1*seg(tn,tEnd+0.9,tEnd+1.4)})`;
+ if(window.END_IMG){$('endimg').style.opacity=(tn>=tEnd)?(LOOP?seg(tn,tEnd+0.2,tEnd+0.6)*(1-seg(tn,tFin-0.4,tFin-0.05)):seg(tn,tEnd+0.25,tEnd+0.7)):0;$('endsub').style.opacity=(tn>=tEnd)?seg(tn,tEnd+0.6,tEnd+1.0):0}
+ $('pill').style.opacity=LOOP?seg(tn,tEnd+0.5,tEnd+0.9)*(1-seg(tn,tFin-0.4,tFin-0.05)):seg(tn,tEnd+0.9,tEnd+1.4);$('pill').style.transform=`scale(${0.9+0.1*seg(tn,tEnd+0.9,tEnd+1.4)})`;
 }
 window.render=render;
 </script></body></html>
