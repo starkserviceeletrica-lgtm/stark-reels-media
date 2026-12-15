@@ -142,22 +142,22 @@
    "nome": "paralelo3d",
    "arquivo": "videos/paralelo3d.mp4",
    "legenda": "legendas/paralelo3d.txt",
-   "aprovado": false,
-   "status": "pronto, aguardando o dono ver o vídeo"
+   "aprovado": true,
+   "status": "agendado: qui 17/12 12h (Recife)"
   },
   {
    "nome": "dr3d",
    "arquivo": "videos/dr3d.mp4",
    "legenda": "legendas/dr3d.txt",
-   "aprovado": false,
-   "status": "pronto, aguardando o dono ver o vídeo"
+   "aprovado": true,
+   "status": "agendado: qua 16/12 12h (Recife)"
   },
   {
    "nome": "partidadireta3d",
    "arquivo": "videos/partidadireta3d.mp4",
    "legenda": "legendas/partidadireta3d.txt",
-   "aprovado": false,
-   "status": "pronto, aguardando o dono ver o vídeo"
+   "aprovado": true,
+   "status": "agendado: sex 18/12 12h (Recife)"
   }
  ]
 }
