@@ -143,7 +143,7 @@
    "arquivo": "videos/paralelo3d.mp4",
    "legenda": "legendas/paralelo3d.txt",
    "aprovado": true,
-   "status": "NÃO saiu em 17/12 (aprovação da ferramenta ficou sem resposta); reagendado: sáb 19/12 12h (Recife)"
+   "status": "enviado 19/12 12h com timeout: conferir no perfil antes de repetir"
   },
   {
    "nome": "dr3d",
