@@ -143,21 +143,21 @@
    "arquivo": "videos/paralelo3d.mp4",
    "legenda": "legendas/paralelo3d.txt",
    "aprovado": true,
-   "status": "enviado 19/12 12h com timeout: conferir no perfil antes de repetir"
+   "status": "publicado 21/12 (media 18104662643673749)"
   },
   {
    "nome": "dr3d",
    "arquivo": "videos/dr3d.mp4",
    "legenda": "legendas/dr3d.txt",
    "aprovado": true,
-   "status": "publicado 16/12 (media 18059722547815489); checagem de duplicata não rodou (leitura do Windsor pausada por plano)"
+   "status": "publicado 16/12 (media 18059722547815489)"
   },
   {
    "nome": "partidadireta3d",
    "arquivo": "videos/partidadireta3d.mp4",
    "legenda": "legendas/partidadireta3d.txt",
    "aprovado": true,
-   "status": "enviado 18/12 12h com timeout: conferir no perfil antes de repetir"
+   "status": "publicado 18/12 (media 17974592003983504)"
   }
  ]
 }
