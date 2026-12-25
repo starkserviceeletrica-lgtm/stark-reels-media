@@ -1,0 +1,399 @@
+// Definição do mundo de MARÉ ALTA: ilha, malha de ruas de Porto Coral, quarteirões, prédios e pontos de interesse.
+// Tudo é determinístico: o jogo, o worker e as ferramentas chegam sempre no mesmo mapa.
+import { PI, TAU, clamp, lerp, sstep, hash01, hash32, Rng, noise2, fbm2, ridge2, segDist, inPoly, polySD, catmull, hyp } from './util.js';
+
+export const W = { SIZE: 6144, HALF: 3072, CH: 128, NC: 48, CITY_Y: 5, HG: 4, HN: 1537, CURB: .16 };
+export const NX = 14, NZ = 19;
+
+// ---------------------------------------------------------------- litoral
+export const coastX = z => 1560 + 46 * Math.sin(z / 520) + 24 * Math.sin(z / 215 + 1);
+const eastCoast = []; for (let z = -900; z <= 1300; z += 110) eastCoast.push([coastX(z), z]);
+export const MAIN = catmull([[1640, -1540], [1930, -1330], [1740, -1110], ...eastCoast, [1640, 1400], [1800, 1500], [1740, 1840], [1300, 1960], [820, 1985], [470, 2050], [200, 2240], [-120, 2340], [-520, 2420], [-1000, 2500], [-1500, 2450], [-1920, 2200], [-2220, 1800], [-2460, 1200], [-2520, 500], [-2620, -200], [-2560, -900], [-2360, -1500], [-2000, -2000], [-1500, -2350], [-900, -2510], [-300, -2490], [220, -2360], [720, -2150], [1120, -1910], [1420, -1710]], 60, true);
+export const CORAL = catmull([[2150, 160], [2420, 60], [2660, 200], [2740, 470], [2640, 760], [2380, 860], [2160, 740], [2060, 470]], 50, true);
+export const ILHOTAS = [[2280, -1920, 150, 26], [-2640, 2560, 190, 34], [2520, 1780, 120, 16], [-300, 2860, 110, 12]];
+export const RIVER = catmull([[-1290, -420], [-1080, -120], [-960, 160], [-640, 420], [-520, 720], [-380, 1040], [-300, 1380], [-60, 1700], [60, 2020], [40, 2300], [60, 2560]], 30);
+export const AIRPORT = { x: -1500, z: 1720, yaw: .16, hw: 640, hd: 230, y: 7 };
+export const PORT = { x0: 620, x1: 1690, z0: 1470, z1: 1900, y: 4 };
+export const FAVELA = { x: 330, z: -1330, r: 330, h: 118 };
+
+// ---------------------------------------------------------------- malha urbana
+export const AVC = new Set([0, 4, 8, 13]), AVR = new Set([0, 5, 9, 14, 18]);
+const colF = [0]; { const r = new Rng(77); for (let i = 1; i < NX; i++) colF.push(colF[i - 1] + r.f(.86, 1.16)); for (let i = 1; i < NX; i++) colF[i] /= colF[NX - 1]; colF[NX - 1] = 1; }
+const rowZ = [-900]; { const r = new Rng(91); for (let j = 1; j < NZ; j++) rowZ.push(rowZ[j - 1] + r.f(112, 132)); }
+export const CITY_Z0 = rowZ[0], CITY_Z1 = rowZ[NZ - 1];
+export const nodeId = (i, j) => j * NX + i;
+export const nodes = [], edges = [];
+for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+  const z0 = rowZ[j], xw = -130 + 70 * Math.sin(z0 / 760 + .4), xe = coastX(z0) - 84, t = colF[i];
+  const x = lerp(xw, xe, t) + 16 * Math.sin(z0 / 300 + i * .9) * Math.sin(t * PI), z = z0 + 24 * Math.sin(x / 390 + .5) + 7 * Math.sin(x / 130 + j);
+  nodes.push({ id: nodes.length, x, z, y: W.CITY_Y, e: [], city: true, i, j });
+}
+// tipos de via: meia largura, calçada, faixas por sentido [deslocamentos], velocidade
+export const RT = {
+  rua: { h: 5.7, sw: 3.4, lanes: [1.75], v: 11, park: 1, id: 0 },
+  avenida: { h: 8.6, sw: 4.6, lanes: [3, 6.4], v: 16, med: 1, id: 1 },
+  rodovia: { h: 5.2, sw: 0, lanes: [1.95], v: 24, id: 2 },
+  terra: { h: 3.4, sw: 0, lanes: [1.6], v: 11, id: 3 },
+  ponte: { h: 5.8, sw: 0, lanes: [2.1], v: 22, id: 4 },
+  pista: { h: 15, sw: 0, lanes: [], v: 0, id: 5 },
+};
+function addEdge(a, b, type, pts, extra = {}) {
+  const e = { id: edges.length, a, b, type, t: RT[type], pts, ...extra };
+  edges.push(e); nodes[a].e.push(e.id); nodes[b].e.push(e.id); return e;
+}
+for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+  const a = nodeId(i, j), A = nodes[a];
+  if (i < NX - 1) { const B = nodes[nodeId(i + 1, j)]; addEdge(a, B.id, AVR.has(j) ? 'avenida' : 'rua', [[A.x, A.y, A.z], [B.x, B.y, B.z]], { city: true }); }
+  if (j < NZ - 1) { const B = nodes[nodeId(i, j + 1)]; addEdge(a, B.id, AVC.has(i) ? 'avenida' : 'rua', [[A.x, A.y, A.z], [B.x, B.y, B.z]], { city: true }); }
+}
+export const N_CITY_EDGES = edges.length;
+// ---- fora da cidade: nós nomeados e traçados
+const X = {}; const nn = (k, x, z) => { X[k] = nodes.length; nodes.push({ id: nodes.length, x, z, y: 0, e: [], name: k }); };
+nn('roca', -1420, 60); nn('engenho', -1640, 560); nn('trevo', -900, 1130); nn('aero', -1130, 1400); nn('mirante', -1700, -1330); nn('dunas', -260, -2140);
+nn('norte', 560, -1880); nn('farol', 1420, -1390); nn('porto1', 640, 1610); nn('porto2', 1290, 1590); nn('coral1', 2150, 470); nn('coral2', 2480, 330); nn('coral3', 2440, 640); nn('laje', 300, -1330);
+nn('foz', -250, 2060); nn('vila', -2140, 700); nn('serraN', -1000, -1780); nn('farolT', 1740, -1330);
+export const NAMED = X;
+export const OUT = [
+  [nodeId(0, 5), 'roca', 'rodovia', [[-330, -300], [-560, -330], [-820, -230], [-1130, -40]]],
+  ['roca', 'engenho', 'rodovia', [[-1560, 180], [-1650, 360]]],
+  ['engenho', 'trevo', 'rodovia', [[-1560, 820], [-1330, 960], [-1100, 1010]]],
+  [nodeId(0, 14), 'trevo', 'rodovia', [[-280, 860], [-480, 930], [-700, 1040]]],
+  ['trevo', 'aero', 'rodovia', [[-960, 1270]]],
+  ['roca', 'mirante', 'rodovia', [[-1600, -120], [-1720, -330], [-1520, -480], [-1370, -640], [-1560, -770], [-1790, -850], [-1700, -1010], [-1500, -1100], [-1560, -1240]]],
+  ['mirante', 'serraN', 'rodovia', [[-1820, -1480], [-1700, -1640], [-1450, -1620], [-1250, -1720]]],
+  ['serraN', 'dunas', 'rodovia', [[-780, -1880], [-540, -2060]]],
+  ['dunas', 'norte', 'rodovia', [[0, -2110], [280, -2010]]],
+  ['norte', 'farol', 'rodovia', [[840, -1800], [1080, -1620], [1260, -1440]]],
+  ['farol', nodeId(12, 0), 'rodovia', [[1480, -1250], [1430, -1090]]],
+  ['farol', 'farolT', 'terra', [[1580, -1420]]],
+  [nodeId(4, 0), 'laje', 'rua', [[350, -1000], [470, -1090], [560, -1180], [470, -1250], [300, -1200], [190, -1240], [170, -1330], [230, -1400]], { morro: true }],
+  ['laje', 'norte', 'rodovia', [[380, -1420], [330, -1530], [460, -1680]]],
+  [nodeId(4, 18), 'porto1', 'avenida', [[480, 1440]], { nosw: true }],
+  ['porto1', 'porto2', 'avenida', [[860, 1660], [1090, 1650]], { nosw: true }],
+  ['porto2', nodeId(10, 18), 'avenida', [[1240, 1460]], { nosw: true }],
+  [nodeId(13, 9), 'coral1', 'ponte', [[1620, 250], [1800, 330], [1990, 420]]],
+  ['coral1', 'coral2', 'rua', [[2220, 340], [2340, 270]], { nosw: true }],
+  ['coral2', 'coral3', 'rua', [[2600, 380], [2600, 560]], { nosw: true }],
+  ['coral3', 'coral1', 'rua', [[2310, 640], [2200, 580]], { nosw: true }],
+  ['aero', 'foz', 'rodovia', [[-960, 1560], [-760, 1900], [-520, 2060]]],
+  ['foz', 'porto1', 'rodovia', [[60, 1960], [300, 1830], [500, 1690]]],
+  ['engenho', 'vila', 'terra', [[-1840, 620], [-2000, 640]]],
+  ['vila', 'aero', 'terra', [[-2160, 1000], [-1980, 1240], [-1700, 1330], [-1350, 1370]]],
+];
+// ---- vértices do contorno urbano (para achatar o terreno)
+export const CITY_POLY = []; { const o = 15;
+  for (let i = 0; i < NX; i++) { const n = nodes[nodeId(i, 0)]; CITY_POLY.push([n.x, n.z - o]); }
+  for (let j = 0; j < NZ; j++) { const n = nodes[nodeId(NX - 1, j)]; CITY_POLY.push([n.x + o + 5, n.z]); }
+  for (let i = NX - 1; i >= 0; i--) { const n = nodes[nodeId(i, NZ - 1)]; CITY_POLY.push([n.x, n.z + o]); }
+  for (let j = NZ - 1; j >= 0; j--) { const n = nodes[nodeId(0, j)]; CITY_POLY.push([n.x - o, n.z]); }
+}
+export const inCity = (x, z) => x > -240 && x < 1560 && z > CITY_Z0 - 60 && z < CITY_Z1 + 60 && inPoly(x, z, CITY_POLY);
+
+// ---------------------------------------------------------------- relevo bruto (antes da erosão e das estradas)
+export function rawHeight(x, z) {
+  const wild = 1 - sstep(-1150, -980, z) * (1 - sstep(1330, 1500, z)) * sstep(900, 1200, x);
+  const nC = (fbm2(x / 210, z / 210, 4, 5) * 62 + fbm2(x / 60, z / 60, 2, 6) * 9) * wild;
+  let sd = polySD(x, z, MAIN) + nC * (x > 560 && z > 1400 ? .25 : 1);
+  let isl = 0;
+  const s2 = polySD(x, z, CORAL) + fbm2(x / 130, z / 130, 3, 8) * 34; if (s2 < sd) { sd = s2; isl = 1; }
+  for (const [ix, iz, r] of ILHOTAS) { const s = hyp(x - ix, z - iz) - r + fbm2(x / 80, z / 80, 3, 9) * 60; if (s < sd) { sd = s; isl = 2; } }
+  if (sd > 0) return -Math.min(30, sd * .045 + Math.max(0, sd - 90) * .09) - .15;
+  const t = -sd;
+  let h = t < 42 ? t * .085 : 3.57 + (t - 42) * .012; h = Math.min(h, 6 + t * .002);
+  if (isl === 1) return h + sstep(60, 240, t) * (9 + 9 * fbm2(x / 120, z / 120, 3, 12)) * (1 - .8 * sstep(260, 120, hyp(x - 2230, z - 480)));
+  if (isl === 2) return h + sstep(8, 70, t) * (18 + 26 * ridge2(x / 120, z / 120, 4, 13));
+  // campo ondulado
+  const rur = sstep(-200, -600, x) + sstep(-1000, -1300, z) * .6;
+  h += clamp(rur) * sstep(60, 420, t) * (9 + 17 * fbm2(x / 420, z / 420, 4, 21) + 5 * fbm2(x / 110, z / 110, 3, 22));
+  // serra
+  const m1 = Math.exp(-(((x + 1700) / 660) ** 2 + ((z + 1230) / 620) ** 2) * 1.15), m2 = Math.exp(-(((x + 1050) / 420) ** 2 + ((z + 1500) / 380) ** 2) * 1.2), m3 = Math.exp(-(((x + 2150) / 340) ** 2 + ((z + 300) / 460) ** 2) * 1.25);
+  const wx = x + 90 * noise2(x / 330, z / 330, 41), wz = z + 90 * noise2(x / 330, z / 330, 42);
+  const rd = ridge2(wx / 620, wz / 620, 6, 30), rd2 = ridge2(wx / 300, wz / 300, 5, 33);
+  const mt = m1 * (190 + 330 * rd + 60 * rd2) + m2 * (70 + 170 * rd2) + m3 * (60 + 170 * rd2);
+  h += mt * sstep(20, 380, t);
+  // morro da vila
+  const fd = hyp(x - FAVELA.x, (z - FAVELA.z) * 1.06) / FAVELA.r, fn = 1 + .12 * noise2(x / 120, z / 120, 51);
+  h += FAVELA.h * Math.exp(-((fd * fn) ** 2) * 1.55) * sstep(-880, -1050, z);
+  // ponta do farol (falésia)
+  const hd = hyp(x - 1690, (z + 1330) * 1.15); h += sstep(16, 60, t) * 40 * Math.exp(-((hd / 250) ** 2));
+  // dunas e lagoas
+  const du = Math.exp(-(((x + 330) / 560) ** 2 + ((z + 2260) / 190) ** 2) * 1.3);
+  if (du > .04) { const p = (x * .8 + z * .6) / 92 + 1.1 * noise2(x / 170, z / 170, 61), f = p - Math.floor(p), s = f < .72 ? f / .72 : (1 - f) / .28; h = lerp(h, 2.2 + 13 * s * s * (3 - 2 * s) * (.55 + .6 * noise2(x / 130, z / 130, 62)) - 4.6 * sstep(.12, .5, noise2(x / 150 + 9, z / 90, 63)), sstep(.04, .4, du) * sstep(10, 60, t)); }
+  return h;
+}
+export function flatten(x, z, h) { // cidade, aeroporto, porto
+  const cs = polySD(x, z, CITY_POLY); if (cs < 70) h = lerp(W.CITY_Y - .45, h, sstep(4, 70, cs));
+  const c = Math.cos(AIRPORT.yaw), s = Math.sin(AIRPORT.yaw), dx = x - AIRPORT.x, dz = z - AIRPORT.z, u = dx * c - dz * s, v = dx * s + dz * c;
+  const da = Math.max(Math.abs(u) - AIRPORT.hw, Math.abs(v) - AIRPORT.hd); if (da < 160) h = lerp(AIRPORT.y, h, sstep(0, 160, da));
+  const dp = Math.max(PORT.x0 - x, x - PORT.x1, PORT.z0 - z, z - PORT.z1); if (dp < 26 && x < 1720) h = lerp(PORT.y - .1, h, sstep(0, z > PORT.z1 || x > PORT.x1 ? 3 : 26, dp));
+  return h;
+}
+
+// ---------------------------------------------------------------- mundo carregado
+export class World {
+  constructor(bin) { // bin: {H:Int16Array(HN*HN) em cm/4, S:Uint8Array splat RGBA, SN, roads:[[pts]...]}
+    this.H = bin.H; this.S = bin.S; this.SN = bin.SN;
+    OUT.forEach((o, k) => {
+      const a = typeof o[0] === 'number' ? o[0] : X[o[0]], b = typeof o[1] === 'number' ? o[1] : X[o[1]];
+      if (!edges[N_CITY_EDGES + k]) addEdge(a, b, o[2], bin.roads[k].p, { ...(o[4] || {}), br: bin.roads[k].b });
+      nodes[a].y = bin.roads[k].p[0][1]; nodes[b].y = bin.roads[k].p[bin.roads[k].p.length - 1][1];
+    });
+    finishRoads();
+    // índice de arestas por célula de 64 m
+    this.eg = new Map(); for (const e of edges) for (let i = 1; i < e.pts.length; i++) { const p = e.pts[i - 1], q = e.pts[i], m = e.t.h + 6; for (let gx = Math.floor((Math.min(p[0], q[0]) - m) / 64); gx <= Math.floor((Math.max(p[0], q[0]) + m) / 64); gx++) for (let gz = Math.floor((Math.min(p[2], q[2]) - m) / 64); gz <= Math.floor((Math.max(p[2], q[2]) + m) / 64); gz++) { const k = gx * 4096 + gz; (this.eg.get(k) || this.eg.set(k, []).get(k)).push([e.id, i]); } }
+    buildBlocks(this); buildPOIs(this);
+    this.chunkB = new Map(); for (const b of buildings) { const k = chunkKey(b.x, b.z); (this.chunkB.get(k) || this.chunkB.set(k, []).get(k)).push(b); }
+  }
+  hAt(ix, iz) { ix = ix < 0 ? 0 : ix > 1536 ? 1536 : ix; iz = iz < 0 ? 0 : iz > 1536 ? 1536 : iz; return this.H[iz * W.HN + ix] * .025; }
+  terrain(x, z) { // mesma triangulação da malha
+    const fx = (x + W.HALF) / W.HG, fz = (z + W.HALF) / W.HG, ix = Math.floor(fx), iz = Math.floor(fz), u = fx - ix, v = fz - iz;
+    const b = this.hAt(ix + 1, iz), c = this.hAt(ix, iz + 1);
+    if (u + v <= 1) { const a = this.hAt(ix, iz); return a + (b - a) * u + (c - a) * v; }
+    const d = this.hAt(ix + 1, iz + 1); return d + (c - d) * (1 - u) + (b - d) * (1 - v);
+  }
+  splat(x, z, ch) { const n = this.SN, ix = clamp(Math.floor((x + W.HALF) / W.SIZE * n), 0, n - 1), iz = clamp(Math.floor((z + W.HALF) / W.SIZE * n), 0, n - 1); return this.S[(iz * n + ix) * 4 + ch] / 255; }
+  roadAt(x, z, pad = 0) { // aresta mais próxima dentro da pista: {e,i,t,d,y}
+    const l = this.eg.get(Math.floor(x / 64) * 4096 + Math.floor(z / 64)); if (!l) return null; let best = null, bd = 1e9;
+    for (const [id, i] of l) { const e = edges[id], p = e.pts[i - 1], q = e.pts[i], [d, t] = segDist(x, z, p[0], p[2], q[0], q[2]); if (d < bd && d < e.t.h + pad) { bd = d; best = { e, i, t, d, y: p[1] + (q[1] - p[1]) * t }; } }
+    return best;
+  }
+  ground(x, z, py = 1e9) { // altura do chão "sólido" para quem anda; py escolhe entre ponte e o que está embaixo
+    let h = this.terrain(x, z);
+    if (x > -260 && x < 1580 && z > CITY_Z0 - 60 && z < CITY_Z1 + 60 && inPoly(x, z, CITY_POLY)) { const c = this.cityGround(x, z); return c; }
+    const r = this.roadAt(x, z); if (r && (r.y - h < 2.4 || py > r.y - 1.6)) return Math.max(r.y, r.y - h < 2.4 ? h : -99);
+    return h;
+  }
+  cityGround(x, z) { // pista em CITY_Y, calçada e lote mais altos
+    const l = this.eg.get(Math.floor(x / 64) * 4096 + Math.floor(z / 64)); if (l) for (const [id, i] of l) { const e = edges[id]; if (!e.city) continue; const p = e.pts[i - 1], q = e.pts[i]; if (segDist(x, z, p[0], p[2], q[0], q[2])[0] < e.t.h) return W.CITY_Y; }
+    return W.CITY_Y + W.CURB;
+  }
+}
+export const chunkKey = (x, z) => Math.floor((x + W.HALF) / W.CH) * 64 + Math.floor((z + W.HALF) / W.CH);
+
+// ---------------------------------------------------------------- cruzamentos: recuo de cada via e cantos arredondados
+export const junctions = [];
+const lineX = (px, pz, dx, dz, qx, qz, ex, ez) => { const c = dx * ez - dz * ex; if (Math.abs(c) < 1e-4) return null; const t = ((qx - px) * ez - (qz - pz) * ex) / c; return t; };
+export function finishRoads() {
+  if (junctions.length) return;
+  for (const e of edges) { let L = 0; e.s = [0]; for (let i = 1; i < e.pts.length; i++) { L += hyp(e.pts[i][0] - e.pts[i - 1][0], e.pts[i][2] - e.pts[i - 1][2]); e.s.push(L); } e.len = L; e.ca = e.cb = 0; }
+  for (const n of nodes) {
+    const A = n.e.map(id => { const e = edges[id], atA = e.a === n.id, p = e.pts, m = p.length, q = atA ? p[Math.min(1, m - 1)] : p[Math.max(0, m - 2)]; let dx = q[0] - n.x, dz = q[2] - n.z; const l = hyp(dx, dz) || 1; dx /= l; dz /= l; return { e, atA, dx, dz, ang: Math.atan2(dz, dx), h: e.t.h, sw: e.nosw ? 0 : e.t.sw, back: 0 }; }).sort((a, b) => a.ang - b.ang);
+    const J = { id: n.id, x: n.x, z: n.z, y: n.y, arms: A, corners: [], r: 0 };
+    if (A.length === 1) { A[0].back = 0; }
+    else for (let k = 0; k < A.length; k++) { // canto entre o lado esquerdo de A[k] (ang+) e o lado direito de A[k+1]
+      const a = A[k], b = A[(k + 1) % A.length]; let da = b.ang - a.ang; if (da <= 0) da += TAU;
+      // normal "ang+" = (-dz, dx)
+      const pax = n.x - a.dz * a.h, paz = n.z + a.dx * a.h, pbx = n.x + b.dz * b.h, pbz = n.z - b.dx * b.h;
+      const R = da < PI * .95 ? 5.5 : 0;
+      if (Math.abs(da - PI) < .32) { const c = { k, flat: true, pts: [[pax, paz], [pbx, pbz]], inner: [n.x - a.dz * (a.h + a.sw), n.z + a.dx * (a.h + a.sw)], a, b }; J.corners.push(c); continue; }
+      let ta = lineX(pax, paz, a.dx, a.dz, pbx, pbz, b.dx, b.dz), tb = lineX(pbx, pbz, b.dx, b.dz, pax, paz, a.dx, a.dz);
+      if (ta === null || da > PI) { J.corners.push({ k, open: true, pts: [[pax, paz], [pbx, pbz]], a, b }); continue; }
+      ta = clamp(ta, -4, 40); tb = clamp(tb, -4, 40);
+      const g = R / Math.tan(da / 2), cx = pax + a.dx * ta, cz = paz + a.dz * ta, S = [cx + a.dx * g, cz + a.dz * g], E = [cx + b.dx * g, cz + b.dz * g], pts = [];
+      for (let q = 0; q <= 5; q++) { const t = q / 5, u = 1 - t; pts.push([u * u * S[0] + 2 * u * t * cx + t * t * E[0], u * u * S[1] + 2 * u * t * cz + t * t * E[1]]); }
+      a.back = Math.max(a.back, ta + g); b.back = Math.max(b.back, tb + g);
+      const ia = lineX(n.x - a.dz * (a.h + a.sw), n.z + a.dx * (a.h + a.sw), a.dx, a.dz, n.x + b.dz * (b.h + b.sw), n.z - b.dx * (b.h + b.sw), b.dx, b.dz);
+      J.corners.push({ k, pts, a, b, inner: ia === null ? [cx, cz] : [n.x - a.dz * (a.h + a.sw) + a.dx * ia, n.z + a.dx * (a.h + a.sw) + a.dz * ia] });
+    }
+    for (const a of A) { a.back = Math.max(a.back, A.length > 2 ? a.h * .9 : 0); if (a.atA) a.e.ca = a.back; else a.e.cb = a.back; J.r = Math.max(J.r, a.back); }
+    junctions.push(J);
+  }
+}
+export function edgeAt(e, s) { // ponto e direção na distância s
+  const S = e.s; s = clamp(s, 0, e.len); let i = 1; while (i < S.length - 1 && S[i] < s) i++;
+  const p = e.pts[i - 1], q = e.pts[i], L = S[i] - S[i - 1] || 1, t = (s - S[i - 1]) / L; const dx = (q[0] - p[0]) / L, dz = (q[2] - p[2]) / L;
+  return { x: lerp(p[0], q[0], t), y: lerp(p[1], q[1], t), z: lerp(p[2], q[2], t), dx, dz, dy: (q[1] - p[1]) / L, i, t };
+}
+
+// ---------------------------------------------------------------- quarteirões
+export const blocks = [], buildings = [], pois = [], props = [];
+// Zonas: C centro, K comercial, H hotéis da orla, V centro histórico, R residencial, S casas, I industrial, letras especiais abaixo
+const Z = [ // colunas 0..12 por linha 0..17
+  'RRRRKKRRKKRHH',
+  'RRSRKKKRRKKHH',
+  'RSSRKMKKKKKHH',
+  'RSSRKKKCCKKHH',
+  'RRSRKCCCCCKHH',
+  'RRSKKCCCCCKHF',
+  'RSSKCCCPCCCHH',
+  'RSSKKCCCTCKHH',
+  'RREKKDCCBCKHH',
+  'RSSRKKCCKKKHF',
+  'RSSRKKKKKVVHH',
+  'SSGRRKKKVVVHH',
+  'SSSRRUKVVVVHH',
+  'SSSRRKKVVNVHH',
+  'LOIRKKKVVVVVH',
+  'IIIIGRKVVVYVQ',
+  'IIIIIRRKVVVVH',
+  'IWIIIIRKKVVKH'];
+export const ZNAME = { C: 'Centro', K: 'Boa Vista', H: 'Orla do Coral', V: 'Bairro da Ribeira', R: 'Jardim Mangueira', S: 'Alto das Acácias', I: 'Distrito Industrial', F: 'Orla do Coral', M: 'Boa Vista', P: 'Praça da Maré', T: 'Centro', D: 'Centro', B: 'Centro', E: 'Jardim Mangueira', G: 'Alto das Acácias', U: 'Boa Vista', N: 'Bairro da Ribeira', L: 'Alto das Acácias', O: 'Alto das Acácias', Y: 'Bairro da Ribeira', Q: 'Orla do Coral', W: 'Distrito Industrial' };
+const PASTEL = ['#e9d8b4', '#d9c3a0', '#cfd8cf', '#e6b9a0', '#f0e6d2', '#b8cdd6', '#e8cfa8', '#d8b8a8', '#c9d3b6', '#efe3cf', '#dfa98a', '#c4b8a8'];
+const COLON = ['#e8b23a', '#d1603d', '#3f8fae', '#e88fa0', '#7bb08a', '#f2dca0', '#c8443f', '#4a7ab0', '#e9a26b', '#8fc1b5', '#f4f0e6', '#b86a9a'];
+const FAVC = ['#d98a4a', '#4f9aa8', '#d95f4a', '#e8c04a', '#7fae6a', '#e9e2d0', '#5a7fb8', '#e08aa0', '#b8643f', '#c9b08a'];
+const DARKG = ['#8fa8b0', '#9fb0a8', '#a8a498', '#7f97a8', '#b0a890'];
+// estilos de fachada: ver gfx/shaders (STY)
+export const ST = { VIDRO: 0, FITA: 1, REBOCO: 2, VARANDA: 3, HOTEL: 4, TIJOLO: 5, COLONIAL: 6, FAVELA: 7, GALPAO: 8, BRISE: 9, LOJA: 10, LISO: 11, SAGUAO: 12, CASA: 13, IGREJA: 14 };
+export const SHOPS = ['Padaria Pão da Vó', 'Farmácia Bem Viver', 'Lanches do Zé', 'Eletro Coral', 'Moda Praia', 'Mercadinho União', 'Bar do Chico', 'Barbearia Navalha', 'Ótica Visão', 'Casa das Tintas', 'Livraria Maresia', 'Sorveteria Polar', 'Pizzaria Forno Velho', 'Pet Amigo', 'Calçados Passo', 'Papelaria Lápis', 'Restaurante Sal', 'Açaí da Praça', 'Tapiocaria Nordestina', 'Lan House Turbo'];
+let bid = 0;
+function mk(o) { // o: x,z,y,yaw,w,d,ny,st,...
+  const bay = o.bay || 4, nx = clamp(Math.round(o.w / bay), 1, 24), nz = clamp(Math.round(o.d / bay), 1, 24);
+  const b = { id: bid++, fh: 3.5, y: W.CITY_Y + W.CURB, gst: o.st, tint: '#d8d0c0', use: 'apto', shape: 0, seed: hash32(bid, 7, 3), roof: 0, ...o, nx, nz }; b.h = b.ny * b.fh; b.bx = b.w / nx; b.bz = b.d / nz;
+  b.door = b.door ?? Math.floor(nx / 2); buildings.push(b); return b;
+}
+export const occ = (b, x, y, z) => { // célula existe no projeto original?
+  if (x < 0 || y < 0 || z < 0 || x >= b.nx || y >= b.ny || z >= b.nz) return false;
+  switch (b.shape) {
+    case 1: return y < b.pod || (x >= b.ins && x < b.nx - b.ins && z >= b.ins && z < b.nz - b.ins); // torre sobre pódio
+    case 2: return y < (b.pod || 0) || !(x >= Math.ceil(b.nx / 2) && z < Math.floor(b.nz / 2)); // L
+    case 3: { const k = Math.floor(y / Math.max(3, b.ny / 3)); const m = Math.min(k, Math.floor((Math.min(b.nx, b.nz) - 2) / 2)); return x >= m && x < b.nx - m && z >= m && z < b.nz - m; } // escalonada
+    default: return true;
+  }
+};
+export const toWorld = (b, lx, lz) => { const c = Math.cos(b.yaw), s = Math.sin(b.yaw); return [b.x + lx * c + lz * s, b.z - lx * s + lz * c]; };
+export const toLocal = (b, x, z) => { const c = Math.cos(b.yaw), s = Math.sin(b.yaw), dx = x - b.x, dz = z - b.z; return [dx * c - dz * s, dx * s + dz * c]; };
+
+const SPECIAL = { M: 'Shopping Maré', T: 'Torre Lacerda', D: 'Delegacia Central', B: 'Banco do Litoral', E: 'Escola Municipal', G: 'Posto', U: 'Hospital Santa Clara', N: 'Igreja da Ribeira', L: 'Oficina do Tonhão', O: 'Obra', Y: 'Bar da Maré', Q: 'Parque da Orla', W: 'Usina', F: 'Grande Hotel', P: 'Praça da Maré' };
+function corner(nodeIdx, d1x, d1z, d2x, d2z) { // canto do cruzamento voltado para o quarteirão
+  const J = junctions[nodeIdx]; let best = null, bv = -9; const mx = d1x + d2x, mz = d1z + d2z, l = hyp(mx, mz);
+  for (const c of J.corners) { if (!c.inner) continue; const v = ((c.inner[0] - J.x) * mx + (c.inner[1] - J.z) * mz) / (l * (hyp(c.inner[0] - J.x, c.inner[1] - J.z) || 1)); if (v > bv) { bv = v; best = c; } } return best;
+}
+function buildBlocks(world) {
+  if (blocks.length) return;
+  for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) {
+    const A = nodes[nodeId(i, j)], B = nodes[nodeId(i + 1, j)], C = nodes[nodeId(i + 1, j + 1)], D = nodes[nodeId(i, j + 1)], N = [A, B, C, D], cs = [];
+    for (let k = 0; k < 4; k++) { const n = N[k], p = N[(k + 3) % 4], q = N[(k + 1) % 4], l1 = hyp(p.x - n.x, p.z - n.z), l2 = hyp(q.x - n.x, q.z - n.z); cs.push(corner(n.id, (p.x - n.x) / l1, (p.z - n.z) / l1, (q.x - n.x) / l2, (q.z - n.z) / l2)); }
+    // contorno do meio-fio no sentido A→B→C→D
+    const outer = [], inner = cs.map(c => c.inner);
+    for (let k = 0; k < 4; k++) { const n = N[k], q = N[(k + 1) % 4]; let P = cs[k].pts.slice(); const e0 = P[0], e1 = P[P.length - 1]; const toQ = p => (p[0] - n.x) * (q.x - n.x) + (p[1] - n.z) * (q.z - n.z); if (toQ(e0) > toQ(e1)) P.reverse(); outer.push(P); }
+    const cx = (inner[0][0] + inner[1][0] + inner[2][0] + inner[3][0]) / 4, cz = (inner[0][1] + inner[1][1] + inner[2][1] + inner[3][1]) / 4;
+    let ux = inner[1][0] - inner[0][0] + inner[2][0] - inner[3][0], uz = inner[1][1] - inner[0][1] + inner[2][1] - inner[3][1]; const l = hyp(ux, uz); ux /= l; uz /= l; const vx = -uz, vz = ux; // v aponta para o sul
+    let a = 1e9, b = 1e9; for (const p of inner) { const dx = p[0] - cx, dz = p[1] - cz; a = Math.min(a, Math.abs(dx * ux + dz * uz)); b = Math.min(b, Math.abs(dx * vx + dz * vz)); }
+    const zc = Z[j][i], bl = { id: blocks.length, i, j, zone: zc, inner, outer, cx, cz, ux, uz, vx, vz, a: a - .3, b: b - .3, name: SPECIAL[zc] || null, seed: hash32(i, j, 99), lots: [], park: 0, items: [] };
+    blocks.push(bl); fillBlock(bl, world);
+  }
+}
+// coordenadas do quarteirão (u leste, v sul) -> mundo
+export const bw = (bl, u, v) => [bl.cx + u * bl.ux + v * bl.vx, bl.cz + u * bl.uz + v * bl.vz];
+// face: 0 norte(-v) 1 leste(+u) 2 sul(+v) 3 oeste(-u). w é a largura da frente
+export function place(bl, u, v, w, d, face, o) {
+  const [x, z] = bw(bl, u, v), f = [[-bl.vx, -bl.vz], [bl.ux, bl.uz], [bl.vx, bl.vz], [-bl.ux, -bl.uz]][face];
+  const b = mk({ x, z, yaw: Math.atan2(f[0], f[1]), w, d, bl: bl.id, ...o }); bl.lots.push(b.id); return b;
+}
+const USE_K = [['loja', 5], ['bar', 1], ['escritorio', 1], ['academia', .5], ['fliperama', .5], ['mercado', 1]];
+function styleFor(r, z, ny) {
+  if (z === 'C') return r.w([[ST.VIDRO, 5], [ST.FITA, 3], [ST.BRISE, 2.4], [ST.HOTEL, 1]]);
+  if (z === 'H') return r.w([[ST.HOTEL, 5], [ST.VARANDA, 5], [ST.VIDRO, 1]]);
+  if (z === 'K') return r.w([[ST.REBOCO, 4], [ST.BRISE, 3], [ST.FITA, 2.4], [ST.VARANDA, 2], [ST.TIJOLO, 1]]);
+  return ny > 3 ? r.w([[ST.VARANDA, 4], [ST.REBOCO, 5], [ST.TIJOLO, 1]]) : r.w([[ST.REBOCO, 5], [ST.TIJOLO, 1]]);
+}
+function tintFor(r, st) { return st === ST.VIDRO ? r.pick(DARKG) : st === ST.COLONIAL ? r.pick(COLON) : st === ST.TIJOLO ? r.pick(['#ffffff', '#e8d8c8', '#d8c0b0']) : st === ST.FAVELA ? r.pick(FAVC) : r.pick(PASTEL); }
+// fileira de prédios encostados ao longo de um lado
+function row(bl, r, face, from, to, off, dep, gen) {
+  let s = from; let g = 0; while (to - s > 9 && g++ < 30) {
+    const o = gen(r); let w = Math.min(o.w, to - s); if (to - s - w < 9) w = to - s; o.w = w; const m = s + w / 2, d = o.d || dep, c = off - d / 2, gap = o.gap || 0;
+    const [u, v] = face === 0 ? [m, -c] : face === 2 ? [m, c] : face === 1 ? [c, m] : [-c, m];
+    const { gap: _g, d: _d, w: _w, ...rest } = o; place(bl, u, v, w - gap, d, face, rest); s += w;
+  }
+}
+function fillBlock(bl, world) {
+  const r = new Rng(bl.seed), { a, b, zone: z } = bl, I = bl.items;
+  const shop = (st, ny) => { const use = r.w(USE_K); return { gst: ST.LOJA, use: ny > 2 ? 'apto' : use, guse: use, sign: r.i(0, SHOPS.length - 1) }; };
+  if (z === 'C' || z === 'T' || z === 'B' || z === 'D') {
+    const core = 1 - clamp(hyp(bl.i - 7, bl.j - 6) / 5.2);
+    if (z === 'T') { place(bl, 0, 0, 44, 44, 0, { ny: 58, fh: 3.6, st: ST.VIDRO, gst: ST.SAGUAO, tint: '#4f7f95', use: 'escritorio', shape: 3, name: 'Torre Lacerda', roof: 2, lm: 'lacerda' }); I.push(['plaza', -a, -b, a, b]); return; }
+    if (z === 'B') { place(bl, 0, -b + 17, 48, 30, 0, { ny: 6, fh: 4, st: ST.BRISE, gst: ST.SAGUAO, tint: '#d9d2c2', use: 'banco', name: 'Banco do Litoral', lm: 'banco' }); place(bl, 0, b - 18, 56, 34, 2, { ny: 22, st: ST.VIDRO, gst: ST.SAGUAO, tint: '#9db4a8', use: 'escritorio', shape: 1, pod: 3, ins: 1 }); I.push(['plaza', -a, -b, a, b]); return; }
+    if (z === 'D') { place(bl, 0, -b + 20, 56, 32, 0, { ny: 5, fh: 3.8, st: ST.FITA, gst: ST.SAGUAO, tint: '#c9ccd0', use: 'delegacia', name: 'Delegacia Central', lm: 'delegacia', roof: 2 }); I.push(['parking', -a, -b + 40, a, b, 'pm']); return; }
+    const n = r.w([[1, core > .5 ? 2.4 : .6], [2, 3], [4, 2]]);
+    const T = (u, v, w, d, face) => { const ny = Math.round(lerp(9, 44, core * core) * r.f(.7, 1.25)) + 4, st = styleFor(r, 'C', ny); return place(bl, u, v, w, d, face, { ny, fh: 3.6, st, gst: r.p(.6) ? ST.SAGUAO : ST.LOJA, guse: 'loja', sign: r.i(0, 19), tint: tintFor(r, st), use: r.p(.75) ? 'escritorio' : 'hotel', shape: r.w([[0, 3], [1, 4], [3, 1.6]]), pod: r.i(2, 5), ins: 1, roof: r.p(.3) ? 2 : 1 }); };
+    if (n === 1) T(0, 0, Math.min(48, a * 1.5), Math.min(48, b * 1.5), r.i(0, 3)); else if (n === 2) { if (a > b) { T(-a / 2 - .5, 0, a - 5, b * 1.7, 0); T(a / 2 + .5, 0, a - 5, b * 1.7, 2); } else { T(0, -b / 2 - .5, a * 1.7, b - 5, 0); T(0, b / 2 + .5, a * 1.7, b - 5, 2); } }
+    else for (const [su, sv] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) T(su * a / 2, sv * b / 2, a - 7, b - 7, sv < 0 ? 0 : 2);
+    I.push(['plaza', -a, -b, a, b]); return;
+  }
+  if (z === 'P') { I.push(['park', -a, -b, a, b, 'praca']); return; }
+  if (z === 'Q') { I.push(['park', -a, -b, a, b, 'parque']); return; }
+  if (z === 'M') { place(bl, 0, -8, Math.min(a * 2 - 6, 88), Math.min(b * 2 - 34, 60), 2, { ny: 3, fh: 5, bay: 5.5, st: ST.FITA, gst: ST.SAGUAO, tint: '#e8e2d6', use: 'shopping', name: 'Shopping Maré', lm: 'shopping', roof: 1 }); I.push(['parking', -a, b - 24, a, b]); return; }
+  if (z === 'U') { place(bl, 0, -b + 22, Math.min(a * 2 - 6, 72), 36, 0, { ny: 7, st: ST.FITA, gst: ST.SAGUAO, tint: '#eef2f2', use: 'hospital', name: 'Hospital Santa Clara', lm: 'hospital', roof: 2 }); I.push(['parking', -a, -b + 44, a, b, 'amb']); return; }
+  if (z === 'E') { place(bl, 0, -b + 14, Math.min(a * 2 - 8, 64), 20, 0, { ny: 2, st: ST.BRISE, tint: '#e6d6a8', use: 'escola', name: 'Escola Municipal', lm: 'escola' }); I.push(['quadra', -a + 6, -b + 34, a - 6, b - 4]); return; }
+  if (z === 'G') { I.push(['posto', -a, -b, a, b]); place(bl, 0, b - 9, 24, 14, 0, { ny: 1, fh: 4, st: ST.LISO, gst: ST.LOJA, tint: '#f2f2ee', use: 'mercado', name: 'Conveniência', sign: 5 }); return; }
+  if (z === 'N') { I.push(['igreja', 0, 0]); I.push(['plaza', -a, -b, a, b, 'pedra']); return; }
+  if (z === 'L') { place(bl, -a + 20, -b + 14, 34, 24, 0, { ny: 1, fh: 5.5, bay: 5.6, st: ST.GALPAO, tint: '#c8b48a', use: 'oficina', name: 'Oficina do Tonhão', lm: 'oficina', garage: 1 }); I.push(['parking', -a, -b + 30, a, b, 'velho']); return; }
+  if (z === 'O') { place(bl, -6, 0, 36, 32, 0, { ny: 11, st: ST.LISO, gst: ST.LISO, tint: '#b8b4ac', use: 'obra', name: 'Obra Lacerda', lm: 'obra', obra: 1 }); I.push(['obra', -a, -b, a, b]); return; }
+  if (z === 'W') { I.push(['usina', -a, -b, a, b]); place(bl, -a + 18, -b + 14, 30, 20, 0, { ny: 2, st: ST.TIJOLO, tint: '#ffffff', use: 'galpao', name: 'Usina Velha' }); return; }
+  if (z === 'F') { place(bl, 0, 0, Math.min(a * 2 - 14, 52), Math.min(b * 2 - 30, 44), 1, { ny: 16, st: ST.HOTEL, gst: ST.SAGUAO, tint: '#f2ece0', use: 'hotel', name: 'Grande Hotel Coral', lm: 'hotel', shape: 1, pod: 2, ins: 1, roof: 2 }); I.push(['hotelyard', -a, -b, a, b]); return; }
+  if (z === 'H') {
+    const two = b > 48 && r.p(.75), H = (v, dep) => { const ny = r.i(7, 20), st = styleFor(r, 'H', ny); place(bl, 0, v, dep, Math.min(a * 2 - 12, r.f(34, 52)), 1, { ny, st, gst: r.p(.5) ? ST.SAGUAO : ST.LOJA, guse: r.p(.5) ? 'bar' : 'loja', sign: r.i(0, 19), tint: r.pick(['#f4efe4', '#efe0c4', '#e8c8b0', '#cfe0e0', '#f0d0c0', '#dfe6d0']), use: st === ST.HOTEL ? 'hotel' : 'apto', shape: r.w([[0, 3], [1, 3]]), pod: 2, ins: 1, roof: 1 }); };
+    if (two) { H(-b / 2, b - 10); H(b / 2, b - 10); } else H(0, Math.min(b * 2 - 16, 60)); I.push(['hotelyard', -a, -b, a, b]); return;
+  }
+  if (z === 'K') {
+    const dep = Math.min(22, b * .46), gen = q => { const ny = q.w([[q.i(2, 4), 4], [q.i(5, 9), 4], [q.i(10, 15), 1]]), st = styleFor(q, 'K', ny); return { w: q.f(15, 27), ny, st, tint: tintFor(q, st), ...shop(st, ny), use: q.p(.5) ? 'apto' : 'escritorio', roof: q.p(.8) ? 1 : 0 }; };
+    row(bl, r, 0, -a, a, b, dep, gen); row(bl, r, 2, -a, a, b, dep, gen);
+    if (b - dep > 20) { row(bl, r, 3, -b + dep + 1.5, b - dep - 1.5, a, Math.min(18, a * .4), gen); row(bl, r, 1, -b + dep + 1.5, b - dep - 1.5, a, Math.min(18, a * .4), gen); }
+    I.push(['parking', -a + 20, -b + dep + 2, a - 20, b - dep - 2, 'miolo']); return;
+  }
+  if (z === 'V' || z === 'Y') {
+    const gen = q => ({ w: q.f(8.2, 14), bay: 2.9, ny: q.w([[1, 1.5], [2, 5], [3, 2]]), fh: 3.9, st: ST.COLONIAL, tint: tintFor(q, ST.COLONIAL), use: q.p(.6) ? 'casa' : 'loja', guse: q.pick(['bar', 'loja', 'casa']), sign: q.p(.45) ? q.i(0, 19) : undefined, roof: 3, d: q.f(13, 17) });
+    if (z === 'Y') { place(bl, a - 11, 0, 22, 20, 1, { ny: 2, fh: 4, st: ST.COLONIAL, tint: '#2f9e94', use: 'bar', guse: 'bar', name: 'Bar da Maré', lm: 'bar', roof: 3, sign: 20, door: 2 }); row(bl, r, 1, -b, -13, a, 15, gen); row(bl, r, 1, 13, b, a, 15, gen); row(bl, r, 3, -b, b, a, 15, gen); I.push(['quintal', -a + 17, -b, a - 24, b]); return; }
+    row(bl, r, 0, -a, a, b, 15, gen); row(bl, r, 2, -a, a, b, 15, gen); row(bl, r, 3, -b + 18, b - 18, a, 15, gen); row(bl, r, 1, -b + 18, b - 18, a, 15, gen); I.push(['quintal', -a + 17, -b + 18, a - 17, b - 18]); return;
+  }
+  if (z === 'R') {
+    const gen = q => { const ny = q.w([[2, 3], [3, 3], [4, 3], [q.i(6, 10), 1.2]]), st = styleFor(q, 'R', ny); return { w: q.f(14, 24), gap: q.f(1.5, 5), ny, st, tint: tintFor(q, st), ...(q.p(.28) ? { gst: ST.LOJA, guse: 'mercado', sign: q.i(0, 19) } : {}), use: 'apto', roof: q.p(.35) && ny < 4 ? 3 : 1, d: q.f(14, 20) }; };
+    row(bl, r, 0, -a, a, b - 3, 18, gen); row(bl, r, 2, -a, a, b - 3, 18, gen); if (b > 46) { row(bl, r, 3, -b + 26, b - 26, a - 3, 16, gen); row(bl, r, 1, -b + 26, b - 26, a - 3, 16, gen); } I.push(['quintal', -a, -b, a, b, 'arv']); return;
+  }
+  if (z === 'S') {
+    const gen = q => ({ w: q.f(17, 23), gap: q.f(6, 8.5), ny: q.p(.45) ? 2 : 1, fh: 3.3, st: ST.CASA, tint: q.pick(['#f1ead9', '#e8d2b0', '#dfe4dc', '#e9c7a8', '#cfd9dc', '#f4f1ea', '#d8b89a']), use: 'casa', roof: q.p(.8) ? 4 : 1, d: q.f(10, 13), casa: 1, garagem: q.p(.6) ? 1 : 0 });
+    row(bl, r, 0, -a, a, b - 6, 12, gen); row(bl, r, 2, -a, a, b - 6, 12, gen); I.push(['jardins', -a, -b, a, b]); return;
+  }
+  if (z === 'I') {
+    const gen = q => { const big = q.p(.6); return { w: q.f(28, 46), gap: 6, ny: 1, fh: q.f(6.5, 9), bay: 6, st: q.p(.7) ? ST.GALPAO : ST.TIJOLO, tint: q.pick(['#b9bfc2', '#c8b48a', '#8fa0a8', '#b08a70', '#d0d0c8']), use: 'galpao', roof: 5, d: q.f(26, 34), garage: 1 }; };
+    row(bl, r, 0, -a + 3, a - 3, b - 5, 30, gen); row(bl, r, 2, -a + 3, a - 3, b - 5, 30, gen); I.push(['patio', -a, -b, a, b]); return;
+  }
+}
+
+// ---------------------------------------------------------------- pontos fora da malha
+export const FAVROAD = [];
+function buildPOIs(world) {
+  if (pois.length) return;
+  const P = (k, x, z, o = {}) => { const p = { k, x, z, y: world.terrain(x, z), ...o }; pois.push(p); return p; };
+  // Vila Coral: casas em patamares no morro
+  const r = new Rng(2024), taken = [];
+  const free = (x, z, rad) => { for (const t of taken) if (d(t[0], t[1], x, z) < (t[2] + rad)) return false; return true; }, d = (x0, z0, x1, z1) => hyp(x0 - x1, z0 - z1);
+  P('campinho', 330, -1385 + 10, { y: world.terrain(330, -1375) }); taken.push([330, -1375, 34]);
+  for (let ring = 0; ring < 9000 && taken.length < 400; ring++) {
+    const an = r.f(0, TAU), rr = Math.sqrt(r.u()) * 325, x = FAVELA.x + Math.cos(an) * rr, z = FAVELA.z + Math.sin(an) * rr * .92; if (z > -965) continue;
+    const rd = world.roadAt(x, z, 6.4); if (rd) continue; const w = r.f(6.4, 9.6), dd = r.f(6, 8.6); if (!free(x, z, Math.max(w, dd) * .56)) continue; const y = world.terrain(x, z); if (y < 6) continue;
+    const e = 3, gx = world.terrain(x + e, z) - world.terrain(x - e, z), gz = world.terrain(x, z + e) - world.terrain(x, z - e); if (hyp(gx, gz) / 6 > .75) continue;
+    let yaw = hyp(gx, gz) > .2 ? Math.atan2(-gx, -gz) : r.f(0, TAU); yaw = Math.round(yaw / (PI / 8)) * PI / 8; const ny = r.w([[1, 3], [2, 5], [3, 2]]);
+    taken.push([x, z, Math.max(w, dd) * .56]);
+    mk({ x, z, y: y + .12 + hyp(gx, gz) * .35, yaw, w, d: dd, bay: 3.2, fh: 2.95, ny, st: ST.FAVELA, tint: r.pick(FAVC), use: 'barraco', roof: r.p(.6) ? 6 : 7, fund: 6, nu: r.p(.45) ? 1 : 0, morro: 1 });
+  }
+  // aeroporto
+  { const A = AIRPORT, c = Math.cos(A.yaw), s = Math.sin(A.yaw), w = (u, v) => [A.x + u * c + v * s, A.z - u * s + v * c]; let q = w(300, -150);
+    mk({ x: q[0], z: q[1], y: A.y + .1, yaw: A.yaw + PI, w: 96, d: 32, bay: 6, fh: 5, ny: 2, st: ST.VIDRO, gst: ST.SAGUAO, tint: '#9fb8c0', use: 'aeroporto', name: 'Aeroporto do Coral', lm: 'aeroporto', roof: 1 });
+    for (let k = 0; k < 3; k++) { q = w(-120 - k * 62, -150); mk({ x: q[0], z: q[1], y: A.y + .1, yaw: A.yaw, w: 48, d: 34, bay: 8, fh: 11, ny: 1, st: ST.GALPAO, tint: ['#c9ced2', '#a8b8c4', '#d0c8b0'][k], use: 'hangar', name: 'Hangar', roof: 5, garage: 1, hangar: 1 }); }
+    q = w(120, -140); P('torre_controle', q[0], q[1], { y: A.y }); P('aeroporto', A.x, A.z, { y: A.y }); }
+  // porto
+  P('porto', (PORT.x0 + PORT.x1) / 2, (PORT.z0 + PORT.z1) / 2, { y: PORT.y });
+  for (let k = 0; k < 5; k++) mk({ x: 760 + k * 150, z: 1555 - (k > 2 ? 40 : 0), y: PORT.y + .1, yaw: PI * 0, w: 46, d: 28, bay: 6, fh: 8.5, ny: 1, st: k % 2 ? ST.GALPAO : ST.TIJOLO, tint: ['#8fa0a8', '#ffffff', '#c8a878', '#e8d8d0', '#a0b0a0'][k], use: 'galpao', name: 'Armazém ' + (k + 1), roof: 5, garage: 1 });
+  // farol, vilas, fazendas, mansões, mirantes
+  P('farol', 1800, -1330); P('mirante', -1660, -1375); P('antena', -1790, -1210); P('ferro_velho', -1190, 690); P('naufragio', 2280, -1760, { y: 0 }); P('eolica', -900, -2250); P('eolica', -640, -2330); P('eolica', -1180, -2290); P('eolica', -380, -2370); P('eolica', 120, -2290);
+  P('pier', coastX(620) - 20, 620, { y: 3 }); P('roda', coastX(700) - 45, 706, { y: 3 }); P('marina', 1640, 1440, { y: 2 }); P('capela', -2110, 640); P('usina_cana', -1840, 420);
+  const casas = (cx, cz, n, rad, sd, o) => { const q = new Rng(sd); for (let k = 0, g = 0; k < n && g < 900; g++) { const an = q.f(0, TAU), rr = Math.sqrt(q.u()) * rad, x = cx + Math.cos(an) * rr, z = cz + Math.sin(an) * rr; if (world.roadAt(x, z, 9) || !free(x, z, 10)) continue; const near = world.roadAt(x, z, 60); const y = world.terrain(x, z); if (y < 2.6) continue; taken.push([x, z, 10]); let yaw = q.f(0, TAU); if (near) { const E = edgeAt(near.e, near.e.s[near.i - 1] + near.t * (near.e.s[near.i] - near.e.s[near.i - 1])); yaw = Math.atan2(E.x - x, E.z - z); } mk({ x, z, y: y + .35, yaw, w: q.f(10, 14), d: q.f(8, 11), ny: 1, fh: 3.2, st: ST.CASA, tint: q.pick(['#f1ead9', '#e8d2b0', '#7fb0b8', '#e9b07a', '#dfe4dc', '#d8a0a0']), use: 'casa', roof: 4, fund: 3, ...o }); k++; } };
+  casas(-1640, 560, 26, 170, 5, {}); casas(-2140, 700, 14, 120, 6, {}); casas(-250, 2060, 12, 110, 7, {}); casas(-1420, 60, 7, 120, 8, {}); casas(-260, -2120, 9, 100, 9, {}); casas(560, -1880, 10, 110, 10, {}); casas(-1000, -1780, 6, 90, 11, {});
+  { const q = new Rng(12); for (const [x, z, yaw, lm] of [[2330, 420, 2.2], [2520, 480, -1.6], [2360, 560, .4], [2480, 220, .1, 'mansao'], [2560, 700, 2.9], [2260, 240, .8]]) { if (world.roadAt(x, z, 14)) continue; mk({ x, z, y: world.terrain(x, z) + .5, yaw, w: lm ? 34 : 26, d: lm ? 22 : 17, bay: 4.4, ny: lm ? 3 : 2, fh: 3.7, st: ST.VARANDA, gst: ST.SAGUAO, tint: q.pick(['#f6f3ec', '#efe6d6', '#e6e9ea']), use: 'mansao', name: lm ? 'Mansão Lacerda' : 'Casa de praia', lm, roof: 1, fund: 6 }); P('piscina', x + Math.sin(yaw) * (lm ? 22 : 17), z + Math.cos(yaw) * (lm ? 22 : 17), { yaw }); } }
+  // galpão do ferro-velho e base rural
+  mk({ x: -1190, z: 660, y: world.terrain(-1190, 660) + .3, yaw: .3, w: 26, d: 18, bay: 6, fh: 6, ny: 1, st: ST.GALPAO, tint: '#a08a70', use: 'galpao', name: 'Ferro-velho', roof: 5, garage: 1, fund: 3 });
+}
+export const zoneAt = (x, z, world) => {
+  if (inCity(x, z)) { let best = null, bd = 1e9; for (const b of blocks) { const q = (b.cx - x) ** 2 + (b.cz - z) ** 2; if (q < bd) { bd = q; best = b; } } return ZNAME[best.zone] || 'Porto Coral'; }
+  if (hyp(x - FAVELA.x, z - FAVELA.z) < 360) return 'Vila Coral';
+  if (polySD(x, z, CORAL) < 30) return 'Ilha do Coral';
+  if (x > coastX(z) - 90 && z > -960 && z < 1340 && x < coastX(z) + 30) return 'Praia do Coral';
+  if (x > PORT.x0 - 60 && z > PORT.z0 - 60 && z < PORT.z1 + 60 && x < 1800) return 'Porto';
+  if (hyp(x - AIRPORT.x, z - AIRPORT.z) < 720 && z > 1350) return 'Aeroporto do Coral';
+  if (x > 1200 && z < -1050) return 'Ponta do Farol';
+  if (z < -1950 && x > -1100 && x < 500) return 'Lençóis do Norte';
+  if (hyp(x + 1640, z - 560) < 260) return 'Engenho Velho'; if (hyp(x + 2140, z - 700) < 200) return 'Vila do Poente';
+  if (world && world.terrain(x, z) < -.4) return 'Mar aberto';
+  if (x < -900 && z < -300) return 'Serra do Vento'; if (x < -200 && z > 1700) return 'Mangue da Foz'; if (x < -200) return 'Canavial'; return 'Mata do Norte';
+};
