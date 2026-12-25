@@ -1,0 +1,37 @@
+// Boneco solto: corpos do Rapier ligados por juntas, com limites macios, devolvendo a pose ao esqueleto.
+import { clamp } from '../util.js';
+import { R, GR, gm } from './phys.js';
+import { G } from './g.js';
+import { O, PAR, qm, qi, qr, qax } from './anim.js';
+// pedaços: [osso, próximo osso, raio, massa, pai]
+const B = [[O.PELV, O.SP1, .125, 14, -1], [O.SP1, O.PESC, .145, 20, 0], [O.CAB, -1, .105, 5, 1], [O.LBR, O.LAN, .05, 2.4, 1], [O.LAN, O.LMA, .042, 1.8, 3], [O.RBR, O.RAN, .05, 2.4, 1], [O.RAN, O.RMA, .042, 1.8, 5], [O.LCX, O.LCA, .075, 8, 0], [O.LCA, O.LPE, .055, 4.5, 7], [O.RCX, O.RCA, .075, 8, 0], [O.RCA, O.RPE, .055, 4.5, 9]];
+const OF = [0, 0, 1, 1, 1, 2, 1, 3, 4, 4, 1, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10]; // osso do esqueleto -> pedaço que o carrega
+OF[O.SP] = 0; OF[O.LCX] = 7; OF[O.LCA] = 8; OF[O.LPE] = 8; OF[O.LDE] = 8; OF[O.RCX] = 9; OF[O.RCA] = 10; OF[O.RPE] = 10; OF[O.RDE] = 10;
+const LIM = [0, .55, .75, 1.5, 1.35, 1.5, 1.35, 1.25, 1.2, 1.25, 1.2]; // ângulo livre em relação à pose de referência
+const q4 = r => [r.x, r.y, r.z, r.w], V = a => ({ x: a[0], y: a[1], z: a[2] });
+export const RAGS = [];
+export class Rag {
+  constructor(h, v, osso = -1, pt = null) {
+    this.h = h; const rg = h.rig, w = G.phys.w; this.b = []; this.loc = []; this.t = 0; this.quieto = 0; if (RAGS.length >= 9) { const o = RAGS.find(r => r.h.hp <= 0 && !r.fixo); if (o) o.congela(); } RAGS.push(this); const sc = rg.sc; const gv = h.v;
+    B.forEach(([a, n, r, m, pa], i) => { const A = rg.pos(a), q = rg.rot(a); let E; if (n < 0) { E = qr(q, [.17 * sc, 0, 0]).map((x, k) => A[k] + x); } else E = rg.pos(n); if (i === 0) { for (let k = 0; k < 3; k++) { E[k] = lerp3(A[k], E[k], .9); } } const L = Math.hypot(E[0] - A[0], E[1] - A[1], E[2] - A[2]), mid = A.map((x, k) => (x + E[k]) / 2); const d = [(E[0] - A[0]) / L, (E[1] - A[1]) / L, (E[2] - A[2]) / L];
+      const rb = w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(...mid).setLinvel(gv[0], gv[1], gv[2]).setLinearDamping(.12).setAngularDamping(1.6).setCcdEnabled(i < 3)); const hh = Math.max(.01, L / 2 - r * .55); const c = R.ColliderDesc.capsule(hh, r * sc).setRotation(qv(yTo(d))).setMass(m).setFriction(.85).setRestitution(.05).setCollisionGroups(gm(GR.RAG, GR.TUDO & ~GR.RAG & ~GR.GENTE)); w.createCollider(c, rb); G.phys.tag(rb, h); this.b.push(rb); this.loc.push({ A, q, mid, pa, d }); });
+    this.j = []; this.ref = []; this.loc.forEach((l, i) => { if (l.pa < 0) return; const P = this.loc[l.pa]; const a1 = l.A.map((x, k) => x - P.mid[k]), a2 = l.A.map((x, k) => x - l.mid[k]); this.j.push(w.createImpulseJoint(R.JointData.spherical(V(a1), V(a2)), this.b[l.pa], this.b[i], true)); }); // todos começam com giro nulo: giro do corpo = giro relativo à pose inicial
+    this.rest = this.loc.map(l => l); this.bone = []; for (let k = 0; k < 22; k++) { const i = OF[k], m = this.loc[i].mid, p = rg.pos(k); this.bone.push([i, rg.rot(k), [p[0] - m[0], p[1] - m[1], p[2] - m[2]]]); } this.neutro(rg); if (v && (v[0] || v[1] || v[2])) this.impulso(osso, v, pt); }
+  // pose neutra (em pé, solto) para limitar dobras: guarda giro de cada pedaço relativo ao pai na postura relaxada
+  neutro(rg) { const D = { 1: [0, 1, 0], 2: [0, 1, .15], 3: [.5, -1, .15], 4: [.25, -1, .5], 5: [-.5, -1, .15], 6: [-.25, -1, .5], 7: [.08, -1, .3], 8: [.02, -1, -.5], 9: [-.08, -1, .3], 10: [-.02, -1, -.5] }; const y = this.h.yaw, s = Math.sin(y), c = Math.cos(y); this.neu = this.loc.map((l, i) => { const d = D[i]; if (!d) return null; const n = Math.hypot(...d); return [(d[0] * c + d[2] * s) / n, d[1] / n, (-d[0] * s + d[2] * c) / n]; }); }
+  impulso(osso, v, pt) { const i = osso >= 0 ? OF[osso] : 1, b = this.b[i]; if (!b) return; const m = b.mass(); if (pt) b.applyImpulseAtPoint({ x: v[0] * m, y: v[1] * m, z: v[2] * m }, V(pt), true); else for (const k of this.b) { const q = k.mass(); k.applyImpulse({ x: v[0] * q, y: v[1] * q, z: v[2] * q }, true); } this.quieto = 0; }
+  empurra(v) { for (const k of this.b) { const l = k.linvel(); k.setLinvel({ x: l.x + v[0], y: l.y + v[1], z: l.z + v[2] }, true); } this.quieto = 0; }
+  passo(dt) { // limites macios + água
+    if (this.fixo) return; this.t += dt; const vivo = this.h.hp > 0; for (let i = 1; i < 11; i++) { const l = this.loc[i], a = q4(this.b[i].rotation()), p = q4(this.b[l.pa].rotation()); const d = qr(a, l.d), n = qr(p, this.neu[i]); const k = d[0] * n[0] + d[1] * n[1] + d[2] * n[2], an = Math.acos(clamp(k, -1, 1)), ex = an - LIM[i]; if (ex > 0) { const x = [d[1] * n[2] - d[2] * n[1], d[2] * n[0] - d[0] * n[2], d[0] * n[1] - d[1] * n[0]], L = Math.hypot(...x) || 1, f = Math.min(ex, 1.2) * (vivo ? 38 : 26) * (i === 2 ? .35 : i > 6 ? 1.1 : i > 2 ? .22 : 1.6) * dt; this.b[i].applyTorqueImpulse({ x: x[0] / L * f, y: x[1] / L * f, z: x[2] / L * f }, true); this.b[l.pa].applyTorqueImpulse({ x: -x[0] / L * f, y: -x[1] / L * f, z: -x[2] / L * f }, true); } }
+    const c = this.b[0].translation(); if (c.y < .2) for (const b of this.b) { const t = b.translation(); if (t.y < -.05 && G.world.terrain(t.x, t.z) < -.3) { const v = b.linvel(), m = b.mass(), up = clamp(-t.y * 3, 0, 1.25); b.applyImpulse({ x: -v.x * m * dt * 1.8, y: (9.81 * up - v.y * 2.4) * m * dt, z: -v.z * m * dt * 1.8 }, true); this.agua = 1; } }
+    const v = this.b[0].linvel(), u = this.b[1].linvel(); if (Math.hypot(v.x, v.y, v.z) + Math.hypot(u.x, u.y, u.z) < .5) this.quieto += dt; else this.quieto = Math.max(0, this.quieto - dt * 2); if (this.h.hp <= 0 && this.quieto > 2.5) this.congela(); }
+  congela() { if (this.fixo || !this.b.length) return; this.sync(this.h.rig); this.fixo = true; for (const b of this.b) { G.phys.untag(b); G.phys.w.removeRigidBody(b); } this.b = []; const i = RAGS.indexOf(this); if (i >= 0) RAGS.splice(i, 1); }
+  sync(rg) { if (this.fixo || !this.b.length) return; const T = this.b.map(b => [b.translation(), q4(b.rotation())]); for (let k = 0; k < 22; k++) { const [i, q0, o] = this.bone[k], [t, q] = T[i], w = qm(q, q0), p = qr(q, o); rg.W.set(w, k * 4); rg.X[k * 3] = t.x + p[0]; rg.X[k * 3 + 1] = t.y + p[1]; rg.X[k * 3 + 2] = t.z + p[2]; } rg.P = null; const c = T[0][0]; this.h.p[0] = c.x; this.h.p[1] = c.y - .12; this.h.p[2] = c.z; }
+  eixos() { const rg = this.h.rig; const a = rg.pos(O.PELV), b = rg.pos(O.PESC), l = rg.pos(O.LBR), r = rg.pos(O.RBR); const up = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], lf = [l[0] - r[0], l[1] - r[1], l[2] - r[2]]; return { up, fr: [lf[1] * up[2] - lf[2] * up[1], lf[2] * up[0] - lf[0] * up[2], lf[0] * up[1] - lf[1] * up[0]] }; }
+  prono() { return this.eixos().fr[1] < 0; }
+  yaw(pr) { const { up } = this.eixos(); const s = pr ? 1 : -1; return Math.atan2(up[0] * s, up[2] * s); }
+  toPose(P, root, yaw) { const rg = this.h.rig, h = rg.av.hip * rg.sc, Ri = qax(0, 1, 0, -yaw); const p = rg.pos(0), d = qr(Ri, [p[0] - root[0], p[1] - root[1], p[2] - root[2]]); P.p.set(d.map(v => v / h)); P.g = null; for (let b = 0; b < 22; b++) { const w = rg.rot(b), q = b ? qm(qi(rg.rot(PAR[b])), w) : qm(Ri, w); P.q.set(q, b * 4); } }
+  free() { for (const b of this.b) { G.phys.untag(b); G.phys.w.removeRigidBody(b); } this.b = []; const i = RAGS.indexOf(this); if (i >= 0) RAGS.splice(i, 1); }
+}
+const lerp3 = (a, b, t) => a + (b - a) * t, qv = q => ({ x: q[0], y: q[1], z: q[2], w: q[3] });
+const yTo = d => { const k = d[1]; if (k < -.9999) return [1, 0, 0, 0]; const q = [d[2], 0, -d[0], 1 + k], l = Math.hypot(...q); return q.map(v => v / l); };

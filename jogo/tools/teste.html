@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Teste</title><link rel="stylesheet" href="../css/jogo.css"><script type="importmap">{"imports":{"three":"../lib/three.min.js"}}</script><base href="../"></head><body><div id="palco"><canvas id="c"></canvas></div><script type="module">
+// Página de teste: carrega o jogo sem menu e deixa o roteiro mandar nos quadros
+import { carrega, comeca, espera, quadro } from '/js/game/main.js';
+const Q = new URLSearchParams(location.search), T0 = performance.now(); await carrega((p, t) => { }); const [x, z, yaw = 0] = (Q.get('pos') || '900,180,0').split(',').map(Number); G.gfx.setHour(+(Q.get('h') || 10)); comeca(x, z, yaw); await espera(x, z); console.log('carregou', ((performance.now() - T0) / 1000).toFixed(1), 's', G.qn);
+window.passo = (n, dt = 1 / 30, f) => { G.seco = true; for (let i = 0; i < n; i++) { if (f) f(i); if (i === n - 1) G.seco = false; quadro(dt); } G.seco = false; return true; };
+window.pronto = 1;
+</script></body></html>

@@ -1,0 +1,1 @@
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b1416;color:#f6efe2;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#palco{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;width:100vw;height:100vh}#c{position:absolute;inset:0;width:100%;height:100%;display:block}
