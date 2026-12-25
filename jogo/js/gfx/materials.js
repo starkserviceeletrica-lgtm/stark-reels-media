@@ -68,7 +68,7 @@ float ao=vC.a;vec3 tint=vC.rgb*vC.rgb;float inn=0.;vec3 room=vec3(0);if(vR>.5){r
   // vidro transparente (varandas, pontos de ônibus, janelas)
   const glassFS = `${COMMON}uniform sampler2D uRooms;in vec3 vP,vN;in vec2 vU;in vec4 vC;flat in vec4 vM;flat in float vR;out vec4 oC;void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);if(!gl_FrontFacing)N=-N;vec3 R=reflect(-V,N);float F=.05+.95*pow(1.-max(dot(N,V),0.),5.);F=min(F*1.6,1.);vec3 c=sky(R,.6);if(R.y<.2)c=mix(uAmbSide*.4,c,smoothstep(-.02,.2,R.y));c*=F;float s=shadow(vP,N);c+=uSunCol*pow(max(0.,dot(R,uSunDir)),700.)*6.*s;vec3 t=vC.rgb*vC.rgb;c+=t*(uAmbSide*.10+lampAt(vP,N)*.05);float a=clamp(F+.16+.18*(1.-max(dot(N,V),0.)),0.,1.);oC=vec4(fog(c/max(a,.01),vP)*a,a);}`;
   const tp = { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
-  M.glass = RM(solidVS, glassFS, U, {}, tp); M.glassObj = RM(solidVS, glassFS, U, {}, tp, { MODEL: 1 });
+  M.glass = RM(solidVS, glassFS, U, {}, tp); M.glassObj = RM(solidVS, glassFS, U, {}, tp, { MODEL: 1 }); M.glassInst = RM(solidVS, glassFS, U, {}, tp, { INST: 1 });
   // ---------------------------------------------------------------- fachadas
   const facVS = `${VH}in vec4 nrm,col,mat,ext;in vec2 uv;out vec3 vP;flat out vec3 vN;out vec2 vU;out vec4 vC;flat out vec4 vM,vE;
 void main(){

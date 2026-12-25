@@ -2,7 +2,7 @@
 import { clamp, lerp, sstep, damp, wrapA, angDamp, hyp, hash01 } from '../util.js';
 import { G, ev } from './g.js';
 import { R, GR, gm } from './phys.js';
-import { Pose, Rig, mix, M_CIMA, M_BRACOS, M_DIR, M_ESQ, O, qax, qm, qi, qr, qbasis, qsl } from './anim.js';
+import { Pose, Rig, mix, M_CIMA, M_BRACOS, M_DIR, M_ESQ, O, qax, qm, qi, qr, qbasis, qsl, qft } from './anim.js';
 import { Rag } from './ragdoll.js';
 const TAU = Math.PI * 2, T1 = new Pose(), T2 = new Pose(), T3 = new Pose();
 // jeitos de andar: parado, andar, trote, corrida
@@ -11,9 +11,9 @@ const SET = {
   r: { par: ['par2', 'olha'], g: [['marrento', 1.15], ['trote', 3.2], ['corre', 4.6]] }, a: { par: ['par', 'olha'], g: [['anda2', 1.4], ['trote', 3.2], ['corre', 4.6]] }, c: { par: ['par', 'espera'], g: [['anda3', 1.15], ['trote', 3.2], ['corre', 4.6]] }, d: { par: ['parf', 'esperaf'], g: [['rebola', .95], ['corref', 3.3], ['corref', 4.6]] }, x: { par: ['bebp', 'bebp'], g: [['bebado', .95], ['bebado', 1.6], ['corre', 4.4]] }, h: { par: ['par', 'par'], g: [['manco', .7], ['manco', 1.4], ['trote', 3.2]] },
 };
 export const setOf = id => id.includes('male-04-pesado') || id === 'business-male-07' ? 'g' : id.startsWith('female') || id.includes('-female-') ? 'f' : 'm';
-let ctrl = null, PH = null;
+let ctrl = null, PH = null, HF = null;
 function calib(av) { // fase em que o pé esquerdo está mais à frente, para as passadas casarem na mistura
-  PH = {}; const rg = new Rig(), P = new Pose(); rg.setAv(av); for (const k of ['anda', 'anda2', 'anda3', 'andaf', 'rebola', 'bolso', 'gordo', 'marrento', 'bravo', 'bebado', 'manco', 'trote', 'corre', 'corref', 'medo', 're', 'rere', 'miraf', 'mirat', 'miral', 'mirac', 'agachf', 'lado']) { const c = G.clips.c[k]; if (!c) continue; let a = 0, b = 0; const s = k === 'miral' || k === 'lado' ? 0 : 2; for (let i = 0; i < 24; i++) { const u = i / 24; G.clips.sample(c, u * c.d, P); rg.fk(P, 0, 0, 0, 0); const d = s ? rg.X[O.LPE * 3 + s] - rg.X[O.RPE * 3 + s] : rg.X[O.LPE * 3 + 1] - rg.X[O.RPE * 3 + 1]; a += d * Math.cos(u * TAU); b += d * Math.sin(u * TAU); } PH[k] = Math.atan2(b, a) / TAU; }
+  PH = {}; const rg = new Rig(), P = new Pose(); rg.setAv(av); { let a = [0, 0, 0]; for (const t of [0, 1, 2, 3]) { G.clips.sample('par', t, P); rg.fk(P, 0, 0, 0, 0); const f = qr(qi(rg.rot(O.CAB)), [0, 0, 1]); a = a.map((v, i) => v + f[i] / 4); } const l = Math.hypot(...a); HF = a.map(v => v / l); } for (const k of ['anda', 'anda2', 'anda3', 'andaf', 'rebola', 'bolso', 'gordo', 'marrento', 'bravo', 'bebado', 'manco', 'trote', 'corre', 'corref', 'medo', 're', 'rere', 'miraf', 'mirat', 'miral', 'mirac', 'agachf', 'lado']) { const c = G.clips.c[k]; if (!c) continue; let a = 0, b = 0; const s = k === 'miral' || k === 'lado' ? 0 : 2; for (let i = 0; i < 24; i++) { const u = i / 24; G.clips.sample(c, u * c.d, P); rg.fk(P, 0, 0, 0, 0); const d = s ? rg.X[O.LPE * 3 + s] - rg.X[O.RPE * 3 + s] : rg.X[O.LPE * 3 + 1] - rg.X[O.RPE * 3 + 1]; a += d * Math.cos(u * TAU); b += d * Math.sin(u * TAU); } PH[k] = Math.atan2(b, a) / TAU; }
 }
 const smp = (k, ph, P) => { const c = G.clips.c[k]; return G.clips.sample(c, (ph + PH[k]) * c.d, P); };
 export class Human {
@@ -28,7 +28,7 @@ export class Human {
   }
   // anda com colisão; v em m/s; devolve deslocamento real
   move(dt, vx, vz) {
-    const p = this.p, ph = G.phys; if (!this.cl) { const nx = p[0] + vx * dt, nz = p[2] + vz * dt; p[0] = nx; p[2] = nz; const g = this.gnd !== undefined ? this.gnd : ph.world.ground(nx, nz, p[1]); p[1] = Math.abs(g - p[1]) < .5 ? damp(p[1], g, 14, dt) : g; this.chao = true; this.v = [vx, 0, vz]; return; }
+    const p = this.p, ph = G.phys, im = this.impe; if (im) { vx += im.v[0]; vz += im.v[1]; if ((im.t -= dt) <= 0) this.impe = null; } if (!this.cl) { const nx = p[0] + vx * dt, nz = p[2] + vz * dt; p[0] = nx; p[2] = nz; const g = this.gnd !== undefined ? this.gnd : ph.world.ground(nx, nz, p[1]); p[1] = Math.abs(g - p[1]) < .5 ? damp(p[1], g, 14, dt) : g; this.chao = true; this.v = [vx, 0, vz]; return; }
     if (!ctrl) { ctrl = ph.w.createCharacterController(.03); ctrl.enableAutostep(.42, .12, true); ctrl.enableSnapToGround(.32); ctrl.setMaxSlopeClimbAngle(.92); ctrl.setMinSlopeSlideAngle(1.0); ctrl.setApplyImpulsesToDynamicBodies(true); ctrl.setCharacterMass(75); }
     if (this.chao && this.v[1] <= 0) this.v[1] = -1.5; else this.v[1] = Math.max(-42, this.v[1] - 13.5 * dt); const vy = this.v[1]; if (vy > 0) ctrl.disableSnapToGround(); else ctrl.enableSnapToGround(.32);
     this.rb.setTranslation({ x: p[0], y: p[1] + .87, z: p[2] }, false); ctrl.computeColliderMovement(this.cl, { x: vx * dt, y: vy * dt, z: vz * dt }, R.QueryFilterFlags.EXCLUDE_SENSORS, gm(GR.TUDO, GR.SOLO | GR.PREDIO | GR.PROP | GR.CARRO | GR.ENTULHO | GR.VIDRO | GR.MOVEL)); const m = ctrl.computedMovement(), g = ctrl.computedGrounded(); p[0] += m.x; p[1] += m.y; p[2] += m.z; const ch = this.chao; this.chao = g && vy <= 0.01; if (this.chao && !ch) { const q = -vy; this.v[1] = 0; if (q > 1.6) this.pouso(q); } if (!this.chao && vy > 0 && m.y < vy * dt * .3) this.v[1] = 0; this.v[0] = m.x / dt; this.v[2] = m.z / dt;
@@ -96,6 +96,7 @@ export class Human {
   }
   piscar(dt) { this.bk -= dt; if (this.bk < -.14) this.bk = 1.5 + Math.random() * 4; return this.bk < 0 ? 1 - Math.abs(this.bk + .07) / .07 : 0; }
   olhar(dt, rg, s, c) { // vira pescoço e cabeça para o ponto de interesse
+    this.ma = damp(this.ma || 0, this.aim > .5 && this.est !== 'rag' ? 1 : 0, 12, dt); if (this.ma > .02) { const D = this.aimD, w = this.ma, f = qr(rg.rot(O.CAB), HF), q = qft(f[0], f[1], f[2], D[0], D[1] - .05, D[2]); rg.turn(O.PESC, qsl([0, 0, 0, 1], q, .45 * w)); const g = qr(rg.rot(O.CAB), HF), r = qft(g[0], g[1], g[2], D[0], D[1] - .05, D[2]); rg.turn(O.CAB, qsl([0, 0, 0, 1], r, .9 * w)); this.lk[0] *= .8; this.lk[1] *= .8; if (this.aim > .5) return; }
     let ty = 0, tp = 0; const h = rg.pos(O.CAB); if (this.look && this.est !== 'rag') { const dx = this.look[0] - h[0], dy = this.look[1] - h[1] - .08, dz = this.look[2] - h[2]; const a = wrapA(Math.atan2(dx, dz) - this.yaw); if (Math.abs(a) < 2.1) { ty = clamp(a, -1.15, 1.15); tp = clamp(-Math.atan2(dy, hyp(dx, dz)), -.6, .55); } } const k = this.lk; k[0] = damp(k[0], ty, 7, dt); k[1] = damp(k[1], tp, 7, dt); if (Math.abs(k[0]) + Math.abs(k[1]) < .01) return; const yw = this.yaw + k[0]; const q = f => qm(qax(0, 1, 0, k[0] * f), qax(c, 0, -s, k[1] * f)); void yw; rg.turn(O.SP2, q(.16)); rg.turn(O.PESC, q(.34)); rg.turn(O.CAB, q(.5)); }
   membros(rg) { const k = this.ikT; if (k.q) for (const [b, q] of k.q) rg.turn(b, q); if (k.rh) { rg.ik(O.RBR, k.rh[0], k.w ?? 1, k.rh[3]); if (k.rh[1]) rg.handTo(O.RMA, k.rh[1], k.rh[2], k.w ?? 1); } if (k.lh) { rg.ik(O.LBR, k.lh[0], k.w ?? 1, k.lh[3]); if (k.lh[1]) rg.handTo(O.LMA, k.lh[1], k.lh[2], k.w ?? 1); } if (k.rf) rg.ik(O.RCX, k.rf[0], 1, k.rf[1]); if (k.lf) rg.ik(O.LCX, k.lf[0], 1, k.lf[1]); }
   pes(rg, dt) { // pés assentam em degraus e ladeiras
