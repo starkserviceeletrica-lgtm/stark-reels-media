@@ -3,5 +3,11 @@
 import { carrega, comeca, espera, quadro } from '/js/game/main.js';
 const Q = new URLSearchParams(location.search), T0 = performance.now(); await carrega((p, t) => { }); const [x, z, yaw = 0] = (Q.get('pos') || '900,180,0').split(',').map(Number); G.gfx.setHour(+(Q.get('h') || 10)); comeca(x, z, yaw); await espera(x, z); console.log('carregou', ((performance.now() - T0) / 1000).toFixed(1), 's', G.qn);
 window.passo = (n, dt = 1 / 30, f) => { G.seco = true; for (let i = 0; i < n; i++) { if (f) f(i); if (i === n - 1) G.seco = false; quadro(dt); } G.seco = false; return true; };
+window.sim = (n, dt = 1 / 30) => { G.seco = true; for (let i = 0; i < n; i++) quadro(dt); G.seco = false; };
+// simula sem desenhar, esperando os pedaços do mundo chegarem
+window.simA = async (n, dt = 1 / 30) => { for (let k = 0; k < n; k++) { sim(1, dt); if (k % 8 === 7) await new Promise(r => setTimeout(r)); const p = G.player.p; let t = 0; while (!G.phys.tem(p[0], p[2]) && t++ < 400) { G.stream.update(p[0], p[2], true); await new Promise(r => setTimeout(r, 4)); } } };
+window.olha = (a, b, fov = 50) => { if (!a) { G.cam.cena = null; return; } const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; G.cam.cena = (dt, c) => c.apply(a[0], a[1], a[2], Math.atan2(dx, dz), -Math.atan2(dy, Math.hypot(dx, dz)), 0, fov, dt); };
+// olha um veículo ou pessoa de um ponto relativo a ele
+window.perto = (o, x, y, z, ax = 0, ay = 1, az = 0, fov = 45) => { G.cam.cena = (dt, c) => { const s = Math.sin(o.yaw), k = Math.cos(o.yaw), P = (x, y, z) => [o.p[0] + x * k + z * s, o.p[1] + y, o.p[2] - x * s + z * k], a = P(x, y, z), b = P(ax, ay, az), dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; c.apply(a[0], a[1], a[2], Math.atan2(dx, dz), -Math.atan2(dy, Math.hypot(dx, dz)), 0, fov, dt); }; };
 window.pronto = 1;
 </script></body></html>

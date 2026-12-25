@@ -18,7 +18,7 @@ function calib(av) { // fase em que o pé esquerdo está mais à frente, para as
 const smp = (k, ph, P) => { const c = G.clips.c[k]; return G.clips.sample(c, (ph + PH[k]) * c.d, P); };
 export class Human {
   constructor(id, x, y, z, yaw = 0, o = {}) {
-    Object.assign(this, { t: 'gente', id, p: [x, y, z], yaw, v: [0, 0, 0], sp: 0, hp: 100, max: 100, col: 0, set: SET[o.set || setOf(id)], tint: null, blood: 0, ph: Math.random(), it: Math.random() * 9, chao: true, aim: 0, aimD: [0, 0, 1], lk: [0, 0], look: null, act: null, up: null, wm: 0, room: 0, sc: 1, kick: 0, hitS: [0, 0], hitV: [0, 0], lod: 0, vis: true, arma: null, est: 'chao', foot: null, cg: 0, talk: 0, seed: Math.random() * 1e4 | 0, fade: 1 }, o); this.pose = new Pose(); this.from = new Pose(); this.ft = 0; this.fd = .2; this.rig = new Rig(); this.rig.sc = this.sc; this.ip = this.set.par[0]; this.bk = Math.random() * 3; this.dr = [0, 0];
+    Object.assign(this, { t: 'gente', id, p: [x, y, z], yaw, v: [0, 0, 0], sp: 0, hp: 100, max: 100, col: 0, set: SET[o.set || setOf(id)], tint: null, blood: 0, ph: Math.random(), it: Math.random() * 9, chao: true, aim: 0, aimD: [0, 0, 1], lk: [0, 0], look: null, act: null, up: null, wm: 0, room: 0, sc: 1, kick: 0, hitS: [0, 0], hitV: [0, 0], lod: 0, vis: true, arma: null, est: 'chao', foot: null, cg: 0, talk: 0, seed: Math.random() * 1e4 | 0, fade: 1 }, o); if (typeof this.set === 'string') this.set = SET[this.set]; this.pose = new Pose(); this.from = new Pose(); this.ft = 0; this.fd = .2; this.rig = new Rig(); this.rig.sc = this.sc; this.ip = this.set.par[0]; this.bk = Math.random() * 3; this.dr = [0, 0];
   }
   get dead() { return this.hp <= 0; }
   // ---- corpo físico
@@ -48,6 +48,7 @@ export class Human {
   // ---- animação
   loco(dt, P) {
     const s = this.sp, set = this.set, g = set.g, C = G.clips; const mv = this.lv || [0, s];
+    if (this.v2) { C.sample(this.v2.clip || 'senta', this.it, P); this.it += dt; P.p[0] = P.p[1] = P.p[2] = 0; return; }
     if (this.est === 'nado') { const w = sstep(.15, .7, s); this.wm = damp(this.wm, w, 6, dt); this.ph += dt * (s > 2 ? 1.5 : .8); C.sample('nadap', this.ph * .8, P); C.sample('nada', this.ph * 1.5 * .75, T1); mix(P, T1, this.wm); return; }
     if (this.est === 'ar') { this.arT += dt; const r = this.run, k = r ? 'pulo' : 'pulop', t = r ? Math.min(.18 + this.arT * .62, .56) : Math.min(.46 + this.arT * .7, .82); C.sample(k, t, P); P.p[0] = P.p[2] = 0; P.p[1] = Math.min(P.p[1], .97); if (this.arT > 1.1 && this.v[1] < -9) { C.sample('nadap', this.arT * 1.6, T1); T1.p[1] = .95; mix(P, T1, sstep(1.1, 1.5, this.arT) * .8); } return; }
     if (this.sent) { C.sample(this.sent.k, this.it, P); this.it += dt; return; }
@@ -89,7 +90,7 @@ export class Human {
     const L = this.lean || (this.lean = [0, 0]); const s = Math.sin(this.yaw), c = Math.cos(this.yaw); for (let i = 0; i < 2; i++) { this.hitV[i] += (-this.hitS[i] * 130 - this.hitV[i] * 13) * Math.min(dt, .033); this.hitS[i] += this.hitV[i] * Math.min(dt, .033); } const hx = this.hitS[0] * c - this.hitS[1] * s, hz = this.hitS[0] * s + this.hitS[1] * c; let ln = null; const rl = clamp(-(this.yv || 0) * this.sp * .028, -.24, .24); L[0] = damp(L[0], rl, 8, dt); if (Math.abs(L[0]) > .004) ln = qax(0, 0, 1, -L[0]);
     let y = this.p[1]; if (this.land > 0) { this.land = Math.max(0, this.land - dt * 3.2); P.p[1] -= Math.sin(this.land * Math.PI) * .16; } if (this.fo) P.p[1] += this.fo / av.hip; if (this.est === 'nado') y -= this.nadoY || 0;
     if (Math.abs(hx) + Math.abs(hz) > .002) { const q = qax(1, 0, 0, clamp(hz, -.5, .5)), r = qax(0, 0, 1, clamp(-hx, -.5, .5)), m = qm(q, r); for (const b of [2, 3]) { const i = b * 4, k = [P.q[i], P.q[i + 1], P.q[i + 2], P.q[i + 3]]; void m; void k; } }
-    rg.fk(P, this.p[0], y, this.p[2], this.yaw, ln); if (Math.abs(hx) + Math.abs(hz) > .002) { const ax = qm(qax(c, 0, -s, clamp(hz * .6, -.45, .45)), qax(s, 0, c, clamp(-hx * .6, -.45, .45))); rg.turn(O.SP1, ax); }
+    if (this.v2 && this.vq) { let p = this.p; const e = this.ent; if (e) { e.t += dt; const k = clamp(e.t / e.d); if (k >= 1) this.ent = null; else { const w = sstep(0, 1, k); p = [lerp(e.p[0], p[0], w), lerp(e.p[1] + av.hip, p[1], w) + Math.sin(k * Math.PI) * .10, lerp(e.p[2], p[2], w)]; this.ikT = null; } } P.p[0] = P.p[1] = P.p[2] = 0; rg.fk(P, p[0], p[1], p[2], 0, this.vq); } else rg.fk(P, this.p[0], y, this.p[2], this.yaw, ln); if (Math.abs(hx) + Math.abs(hz) > .002) { const ax = qm(qax(c, 0, -s, clamp(hz * .6, -.45, .45)), qax(s, 0, c, clamp(-hx * .6, -.45, .45))); rg.turn(O.SP1, ax); }
     this.olhar(dt, rg, s, c); if (this.arma && this.arma.pos) hand = this.arma.pos(this, rg, dt) || hand; if (this.ikT) this.membros(rg); if (this.foot && this.lod === 0) this.pes(rg, dt);
     rg.hand = this.hand || hand; rg.handL = this.handL || null; if (this.arma && this.arma.hl) rg.handL = this.arma.hl; rg.blink = this.piscar(dt); this.talk = Math.max(0, this.talk - dt); rg.jaw = this.talk > 0 ? .05 + .16 * Math.abs(Math.sin(G.t * 9.3 + this.seed) * Math.sin(G.t * 5.1 + 1)) : 0; return true;
   }

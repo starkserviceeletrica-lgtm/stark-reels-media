@@ -10,7 +10,7 @@ export const tile = l => TILE[l];
 const cc = {};
 export function rgb(c) { if (typeof c !== 'string') return c; if (cc[c]) return cc[c]; const n = parseInt(c.slice(1), 16); return cc[c] = [n >> 16 & 255, n >> 8 & 255, n & 255]; }
 export class MB {
-  constructor(cap = 4096) { this.cap = cap; this.n = 0; this.ic = cap * 2; this.i = 0; this.pos = new Float32Array(cap * 3); this.nrm = new Int8Array(cap * 4); this.uv = new Float32Array(cap * 2); this.col = new Uint8Array(cap * 4); this.mat = new Uint8Array(cap * 4); this.idx = new Uint32Array(this.ic); this.ext = null; this.st = []; this.id(); this.c = [255, 255, 255]; this.ao = 255; this.m = [31, 0, 0, 0]; this.uvs = 1; }
+  constructor(cap = 4096) { this.cap = cap; this.n = 0; this.ic = cap * 2; this.i = 0; this.pos = new Float32Array(cap * 3); this.nrm = new Int8Array(cap * 4); this.uv = new Float32Array(cap * 2); this.col = new Uint8Array(cap * 4); this.mat = new Uint8Array(cap * 4); this.idx = new Uint32Array(this.ic); this.ext = null; this.st = []; this.id(); this.c = [255, 255, 255]; this.ao = 255; this.m = [31, 0, 0, 0]; this.uvs = 1; this.rm = 0; }
   withExt() { this.ext = new Float32Array(this.cap * 4); this.ex = [4, 3.5, 1, 1]; return this; }
   grow(nv, ni) {
     if (this.n + nv > this.cap) { let c = this.cap; while (c < this.n + nv) c *= 2; const g = (a, k, T) => { const b = new T(c * k); b.set(a); return b; }; this.pos = g(this.pos, 3, Float32Array); this.nrm = g(this.nrm, 4, Int8Array); this.uv = g(this.uv, 2, Float32Array); this.col = g(this.col, 4, Uint8Array); this.mat = g(this.mat, 4, Uint8Array); if (this.ext) this.ext = g(this.ext, 4, Float32Array); this.cap = c; }
@@ -30,7 +30,7 @@ export class MB {
   color(c) { this.c = rgb(c); return this; }
   v(x, y, z, nx, ny, nz, u, w, ao = this.ao, c = this.c) {
     const t = this.t, n = this.n++, p = n * 3, q = n * 4; this.pos[p] = t[0] * x + t[1] * y + t[2] * z + t[3]; this.pos[p + 1] = t[4] * x + t[5] * y + t[6] * z + t[7]; this.pos[p + 2] = t[8] * x + t[9] * y + t[10] * z + t[11];
-    let a = t[0] * nx + t[1] * ny + t[2] * nz, b = t[4] * nx + t[5] * ny + t[6] * nz, d = t[8] * nx + t[9] * ny + t[10] * nz; const l = 127 / (Math.sqrt(a * a + b * b + d * d) || 1); this.nrm[q] = a * l; this.nrm[q + 1] = b * l; this.nrm[q + 2] = d * l;
+    let a = t[0] * nx + t[1] * ny + t[2] * nz, b = t[4] * nx + t[5] * ny + t[6] * nz, d = t[8] * nx + t[9] * ny + t[10] * nz; const l = 127 / (Math.sqrt(a * a + b * b + d * d) || 1); this.nrm[q] = a * l; this.nrm[q + 1] = b * l; this.nrm[q + 2] = d * l; this.nrm[q + 3] = this.rm;
     this.uv[n * 2] = u; this.uv[n * 2 + 1] = w; this.col[q] = c[0]; this.col[q + 1] = c[1]; this.col[q + 2] = c[2]; this.col[q + 3] = ao; const m = this.m; this.mat[q] = m[0]; this.mat[q + 1] = m[1]; this.mat[q + 2] = m[2]; this.mat[q + 3] = m[3];
     if (this.ext) { const e = this.ex; this.ext[q] = e[0]; this.ext[q + 1] = e[1]; this.ext[q + 2] = e[2]; this.ext[q + 3] = e[3]; } return n;
   }
