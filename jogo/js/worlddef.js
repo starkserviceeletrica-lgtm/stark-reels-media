@@ -227,7 +227,7 @@ const Z = [ // colunas 0..12 por linha 0..17
   'IIIIGRKVVVYVQ',
   'IIIIIRRKVVVVH',
   'IWIIIIRKKVVKH'];
-export const ZNAME = { C: 'Centro', K: 'Boa Vista', H: 'Orla do Coral', V: 'Bairro da Ribeira', R: 'Jardim Mangueira', S: 'Alto das Acácias', I: 'Distrito Industrial', F: 'Orla do Coral', M: 'Boa Vista', P: 'Praça da Maré', T: 'Centro', D: 'Centro', B: 'Centro', E: 'Jardim Mangueira', G: 'Alto das Acácias', U: 'Boa Vista', N: 'Bairro da Ribeira', L: 'Alto das Acácias', O: 'Alto das Acácias', Y: 'Bairro da Ribeira', Q: 'Orla do Coral', W: 'Distrito Industrial' };
+export const ZNAME = { C: 'Santo Antônio', K: 'Boa Vista', H: 'Boa Viagem', V: 'Recife Antigo', R: 'Casa Amarela', S: 'Casa Forte', I: 'Imbiribeira', F: 'Boa Viagem', M: 'Boa Vista', P: 'Derby', T: 'Santo Antônio', D: 'Santo Antônio', B: 'Santo Antônio', E: 'Casa Amarela', G: 'Casa Forte', U: 'Boa Vista', N: 'Recife Antigo', L: 'Casa Forte', O: 'Casa Forte', Y: 'Recife Antigo', Q: 'Boa Viagem', W: 'Imbiribeira' };
 const PASTEL = ['#e9d8b4', '#d9c3a0', '#cfd8cf', '#e6b9a0', '#f0e6d2', '#b8cdd6', '#e8cfa8', '#d8b8a8', '#c9d3b6', '#efe3cf', '#dfa98a', '#c4b8a8'];
 const COLON = ['#e8b23a', '#d1603d', '#3f8fae', '#e88fa0', '#7bb08a', '#f2dca0', '#c8443f', '#4a7ab0', '#e9a26b', '#8fc1b5', '#f4f0e6', '#b86a9a'];
 const FAVC = ['#d98a4a', '#4f9aa8', '#d95f4a', '#e8c04a', '#7fae6a', '#e9e2d0', '#5a7fb8', '#e08aa0', '#b8643f', '#c9b08a'];
@@ -385,15 +385,20 @@ function buildPOIs(world) {
   mk({ x: -1190, z: 660, y: world.terrain(-1190, 660) + .3, yaw: .3, w: 26, d: 18, bay: 6, fh: 6, ny: 1, st: ST.GALPAO, tint: '#a08a70', use: 'galpao', name: 'Ferro-velho', roof: 5, garage: 1, fund: 3 });
 }
 export const zoneAt = (x, z, world) => {
-  if (inCity(x, z)) { let best = null, bd = 1e9; for (const b of blocks) { const q = (b.cx - x) ** 2 + (b.cz - z) ** 2; if (q < bd) { bd = q; best = b; } } return ZNAME[best.zone] || 'Porto Coral'; }
-  if (hyp(x - FAVELA.x, z - FAVELA.z) < 360) return 'Vila Coral';
-  if (polySD(x, z, CORAL) < 30) return 'Ilha do Coral';
-  if (x > coastX(z) - 90 && z > -960 && z < 1340 && x < coastX(z) + 30) return 'Praia do Coral';
-  if (x > PORT.x0 - 60 && z > PORT.z0 - 60 && z < PORT.z1 + 60 && x < 1800) return 'Porto';
-  if (hyp(x - AIRPORT.x, z - AIRPORT.z) < 720 && z > 1350) return 'Aeroporto do Coral';
-  if (x > 1200 && z < -1050) return 'Ponta do Farol';
-  if (z < -1950 && x > -1100 && x < 500) return 'Lençóis do Norte';
-  if (hyp(x + 1640, z - 560) < 260) return 'Engenho Velho'; if (hyp(x + 2140, z - 700) < 200) return 'Vila do Poente';
+  if (inCity(x, z)) { let best = null, bd = 1e9; for (const b of blocks) { const q = (b.cx - x) ** 2 + (b.cz - z) ** 2; if (q < bd) { bd = q; best = b; } } return ZNAME[best.zone] || 'Recife'; }
+  if (hyp(x - FAVELA.x, z - FAVELA.z) < 360) return 'Alto da Maré';
+  if (polySD(x, z, CORAL) < 30) return 'Itamaracá';
+  if (x > coastX(z) - 90 && z > -960 && z < 1340 && x < coastX(z) + 30) return 'Praia de Boa Viagem';
+  if (x > PORT.x0 - 60 && z > PORT.z0 - 60 && z < PORT.z1 + 60 && x < 1800) return 'Porto de Suape';
+  if (hyp(x - AIRPORT.x, z - AIRPORT.z) < 720 && z > 1350) return 'Aeroporto dos Guararapes';
+  if (x > 1200 && z < -1050) return 'Olinda';
+  if (z < -1950 && x > -1100 && x < 500) return 'Dunas do Norte';
+  if (hyp(x + 1640, z - 560) < 260) return 'Engenho Velho'; if (hyp(x + 2140, z - 700) < 200) return 'Vitória de Santo Antão';
   if (world && world.terrain(x, z) < -.4) return 'Mar aberto';
-  if (x < -900 && z < -300) return 'Serra do Vento'; if (x < -200 && z > 1700) return 'Mangue da Foz'; if (x < -200) return 'Canavial'; return 'Mata do Norte';
+  if (x < -900 && z < -300) return 'Serra das Russas'; if (x < -200 && z > 1700) return 'Mangue do Pina'; if (x < -200) return 'Canavial'; return 'Zona da Mata';
 };
+
+// lugares do mapa: nome, posição, e se dá para ir direto
+export const LUGARES = [
+  { n: 'Boa Viagem', x: 1440, z: 180, ir: 1, t: 16 }, { n: 'Recife Antigo', x: 1200, z: 950, ir: 1, t: 16 }, { n: 'Santo Antônio', x: 900, z: 130, ir: 1, t: 16 }, { n: 'Boa Vista', x: 420, z: 300, t: 14, mn: .13 }, { n: 'Casa Forte', x: 300, z: 900, t: 14, mn: .13 }, { n: 'Imbiribeira', x: 160, z: -600, t: 14, mn: .13 }, { n: 'Alto da Maré', x: 330, z: -1290, ir: 1, t: 15 }, { n: 'Olinda', x: 1420, z: -1390, ir: 1, t: 16 }, { n: 'Aeroporto dos Guararapes', x: -1180, z: 1470, ir: 1, t: 14 }, { n: 'Porto de Suape', x: 1290, z: 1590, ir: 1, t: 15 }, { n: 'Vitória de Santo Antão', x: -2140, z: 700, ir: 1, t: 14 }, { n: 'Engenho Velho', x: -1640, z: 560, ir: 1, t: 13, mn: .13 }, { n: 'Serra das Russas', x: -1700, z: -1330, ir: 1, t: 16 }, { n: 'Dunas do Norte', x: -260, z: -2140, ir: 1, t: 14 }, { n: 'Itamaracá', x: 2480, z: 330, ir: 1, t: 15 }, { n: 'Shopping', x: 489, z: -581, ir: 1, t: 12, mn: .3, p: 1 }, { n: 'Hospital', x: 586, z: 608, t: 12, mn: .3, p: 1, cor: '#e33b2e' }, { n: 'Delegacia', x: 555, z: 122, t: 12, mn: .3, p: 1, cor: '#3f7dff' }, { n: 'Oficina do Tonhão', x: -23, z: 839, t: 12, mn: .3, p: 1, cor: '#1fb5a3' },
+];

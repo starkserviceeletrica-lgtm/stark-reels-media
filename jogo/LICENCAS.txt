@@ -1,0 +1,34 @@
+MARÉ ALTA: licenças do que veio de fora
+
+Jogo, cidade, veículos, armas, efeitos, sons e músicas: feitos para este jogo.
+
+1. Pessoas: Microsoft Rocketbox Avatar Library
+   MIT License. Copyright (c) 2020 Microsoft
+   Referência: M. Gonzalez-Franco, E. Ofek, Y. Pan, A. Antley, A. Steed, B. Spanlang, A. Maselli, D. Banakou,
+   N. Pelechano, S. Orts-Escolano, V. Orvalho, L. Trutoiu, M. Wojcik, M. V. Sanchez-Vives, J. Bailenson,
+   M. Slater, J. Lanier. "The Rocketbox library and the utility of freely available rigged avatars".
+   Frontiers in Virtual Reality, 2020. doi:10.3389/frvir.2020.561558
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+   documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+   to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+   The above copyright notice and this permission notice shall be included in all copies or substantial portions
+   of the Software.
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+   THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+   CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.
+
+2. Movimentos
+   The 100STYLE Dataset, Ian Mason. CC BY 4.0. https://www.ianxmason.com/100style/
+   Os movimentos foram cortados, adaptados a outro esqueleto e comprimidos.
+   The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from
+   NSF EIA-0196217.
+
+3. Programas
+   three.js, MIT, em lib/LICENSE-three.txt. Rapier, Apache 2.0, em lib/LICENSE-rapier.txt.
+
+4. Letras
+   Londrina Solid e Barlow Condensed, SIL Open Font License, em assets/fontes/.
