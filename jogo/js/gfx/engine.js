@@ -4,7 +4,7 @@ import * as THREE from '../../lib/three.min.js';
 import { W, buildings, SHOPS } from '../worlddef.js';
 import { masses } from '../chunkgen.js';
 import { clamp, lerp, sstep, damp } from '../util.js';
-import { makeTextures, leafCanvas, signCanvas } from './textures.js';
+import { makeTextures, leafCanvas, signCanvas, arteCanvas } from './textures.js';
 import { makeMaterials } from './materials.js';
 import { Sky, fsMat, pass } from './sky.js';
 import { Post } from './post.js';
@@ -21,7 +21,7 @@ const v3 = () => ({ value: new THREE.Vector3() }), v4 = (...a) => ({ value: new 
 export class Gfx {
   constructor(canvas, q) {
     this.q = q; this.canvas = canvas; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); r.autoClear = false; r.setPixelRatio(1); r.info.autoReset = false; r.sortObjects = true; r.shadowMap.enabled = false; r.toneMapping = THREE.NoToneMapping;
-    const U = this.U = { uCam: v3(), uSunDir: v3(), uSunCol: v3(), uAmbUp: v3(), uAmbSide: v3(), uAmbDn: v3(), uTime: nu(0), uNight: nu(0), uWet: nu(0), uFog: v4(.00016, .006, .00006, 0), uFogSun: v3(), uSky: nu(null), uSh0: nu(null), uSh1: nu(null), uShM0: m4(), uShM1: m4(), uShP: v4(), uLamp: nu(null), uLampP: v4(0, 0, 1 / 192, 1), uFS: nu(null), uWO: nu(null), tA: nu(null), tB: nu(null), uLeaf: nu(null), uSign: nu(null), uRooms: nu(null), uMask: nu(null), uTN: nu(null), uTS: nu(null), uTH: nu(null), uWindv: v3(), uLitP: v4(.4, .3, 0, 0), uAsp: nu(1.7), uPx: nu(.002), uFade: nu(0) };
+    const U = this.U = { uCam: v3(), uSunDir: v3(), uSunCol: v3(), uAmbUp: v3(), uAmbSide: v3(), uAmbDn: v3(), uTime: nu(0), uNight: nu(0), uWet: nu(0), uFog: v4(.00016, .006, .00006, 0), uFogSun: v3(), uSky: nu(null), uSh0: nu(null), uSh1: nu(null), uShM0: m4(), uShM1: m4(), uShP: v4(), uLamp: nu(null), uLampP: v4(0, 0, 1 / 192, 1), uFS: nu(null), uWO: nu(null), tA: nu(null), tB: nu(null), uLeaf: nu(null), uSign: nu(null), uArte: nu(null), uRooms: nu(null), uMask: nu(null), uTN: nu(null), uTS: nu(null), uTH: nu(null), uWindv: v3(), uLitP: v4(.4, .3, 0, 0), uAsp: nu(1.7), uPx: nu(.002), uFade: nu(0) };
     Object.defineProperty(U, '_def', { value: q.soft ? { SOFT: 1 } : {}, enumerable: false }); U.uWindv.value.set(.8, .4, 1);
     const mask = this.mask = new THREE.DataTexture(new Uint8Array(48 * 48).fill(255), 48, 48, THREE.RedFormat); mask.unpackAlignment = 1; mask.needsUpdate = true; U.uMask.value = mask;
     const rooms = this.rooms = new THREE.DataTexture(new Float32Array(128 * 4).fill(.3), 128, 1, THREE.RGBAFormat, THREE.FloatType); rooms.needsUpdate = true; U.uRooms.value = rooms;
@@ -37,7 +37,7 @@ export class Gfx {
     const th = new THREE.WebGLRenderTarget(N, N, { type: THREE.HalfFloatType, format: THREE.RedFormat, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); const m1 = fsMat(`${HD}void main(){o=vec4(H(ivec2(gl_FragCoord.xy)));}`, { tH: nu(hi) }); pass(r, m1, th); U.uTH.value = th.texture;
     const tn = new THREE.WebGLRenderTarget(1536, 1536, { depthBuffer: false, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true }); tn.texture.anisotropy = 4; const m2 = fsMat(`${HD}void main(){ivec2 p=ivec2(gl_FragCoord.xy);float a=H(p),b=H(p+ivec2(1,0)),c=H(p+ivec2(0,1)),d=H(p+ivec2(1,1));vec3 n=normalize(vec3((a+c-b-d)*.5,4.,(a+b-c-d)*.5));float h=(a+b+c+d)*.25,ao=0.;for(int i=0;i<8;i++){float an=float(i)*.7854+.2;vec2 dr=vec2(cos(an),sin(an));float mx=0.;for(int j=1;j<=5;j++){float t=float(j*j)*1.3+1.;float e=H(p+ivec2(dr*t))-h;mx=max(mx,e/(t*4.));}ao+=1.-mx/sqrt(1.+mx*mx);}o=vec4(n.xz*.5+.5,ao/8.,1.);}`, { tH: nu(hi) }); pass(r, m2, tn); U.uTN.value = tn.texture;
     const ts = new THREE.DataTexture(world.S, world.SN, world.SN, THREE.RGBAFormat); ts.minFilter = THREE.LinearMipmapLinearFilter; ts.magFilter = THREE.LinearFilter; ts.generateMipmaps = true; ts.needsUpdate = true; U.uTS.value = ts; onp && onp(.45); await tk();
-    this.skyline(hi); this.leaves(); const sg = new THREE.CanvasTexture(signCanvas(SHOPS, q.sign)); sg.anisotropy = 4; sg.generateMipmaps = true; sg.minFilter = THREE.LinearMipmapLinearFilter; U.uSign.value = sg; onp && onp(.55); await tk();
+    this.skyline(hi); this.leaves(); const sg = new THREE.CanvasTexture(signCanvas(SHOPS, q.sign)); sg.anisotropy = 4; sg.generateMipmaps = true; sg.minFilter = THREE.LinearMipmapLinearFilter; U.uSign.value = sg; const ar = new THREE.CanvasTexture(arteCanvas(q.sign)); ar.anisotropy = 4; ar.generateMipmaps = true; ar.minFilter = THREE.LinearMipmapLinearFilter; U.uArte.value = ar; onp && onp(.55); await tk();
     this.M = makeMaterials(U); this.sky = new Sky(r, U, q.cloud); this.sky.bakeNoise(); this.scene.add(this.sky.dome); this.lights = new Lights(r, U, q.lamp, 192); this.scene.add(this.lights.glow); this.water = makeWater(r, U, q.wn); this.scene.add(this.water); this.post = new Post(r); this.setHour(10); onp && onp(.62); await tk();
   }
   // altura de morros + prédios vista de cima: céu tapado nas ruas e sombra comprida ao longe
@@ -72,7 +72,7 @@ export class Gfx {
   render(dt, focus) {
     const { r, U, cam } = this; this.time += dt; U.uTime.value = this.time % 3600; r.info.reset(); cam.updateMatrixWorld(); U.uCam.value.setFromMatrixPosition(cam.matrixWorld); const c = U.uCam.value;
     this.sky.update(dt, cam); this.shadows(focus); if (U.uNight.value > .02 || this.lights.n || this.lights.was) { const d = new THREE.Vector3(); cam.getWorldDirection(d); this.lights.render(c.x + d.x * 62, c.z + d.z * 62); } else this.lights.glow.visible = this.lights.ng > 0;
-    const n = this.sky.night, el = this.sky.sun[1]; const tgt = lerp(lerp(.55, 1.12, sstep(.42, .02, el)), 3.1, n) * (1 + .45 * this.over * (1 - n)) * this.exK; this.expo = damp(this.expo, tgt, 1.6, Math.min(dt, .1)); if (this.expo0) { this.expo = tgt; this.expo0 = 0; }
+    const n = this.sky.night, el = this.sky.sun[1]; const tgt = lerp(lerp(.45, 1.08, sstep(.42, .02, el)), 3.1, n) * (1 + .45 * this.over * (1 - n)) * this.exK; this.expo = damp(this.expo, tgt, 1.6, Math.min(dt, .1)); if (this.expo0) { this.expo = tgt; this.expo0 = 0; }
     this.water.position.set(0, 0, 0); r.setRenderTarget(this.post.main); r.setClearColor(0, 1); r.clear(true, true, false); r.render(this.scene, cam); this.post.render(this.expo);
   }
 }

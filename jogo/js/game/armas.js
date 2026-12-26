@@ -44,7 +44,7 @@ export class Armas {
     on('logica', dt => this.passo(dt)); on('desenha', () => this.desenha()); on('explode', (p, o) => this.sopro(p, o)); on('caiu', h => this.larga(h)); }
   // ---- arsenal do jogador
   da(id, mun) { const d = ARMAS[id]; if (!d) return; const n = !this.tem[id]; this.tem[id] = 1; if (d.mun) { this.mun[id] = Math.min(d.mun[2], (this.mun[id] || 0) + (mun ?? d.mun[0])); if (n && d.pente) this.pt[id] = d.pente; } ev('arsenal', id, n); return n; }
-  usa(id) { const h = G.player.h; if (!this.tem[id] || id === this.id && h.arma) return; if (h.arma) { this.pt[this.id] = h.arma.pente; if (this.id !== 'punhos') this.ant = this.id; } this.id = id; const a = new Porte(h, id); a.pente = ARMAS[id].pente ? this.pt[id] ?? ARMAS[id].pente : 1; a.cd = .28; h.ptTroca = G.t; this.tog = ARMAS[id].cl && this.tog; ev('trocaArma', id); }
+  usa(id) { const h = G.player.h; if (id !== 'punhos' && G.dentro && G.dentro.paz) { if (G.hud) G.hud.avisa('Aqui dentro não. Respeita o lugar.'); return; } if (!this.tem[id] || id === this.id && h.arma) return; if (h.arma) { this.pt[this.id] = h.arma.pente; if (this.id !== 'punhos') this.ant = this.id; } this.id = id; const a = new Porte(h, id); a.pente = ARMAS[id].pente ? this.pt[id] ?? ARMAS[id].pente : 1; a.cd = .28; h.ptTroca = G.t; this.tog = ARMAS[id].cl && this.tog; ev('trocaArma', id); }
   lista() { return Object.keys(ARMAS).filter(k => this.tem[k] && (ARMAS[k].t !== 'lanca' || this.mun[k] > 0 || (k === 'c4' && this.cargas.length))); }
   prox(n) { const L = this.lista(), i = L.indexOf(this.id); this.usa(L[(i + n + L.length) % L.length]); }
   classe(c) { const L = this.lista().filter(k => ARMAS[k].cl === c); if (!L.length) return; const i = L.indexOf(this.id); this.usa(L[(i + 1) % L.length]); }

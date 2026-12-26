@@ -44,7 +44,7 @@ void road(vec2 u,int kd,int id,vec2 fw,inout vec3 alb,inout float ro,out float g
  alb*=1.-.17*tr;alb*=1.-.10*smoothstep(1.6,0.,(id==1?8.6:5.7)-ax)*step(float(id),1.);alb=mix(alb,W,m*wear*.92);alb=mix(alb,Y,y*wear*.92);ro=mix(ro,.62,max(m,y)*wear*.7);
  if(uNight>0.){float sp=id==1?30.:27.;float q=(fract(s/sp)-.5)*sp;float dl=id==1?ax-2.:ax-5.;glow=exp(-(q*q+dl*dl)*.012);}}`;
   const solidFS = (o) => `${COMMON}${TBN}${WET}
-uniform sampler2DArray tA,tB;uniform sampler2D uSign,uRooms;in vec3 vP,vN;in vec2 vU;in vec4 vC;flat in vec4 vM;flat in float vR;out vec4 oC;${ROAD}
+uniform sampler2DArray tA,tB;uniform sampler2D uSign,uArte,uRooms;in vec3 vP,vN;in vec2 vU;in vec4 vC;flat in vec4 vM;flat in float vR;out vec4 oC;${ROAD}
 uniform float uFade;
 vec3 pool(vec3 P,vec3 V,vec3 tint){vec2 u=P.xz;float t=uTime;vec2 g=vec2(0);for(int i=0;i<3;i++){float a=float(i)*2.1+.4,f=1.5+float(i)*1.3;vec2 d=vec2(cos(a),sin(a));g+=d*cos(dot(u,d)*f+t*(1.1+.5*float(i)))*.05/(1.+float(i)*.4);}vec3 N=normalize(vec3(-g.x,1.,-g.y));float F=.02+.98*pow(1.-max(dot(N,V),0.),5.);vec3 R=reflect(-V,N);float ca=pow(.5+.5*sin(u.x*3.1+sin(u.y*2.7+t)*1.5+t*.8)*sin(u.y*3.3+sin(u.x*2.3-t)*1.4),3.);float s=shadow(P,vec3(0,1,0));vec3 c=tint*(uAmbUp+uSunCol*uSunDir.y*s/PI*(.75+.9*ca))+tint*uNight*vec3(.25,.6,.7);return mix(c,sky(R,.5),F)+uSunCol*pow(max(0.,dot(R,uSunDir)),500.)*4.*s;}
 void main(){int kd=int(vM.y+.5);vec3 N=normalize(vN),V=normalize(uCam-vP);
@@ -54,7 +54,7 @@ if(!gl_FrontFacing)N=-N;
 float ao=vC.a;vec3 tint=vC.rgb*vC.rgb;float inn=0.;vec3 room=vec3(0);if(vR>.5){room=texelFetch(uRooms,ivec2(int(vR+.5),0),0).rgb;inn=1.;}
  if(kd==${K.LUZ}){float k=vM.w/255.;float on=vM.z>.5?uNight:1.;vec3 c=tint*(k*(on*14.*k+.10))+tint*ambient(N)*.8*(1.-.7*on);if(inn>.5)c=tint*(k*dot(room,vec3(9.))+.3);oC=vec4(fog(c,vP),1.);return;}
  if(kd==${K.AGUA}){oC=vec4(fog(pool(vP,V,tint),vP),1.);return;}
- if(kd==${K.PLACA}){vec4 t=texture(uSign,vU);vec3 a=t.rgb*t.rgb;vec3 c=lit(vP,N,V,a*.9,.42,0.,ao,inn,room);c+=a*vM.w/255.*mix(.0,4.2,max(uNight,inn*.25));oC=vec4(fog(c,vP),1.);return;}
+ if(kd==${K.PLACA}){vec4 t=vM.z>.5?texture(uArte,vU):texture(uSign,vU);vec3 a=t.rgb*t.rgb;vec3 c=lit(vP,N,V,a*.9,.42,0.,ao,inn,room);c+=a*vM.w/255.*mix(.0,4.2,max(uNight,inn*.25));oC=vec4(fog(c,vP),1.);return;}
  vec2 uv=kd==${K.VIA}?(vM.z<.5||vM.z>9.5?vP.xz:vU)*.25:vU;vec2 fw=kd==${K.VIA}?fwidth(vU):vec2(0);
  vec4 a=texture(tA,vec3(uv,vM.x)),b=texture(tB,vec3(uv,vM.x));mat3 M=tbn(N,vP,uv);N=normalize(M*nmap(b.xy,1.));
  vec3 alb=a.rgb*a.rgb*tint;float ro=a.a,me=b.a;ao*=mix(1.,b.b,.8);

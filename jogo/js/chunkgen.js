@@ -5,12 +5,14 @@ import * as D from './worlddef.js';
 import { buildLib, stamp, IMPOSTOR, PINFO } from './props.js';
 import * as RE from './recife.js';
 import * as CI from './cidade.js';
+import * as LU from './lugares.js';
+import * as PR from './praca.js';
 import { foraReal, naReal } from './real.js';
 const { W, ST, nodes, edges, junctions, blocks, buildings, pois, bw } = D;
 let world, lib, byChunk;
 export function init(w) {
   world = w; lib = buildLib(); byChunk = new Map(); const add = (x, z, k, v) => { const q = D.chunkKey(x, z); let o = byChunk.get(q); if (!o) byChunk.set(q, o = { e: [], j: [], b: [], h: [], p: [] }); o[k].push(v); };
-  CI.prepara(w, buildings); for (const e of edges) { if (e.cid && !e.lv) continue; if (e.city) { const m = D.edgeAt(e, e.len / 2); add(m.x, m.z, 'e', [e, e.ca, e.len - e.cb]); } else { const n = Math.max(1, Math.round((e.len - e.ca - e.cb) / 64)); for (let i = 0; i < n; i++) { const a = lerp(e.ca, e.len - e.cb, i / n), b = lerp(e.ca, e.len - e.cb, (i + 1) / n), m = D.edgeAt(e, (a + b) / 2); add(m.x, m.z, 'e', [e, a, b]); } } }
+  LU.prepara(w); PR.prepara(w); CI.prepara(w, buildings); for (const e of edges) { if (e.cid && !e.lv) continue; if (e.city) { const m = D.edgeAt(e, e.len / 2); add(m.x, m.z, 'e', [e, e.ca, e.len - e.cb]); } else { const n = Math.max(1, Math.round((e.len - e.ca - e.cb) / 64)); for (let i = 0; i < n; i++) { const a = lerp(e.ca, e.len - e.cb, i / n), b = lerp(e.ca, e.len - e.cb, (i + 1) / n), m = D.edgeAt(e, (a + b) / 2); add(m.x, m.z, 'e', [e, a, b]); } } }
   for (const j of junctions) if (j.arms.length) add(j.x, j.z, 'j', j); for (const b of blocks) add(b.cx, b.cz, 'b', b); for (const b of buildings) add(b.x, b.z, 'h', b); for (const p of pois) add(p.x, p.z, 'p', p);
 }
 export const chunkData = (cx, cz) => byChunk.get(cx * 64 + cz) || { e: [], j: [], b: [], h: [], p: [] };
@@ -235,7 +237,7 @@ export function buildChunk(cx, cz, lod) {
   // só o chão até aqui vira malha de colisão
   let gpos, gidx; if (gi && gi.i) { const used = new Map(), P = [], I = []; for (let k = 0; k < gi.i; k += 3) { const a = s.idx[k], ny = s.nrm[a * 4 + 1]; if (s.mat[a * 4 + 1] === K.LUZ) continue; for (let q = 0; q < 3; q++) { const v = s.idx[k + q]; let n = used.get(v); if (n === undefined) { n = P.length / 3; used.set(v, n); P.push(s.pos[v * 3], s.pos[v * 3 + 1], s.pos[v * 3 + 2]); } I.push(n); } } gpos = new Float32Array(P); gidx = new Uint32Array(I); }
   for (const b of c.b) if (lod < 2) blockItems(O, b); for (const b of c.h) { const s0 = s.i, f0 = O.f.i; b.pol ? CI.casa(s, O.f, b, lod) : buildingMesh(s, O.f, b, lod); O.bld.push(b.id, s0, s.i - s0, f0, O.f.i - f0); if (b.ecl && lod === 0) RE.ecleticoCol(O, b); }
-  if (lod < 2) { for (const [e, a, b] of c.e) streetProps(O, e, a, b); for (const j of c.j) junctionProps(O, j); nature(O, cx, cz); favProps(O, cx, cz); CI.muros(O, cx, cz); CI.coisas(O, cx, cz); } for (const p of c.p) poi(O, p);
+  if (lod < 2) { for (const [e, a, b] of c.e) streetProps(O, e, a, b); for (const j of c.j) junctionProps(O, j); nature(O, cx, cz); favProps(O, cx, cz); CI.muros(O, cx, cz); CI.coisas(O, cx, cz); } LU.lugares(O, cx, cz); for (const p of c.p) poi(O, p);
   const t = terrainMesh(cx, cz, lod === 0 ? 4 : lod === 1 ? 8 : 32), S = s.finish(), v = splitGlass(S, O); if (t) t.bs = bounds(t.pos); const f = O.f.finish(), g = O.g.finish(); for (const m of [S, f, g]) m.bs = bounds(m.pos);
   const R = { cx, cz, lod, t, s: S, f, g, v, props: O.props, pr: new Float32Array(O.pr), col: new Float32Array(O.col), lamps: new Float32Array(O.lamps), bld: new Uint32Array(O.bld), spots: new Float32Array(O.spots), gpos, gidx, spin: O.spin, wheel: O.wheel };
   const tr = [...transfer(R.s), ...transfer(R.f), ...transfer(R.g), v.buffer, R.pr.buffer, R.col.buffer, R.lamps.buffer, R.bld.buffer, R.spots.buffer]; if (t) tr.push(t.pos.buffer, t.idx.buffer); if (gpos) tr.push(gpos.buffer, gidx.buffer); R.tr = tr; return R;
