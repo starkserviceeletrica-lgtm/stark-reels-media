@@ -52,5 +52,5 @@ export const telhadoEm = (b, x, z) => { const c = b.cum; return c ? c.rise * cla
 // bairros de Vitória e do povoado (metros no recorte de cada lugar): [nome, x, z, raio]
 const BAIRROS = {
   vitoria: [['Matriz', 199, -288, 170], ['Matriz', -95, -362, 190], ['Rua São Vicente de Paulo', -2045, 105, 95], ['São Vicente', -1950, 160, 210], ['Maués', -2520, 30, 420], ['Livramento', -584, 95, 170], ['Mariana Amália', -232, 200, 260]],
-  jussaral: [['Igreja de São José', -202, 171, 60], ['Pracinha de Jussaral', -121, 40, 70]], pirituba: [['Praça de Pirituba', -145, -30, 70], ['Arena JB', 1010, 60, 330]] }, CIDADE = { vitoria: 'Vitória de Santo Antão', jussaral: 'Jussaral', pirituba: 'Pirituba' };
+  jussaral: [['Igreja de São José', -202, 171, 60], ['Pracinha de Jussaral', -121, 40, 70]], pirituba: [['Praça de Pirituba', -145, -30, 70], ['Arena JB', 1095, -180, 150]] }, CIDADE = { vitoria: 'Vitória de Santo Antão', jussaral: 'Jussaral', pirituba: 'Pirituba' };
 export const bairroReal = (R, x, z) => { const X = x - R.C.ox, Z = z - R.C.oz; for (const [n, a, b, r] of BAIRROS[R.nome] || []) if (hyp(X - a, Z - b) < r) return n === 'Arena JB' ? n : n + ', ' + (R.nome === 'vitoria' ? 'Vitória' : CIDADE[R.nome]); return CIDADE[R.nome] || R.nome; };

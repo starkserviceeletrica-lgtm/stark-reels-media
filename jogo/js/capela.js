@@ -5,7 +5,7 @@ import { OURO, santo, vela, flores, ventila, vitral } from './obra.js';
 // w meia largura; z0 parede da porta; z1 parede do altar; F piso; H pé-direito; R subida do forro; porta [largura, altura]; bancos [fileiras, z da primeira, passo]; pres fundo do presbitério
 export const CAP = {
   svicente: { w: 5.2, z0: -.3, z1: -20.3, F: 1.1, H: 4.85, R: .1, porta: [1.9, 2.41], bancos: [9, -2.6, 1.08], pres: 6.7 },
-  sjoao: { w: 4.5, z0: -.32, z1: -21.9, F: .9, H: 5.1, R: 2.7, porta: [3, 3.2], bancos: [12, -3.9, 1.05], pres: 4.6 },
+  sjoao: { w: 4.5, z0: -.32, z1: -22.9, F: .9, H: 5.1, R: 2.7, porta: [3, 3.2], bancos: [13, -3.9, 1.05], pres: 4.6 },
 };
 // o = { par, barra: [altura, cor], piso: [camada, cor], forro, mad, jan: [z...], janela: [largura, altura, peitoril, arco], cruz, santos: [[x, manto, tunica, opções]...] }
 export function nave(q, k, o) {

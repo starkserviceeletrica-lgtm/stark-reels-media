@@ -109,7 +109,7 @@ function dentro(q, F) {
   S.rm = rm; box(L.METAL, '#8a6a34', 4.4, y1 + .78, -15.2, 1.3, .05, .05); for (const x of [3.8, 4.4, 5]) S.box(x, y1, -15.2, .04, .8, .04); q.col(4.4, y1, -15.2, 1.3, .8, .08); S.mt(L.LISO, '#f4f4f1', 0, 90); for (const z of [-16.6, -17.5]) { S.box(4.7, y1 + .42, z, .42, .04, .42); S.box(4.9, y1 + .46, z, .04, .42, .42); for (const a of G2) for (const b of G2) S.box(4.7 + a * .18, y1, z + b * .18, .035, .42, .035, 51); } S.rm = 0;
 }
 // ---------------------------------------------------------------- a pracinha: cruzeiro, poste de quatro pétalas, primavera grande, bancos compridos de cimento
-const naRua = (q, x, z) => { const f = q.f, c = Math.cos(f.yaw), s = Math.sin(f.yaw); return MUNDO.terrain(f.x + x * c + z * s, f.z - x * s + z * c) + VIA + MAPA.CURB - f.y; };
+export const naRua = (q, x, z) => { const f = q.f, c = Math.cos(f.yaw), s = Math.sin(f.yaw); return MUNDO.terrain(f.x + x * c + z * s, f.z - x * s + z * c) + VIA + MAPA.CURB - f.y; };
 function pracinha(q) {
   const S = q.S, O = q.O, f = q.f, lod = q.lod, box = (m, c, ...b) => { S.mt(m, c); S.box(...b); }, em = (x, z, fn) => { const y = naRua(q, x, z); S.push().tr(x, y, z); fn(y); S.pop(); }, poe = (n, x, z, sc = 1, yaw = 0, tint = null) => { const c = Math.cos(f.yaw), s = Math.sin(f.yaw); O.prop(n, f.x + x * c + z * s, f.y + naRua(q, x, z) - .03, f.z - x * s + z * c, f.yaw + yaw, sc, -1, tint); };
   em(-2.8, 21.4, y => { S.ry(.5); box(L.REBOCO, '#e4e2dc', 0, -.4, 0, .95, 1.5, .95); box(L.CONCRETO, '#c9c6bd', 0, 1.1, 0, 1.1, .1, 1.1); box(L.MADEIRA, '#3f352c', 0, 1.2, 0, .13, 4, .13); S.box(0, 4.05, 0, 1.6, .13, .12); q.col(-2.8, y - .4, 21.4, .95, 5.6, .95, .5); });
