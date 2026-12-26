@@ -12,8 +12,8 @@ import { Lights } from './lights.js';
 import { makeWater } from './water.js';
 import { buildLib, LF } from '../props.js';
 export const QUAL = {
-  baixa: { tex: 256, an: 2, sh0: 1024, sh1: 768, cloud: 512, lamp: 192, scale: .62, r0: 120, r1: 330, soft: 0, msaa: 0, sign: 1024, wn: 256 },
-  media: { tex: 512, an: 4, sh0: 1536, sh1: 1024, cloud: 768, lamp: 256, scale: .78, r0: 150, r1: 430, soft: 0, msaa: 0, sign: 2048, wn: 512 },
+  baixa: { tex: 256, an: 2, sh0: 1024, sh1: 768, cloud: 512, lamp: 192, scale: .62, r0: 100, r1: 300, soft: 0, msaa: 0, sign: 1024, wn: 256 },
+  media: { tex: 512, an: 4, sh0: 1536, sh1: 1024, cloud: 768, lamp: 256, scale: .78, r0: 130, r1: 400, soft: 0, msaa: 0, sign: 2048, wn: 512 },
   alta: { tex: 512, an: 4, sh0: 2048, sh1: 1536, cloud: 1024, lamp: 320, scale: 1, r0: 180, r1: 540, soft: 1, msaa: 0, sign: 2048, wn: 512 },
   ultra: { tex: 512, an: 8, sh0: 2560, sh1: 2048, cloud: 1024, lamp: 384, scale: 1.25, r0: 220, r1: 700, soft: 1, msaa: 4, sign: 2048, wn: 512 },
 };
@@ -73,6 +73,6 @@ export class Gfx {
     const { r, U, cam } = this; this.time += dt; U.uTime.value = this.time % 3600; r.info.reset(); cam.updateMatrixWorld(); U.uCam.value.setFromMatrixPosition(cam.matrixWorld); const c = U.uCam.value;
     this.sky.update(dt, cam); this.shadows(focus); if (U.uNight.value > .02 || this.lights.n || this.lights.was) { const d = new THREE.Vector3(); cam.getWorldDirection(d); this.lights.render(c.x + d.x * 62, c.z + d.z * 62); } else this.lights.glow.visible = this.lights.ng > 0;
     const n = this.sky.night, el = this.sky.sun[1]; const tgt = lerp(lerp(.45, 1.08, sstep(.42, .02, el)), 3.1, n) * (1 + .45 * this.over * (1 - n)) * this.exK; this.expo = damp(this.expo, tgt, 1.6, Math.min(dt, .1)); if (this.expo0) { this.expo = tgt; this.expo0 = 0; }
-    this.water.position.set(0, 0, 0); r.setRenderTarget(this.post.main); r.setClearColor(0, 1); r.clear(true, true, false); r.render(this.scene, cam); this.post.render(this.expo);
+    this.water.position.set(0, 0, 0); this.water.visible = !(cam.position.x < -1150 && cam.position.y < 120); /* em Vitória não se vê o mar */ r.setRenderTarget(this.post.main); r.setClearColor(0, 1); r.clear(true, true, false); r.render(this.scene, cam); this.post.render(this.expo);
   }
 }

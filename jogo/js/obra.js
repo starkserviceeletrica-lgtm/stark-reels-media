@@ -1,7 +1,7 @@
 // Ferramentas para os lugares feitos à mão (Matriz, colégio, praça): paredes com vãos, telhados, molduras, abóbadas, luz assada e peças de igreja.
 // Coordenadas locais: x ao longo da frente, z para a rua, y=0 na calçada.
 import { PI, TAU, clamp, lerp, hyp, Rng } from './util.js';
-import { L, K, tile, arteUV } from './mesh.js';
+import { MB, L, K, tile, arteUV } from './mesh.js';
 import { W } from './worlddef.js';
 import { REAL, VIA } from './real.js';
 export const LUG = {}; const FR = { matriz: [1, 'Matriz de Santo Antão'], colegio: [4, 'Colégio Nossa Senhora da Graça'] };
@@ -13,6 +13,7 @@ const FORMA = { ret: [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]], oito: [[-.24,
 export class Obra {
   constructor(O, f) { this.O = O; this.S = O.s; this.f = f; this.lod = O.lod; this.cheio = O.lod === 0; O.s.push().tr(f.x, f.y, f.z).ry(f.yaw); }
   fim() { this.S.pop(); }
+  la() { const O = this.O, f = this.f, D = this.S = O.d || (O.d = new MB(32768)); D.push().tr(f.x, f.y, f.z).ry(f.yaw); } // daqui em diante vai para a malha de dentro, que some de longe
   col(x, y, z, w, h, d, yaw = 0) { if (!this.cheio) return this; const p = paraFora(this.f, x, z); this.O.col.push(p[0], this.f.y + y + h / 2, p[1], this.f.yaw + yaw, w / 2, h / 2, d / 2); return this; } // base em y, como box
   cx(x, y, z, w, h, d, faces = 63, ao) { this.S.box(x, y, z, w, h, d, faces, ao); return this.col(x, y, z, w, h, d); } // caixa que também segura gente
   // pano de parede no plano z, dividido para a luz assada ficar macia

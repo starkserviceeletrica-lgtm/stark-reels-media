@@ -1,6 +1,6 @@
 MARÉ ALTA: licenças do que veio de fora
 
-Jogo, cidade, veículos, armas, efeitos, sons e músicas: feitos para este jogo.
+Jogo, prédios, veículos, armas, efeitos, sons e músicas: feitos para este jogo.
 
 1. Pessoas: Microsoft Rocketbox Avatar Library
    MIT License. Copyright (c) 2020 Microsoft
@@ -29,6 +29,20 @@ Jogo, cidade, veículos, armas, efeitos, sons e músicas: feitos para este jogo.
 
 3. Programas
    three.js, MIT, em lib/LICENSE-three.txt. Rapier, Apache 2.0, em lib/LICENSE-rapier.txt.
+   earcut 3, ISC License, Copyright (c) 2024, Mapbox. Permission to use, copy, modify, and/or distribute this software
+   for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission
+   notice appear in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO
+   THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS.
 
 4. Letras
    Londrina Solid e Barlow Condensed, SIL Open Font License, em assets/fontes/.
+
+5. Mapa de Vitória de Santo Antão (assets/world.bin e assets/mapa.jpg)
+   Ruas, praças, rio e lugares: © colaboradores do OpenStreetMap, sob a Open Database License (ODbL) 1.0.
+   https://www.openstreetmap.org/copyright
+   Contorno das casas: Google Open Buildings (CC BY 4.0), Microsoft Building Footprints (ODbL) e OpenStreetMap (ODbL),
+   reunidos pela Overture Maps Foundation, https://overturemaps.org.
+   Altura das casas: Google Open Buildings 2.5D Temporal Dataset (CC BY 4.0).
+   Relevo: SRTM, NASA e USGS, domínio público, pelos Terrain Tiles da AWS.
+   O banco de dados do mapa derivado dessas fontes continua sob a ODbL 1.0: quem usar deve citar as fontes e manter a
+   mesma licença. O que não existe no mapa (fachadas, cores, móveis, placas) foi inventado para o jogo.

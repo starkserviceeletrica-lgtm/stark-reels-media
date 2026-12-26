@@ -39,7 +39,7 @@ export class MB {
   tri(a, b, c) { this.idx[this.i++] = a; this.idx[this.i++] = b; this.idx[this.i++] = c; }
   // quad a,b,c,d anti-horário visto de frente. uv em metros/tile
   quad(a, b, c, d, uvA, ao) {
-    this.grow(4, 6); const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2], e2x = d[0] - a[0], e2y = d[1] - a[1], e2z = d[2] - a[2]; const nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
+    this.grow(4, 6); const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2], e2x = d[0] - a[0], e2y = d[1] - a[1], e2z = d[2] - a[2]; const px = c[0] - a[0], py = c[1] - a[1], pz = c[2] - a[2], qx = d[0] - b[0], qy = d[1] - b[1], qz = d[2] - b[2], nx = py * qz - pz * qy, ny = pz * qx - px * qz, nz = px * qy - py * qx; // pelas diagonais: vale também quando dois cantos coincidem
     let U; if (uvA) U = uvA; else { const s = 1 / (TILE[this.m[0]] * this.uvs), lu = Math.hypot(e1x, e1y, e1z) * s, lv = Math.hypot(e2x, e2y, e2z) * s; U = [0, 0, lu, 0, lu, lv, 0, lv]; }
     const A = ao || [this.ao, this.ao, this.ao, this.ao]; const n = this.v(a[0], a[1], a[2], nx, ny, nz, U[0], U[1], A[0]); this.v(b[0], b[1], b[2], nx, ny, nz, U[2], U[3], A[1]); this.v(c[0], c[1], c[2], nx, ny, nz, U[4], U[5], A[2]); this.v(d[0], d[1], d[2], nx, ny, nz, U[6], U[7], A[3]); this.tri(n, n + 1, n + 2); this.tri(n, n + 2, n + 3); return n;
   }

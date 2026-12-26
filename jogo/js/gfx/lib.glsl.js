@@ -31,7 +31,7 @@ vec3 lit(vec3 P,vec3 N,vec3 V,vec3 alb,float ro,float me,float ao,float inn,vec3
  float nv=max(dot(N,V),1e-3),nl=dot(N,uSunDir);ro=clamp(ro,.05,1.);float a=ro*ro,a2=a*a;vec3 f0=mix(vec3(.04),alb,me),dif=alb*(1.-me);
  vec3 c=vec3(0);if(nl>0.){float s=shadow(P,N);
  vec3 H=normalize(V+uSunDir);float nh=max(dot(N,H),0.),vh=max(dot(V,H),0.);float d=(nh*a2-nh)*nh+1.;float D=a2/(PI*d*d);float vis=.5/(mix(nl*nv*2.,nl+nv,a)+1e-4);vec3 F=f0+(1.-f0)*pow(1.-vh,5.);
- c+=(dif/PI+min(D*vis,40.)*F)*uSunCol*nl*s;}
+ c+=(dif/PI+min(D*vis,40.)*F)*uSunCol*nl*s*(1.-.6*inn);}
  float oc=ao*(1.-inn)*skyVis(P);vec3 amb=ambient(N)*oc+room*inn*ao;c+=dif*amb;
  c+=dif*lampAt(P,N)*(1.-inn)*ao;
  vec3 R=reflect(-V,N);vec3 e=sky(R,ro*7.);e=mix(e,room*.6,inn);c+=e*envBRDF(f0,ro,nv)*mix(oc*oc,ao,inn);
