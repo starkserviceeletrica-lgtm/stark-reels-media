@@ -226,6 +226,7 @@ function ginasio(q) {
   const ov = .8, ye = h + .06, ze = d / 2 + ov, k = (yr - ye) / (d / 2), yo = ye - ov * k, Z = L.ZINCO, ZC = '#d3d7d6'; agua(S, [x0 - .5, yo, zm + ze], [x1 + .5, yo, zm + ze], [x1 + .5, yr, zm], [x0 - .5, yr, zm], ZC, Z); agua(S, [x1 + .5, yo, zm - ze], [x0 - .5, yo, zm - ze], [x0 - .5, yr, zm], [x1 + .5, yr, zm], ZC, Z); q.col((x0 + x1) / 2, h, zm, w, .5, d); q.col((x0 + x1) / 2, h + .5, zm, w, 1.5, d * .72); if (lod < 2) { for (const g of [-1, 1]) box(L.METAL, '#b9bfbf', (x0 + x1) / 2, yo - .12, zm + g * ze, w + 1, .12, .08); }
 }
 // blocos térreos do fundo com o corredor azul no meio
+export const PLANTA = [[-26.5, 26.5, -10.2, -.3], [-5.2, 5.2, -17, -10.2], [-26.5, -16.8, -55.8, -10.2], [16.8, 26.5, -55.8, -10.2], [-16.8, 16.8, -55.8, -45.3], [-78.3, -37, -76.5, -49], [-20.8, -1.55, -77.2, -57.6], [1.55, 26.2, -77.2, -57.6]]; // só para o mapa
 export const FD = { x: [[-20.8, -1.55], [1.55, 26.2]], z0: -77.2, z1: -57.6 };
 function fundos(q) {
   const S = q.S, lod = q.lod, F = CG.F, box = (m, c, ...b) => { S.mt(m, c); S.box(...b); }, yt = 4.2; piso(S, [[-26.5, ZR + .1], [26.5, ZR + .1], [27, -78.4], [-36.4, -76.7], [-36.6, -48.4], [-26.5, -48.4]], .04, L.CONCRETO, '#c9c2b4'); S.mt(L.PISO, '#c9ccca'); q.cx(0, -.4, (ZR + FD.z0) / 2, 3.1, F + .4, ZR - FD.z0, 55); q.cx(0, -.4, (ZQ + ZR) / 2, 2.8, F + .4, ZQ - ZR, 4);
