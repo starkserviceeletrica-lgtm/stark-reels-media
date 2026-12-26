@@ -46,7 +46,8 @@ void road(vec2 u,int kd,int id,vec2 fw,inout vec3 alb,inout float ro,out float g
   const solidFS = (o) => `${COMMON}${TBN}${WET}
 uniform sampler2DArray tA,tB;uniform sampler2D uSign,uArte,uRooms;in vec3 vP,vN;in vec2 vU;in vec4 vC;flat in vec4 vM;flat in float vR;out vec4 oC;${ROAD}
 uniform float uFade;
-vec3 pool(vec3 P,vec3 V,vec3 tint){vec2 u=P.xz;float t=uTime;vec2 g=vec2(0);for(int i=0;i<3;i++){float a=float(i)*2.1+.4,f=1.5+float(i)*1.3;vec2 d=vec2(cos(a),sin(a));g+=d*cos(dot(u,d)*f+t*(1.1+.5*float(i)))*.05/(1.+float(i)*.4);}vec3 N=normalize(vec3(-g.x,1.,-g.y));float F=.02+.98*pow(1.-max(dot(N,V),0.),5.);vec3 R=reflect(-V,N);float ca=pow(.5+.5*sin(u.x*3.1+sin(u.y*2.7+t)*1.5+t*.8)*sin(u.y*3.3+sin(u.x*2.3-t)*1.4),3.);float s=shadow(P,vec3(0,1,0));vec3 c=tint*(uAmbUp+uSunCol*uSunDir.y*s/PI*(.75+.9*ca))+tint*uNight*vec3(.25,.6,.7);return mix(c,sky(R,.5),F)+uSunCol*pow(max(0.,dot(R,uSunDir)),500.)*4.*s;}
+vec3 pool(vec3 P,vec3 V,vec3 tint){float t=uTime,ds=length(uCam-P);vec2 w=P.xz+.22*vec2(sin(P.z*1.7+t*.7),sin(P.x*1.5-t*.6)),g=vec2(0);float a=.055,f=1.7,k=.5;for(int i=0;i<6;i++){vec2 d=vec2(cos(k),sin(k));g+=d*cos(dot(w,d)*f+t*(.9+.33*float(i)))*a*(1.-smoothstep(14.,60.,ds*f*.12));f*=1.63;a*=.84;k+=2.4;}
+vec3 N=normalize(vec3(-g.x,1.,-g.y));float F=.02+.98*pow(1.-max(dot(N,V),0.),5.);vec3 R=reflect(-V,N);R.y=abs(R.y);vec2 q=w*2.3+g*4.;float c1=sin(q.x+1.4*sin(q.y*.9+t*.9))*sin(q.y*1.15+1.3*sin(q.x*.8-t*.7)),ca=pow(1.-abs(c1),7.)/(1.+ds*.07);float s=shadow(P,vec3(0,1,0));vec3 c=tint*(uAmbUp*.9+uSunCol*uSunDir.y*s/PI*(.72+.85*ca))*(1.-.35*clamp((g.x+g.y)*3.,-1.,1.))+tint*uNight*vec3(.25,.6,.7);return mix(c,sky(R,.35),F)+uSunCol*pow(max(0.,dot(R,uSunDir)),420.)*3.*s;}
 void main(){int kd=int(vM.y+.5);vec3 N=normalize(vN),V=normalize(uCam-vP);
 #ifdef DUPLA
 if(!gl_FrontFacing)N=-N;
