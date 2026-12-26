@@ -1,5 +1,6 @@
 // Cidade de verdade: põe no jogo as ruas, os cruzamentos e as casas que vieram do mapa (gravados por tools/cidade/bake.mjs).
 import { clamp, hash32, hash01, inPoly, polySD, hyp } from './util.js';
+import { fachadaEm } from './fachadas.js';
 export const COR = ['#e9e2d2', '#e4d8c0', '#d9c9a8', '#d8b878', '#cf9f58', '#c98a63', '#c27a5e', '#b8604c', '#a8483c', '#d9a79a', '#c9c4b8', '#b9bdb8', '#a9b8bb', '#8fabb5', '#6f95a6', '#9db59c', '#7f9f86', '#c5cba6', '#ddd3a8', '#efe9dc', '#d2cfc6', '#bdb4a2', '#a39c8e', '#8d9298', '#77828a', '#5f6e76', '#d6c3b0', '#e2cdb6', '#caa98a', '#b59a7c', '#9a7e64', '#f2eee4', '#b7c7c4', '#d3b7a4', '#c0586a', '#7d8f5c', '#e0c25a', '#4f7f95', '#406a7c', '#35505c'];
 export const REAL = [], VIA = .03; // altura da pista acima do terreno (a calçada soma o meio-fio)
 export const naReal = (x, z) => { for (const R of REAL) { const b = R.bb; if (x > b[0] && x < b[2] && z > b[1] && z < b[3] && inPoly(x, z, R.mask)) return R; } return null; };
@@ -26,11 +27,12 @@ export const faixas = (e, dir) => dir < 0 && e.t.lb || e.t.lanes;
 // 3: casas. Cada uma guarda o contorno real (pol) e as paredes (pw); os campos comuns descrevem a frente
 const VAO = { 13: 3.1, 17: 2.9, 6: 2.9, 3: 3.9, 8: 6, 4: 4, 5: 3.4, 1: 3.6, 9: 3.6, 2: 3.4, 11: 4 };
 export function realCasas(R, w, mk) {
-  R.b0 = null; for (const [h, st, gst, ny, fh, roof, par, cor, use, guse, sign, nm, ring, W] of R.C.B) {
+  R.b0 = null; for (let [h, st, gst, ny, fh, roof, par, cor, use, guse, sign, nm, ring, W] of R.C.B) {
     const r = des(ring).map(p => [p[0] + R.C.ox, p[1] + R.C.oz]), n = r.length, pw = []; let F = null, fb = -1; for (let i = 0; i < W.length; i += 6) { const p = r[W[i]], q = r[(W[i] + 1) % n], L = hyp(q[0] - p[0], q[1] - p[1]) || 1, dx = (q[0] - p[0]) / L, dz = (q[1] - p[1]) / L, o = W[i + 1] / 100, u = { x: p[0] + dx * o, z: p[1] + dz * o, dx, dz, l: W[i + 2] / 100, t: W[i + 3], hv: W[i + 4] / 10, dr: W[i + 5] / 10 }; const k = (u.t === 1 ? 1e3 : u.t === 2 ? 100 : 0) + u.l; if (k > fb) { fb = k; F = u; } pw.push(u); }
+    const fa = fachadaEm(R.nome, r, R.C.ox, R.C.oz); if (fa) { h = fa.h * 10; ny = fa.n; fh = fa.h / fa.n * 100; st = gst = 11; roof = fa.r || 0; par = 0; sign = 0; } // casa desenhada a partir da rua de verdade
     const nx = -F.dz, nz = F.dx, mx = F.x + F.dx * F.l / 2, mz = F.z + F.dz * F.l / 2; let d = 0, lo = 1e9; for (const p of r) { d = Math.max(d, (mx - p[0]) * nx + (mz - p[1]) * nz); lo = Math.min(lo, w.terrain(p[0], p[1])); } d = Math.max(d, 2); const y = Math.max(w.terrain(mx + nx * .4, mz + nz * .4) + VIA + .16, lo + .1) + .1;
     const b = mk({ x: mx - nx * d / 2, z: mz - nz * d / 2, y, yaw: Math.atan2(nx, nz), w: F.l, d, bay: VAO[st] || 3.4, ny, fh: fh / 100, st, gst, roof, par, tint: COR[cor], use, guse: guse || use, sign: sign ? sign - 1 : undefined, seed: hash32(Math.round(mx * 10), Math.round(mz * 10), 7), pol: r, pw, cid: 1, fund: y - lo + .5, ht: h / 10, frente: F, nome: nm < 0 ? null : R.nomes[nm] });
-    b.gar = st !== 8 && gst !== 10 && F.t === 1 && F.l > 5.4 && hash01(b.seed, 3) < .42 ? 1 : 0; b.garage = st === 8 ? 1 : 0; if (b.gar) { b.garC = b.seed & 64 ? 0 : b.nx - 1; b.door = b.seed & 64 ? Math.min(b.nx - 1, 1 + (b.seed >> 9) % Math.max(1, b.nx - 1)) : (b.seed >> 9) % Math.max(1, b.nx - 1); } else b.door = Math.min(b.nx - 1, (b.seed >> 9) % b.nx);
+    if (fa) { b.fa = fa; b.tint = fa.c; } b.gar = !fa && st !== 8 && gst !== 10 && F.t === 1 && F.l > 5.4 && hash01(b.seed, 3) < .42 ? 1 : 0; b.garage = st === 8 ? 1 : 0; if (b.gar) { b.garC = b.seed & 64 ? 0 : b.nx - 1; b.door = b.seed & 64 ? Math.min(b.nx - 1, 1 + (b.seed >> 9) % Math.max(1, b.nx - 1)) : (b.seed >> 9) % Math.max(1, b.nx - 1); } else b.door = Math.min(b.nx - 1, (b.seed >> 9) % b.nx);
     // altura do telhado: cumeeira paralela à frente nas casas rasas, de frente para o fundo nas compridas
     if (roof) { const ao = d > 13.5 && F.l < d * .8, ux = ao ? nx : F.dx, uz = ao ? nz : F.dz; let a = 1e9, c = -1e9; for (const p of r) { const q = (p[0] - mx) * -uz + (p[1] - mz) * ux; a = Math.min(a, q); c = Math.max(c, q); } const m = (a + c) / 2, half = Math.max(.5, (c - a) / 2); b.cum = { x: mx + -uz * m, z: mz + ux * m, ux, uz, half, rise: Math.min(half * (roof === 1 ? .38 : .15), roof === 1 ? 2.7 : 1.5) }; }
   }

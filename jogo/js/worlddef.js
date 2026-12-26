@@ -175,8 +175,8 @@ export function rawHeight(x, z) {
   // serra
   const m1 = Math.exp(-(((x + 1700) / 660) ** 2 + ((z + 1230) / 620) ** 2) * 1.15), m2 = Math.exp(-(((x + 1050) / 420) ** 2 + ((z + 1500) / 380) ** 2) * 1.2), m3 = Math.exp(-(((x + 2150) / 420) ** 2 + ((z + 640) / 380) ** 2) * 1.25);
   const wx = x + 90 * noise2(x / 330, z / 330, 41), wz = z + 90 * noise2(x / 330, z / 330, 42);
-  const rd = ridge2(wx / 620, wz / 620, 6, 30), rd2 = ridge2(wx / 300, wz / 300, 5, 33);
-  const mt = m1 * (190 + 330 * rd + 60 * rd2) + m2 * (70 + 170 * rd2) + m3 * (60 + 170 * rd2);
+  const rd = ridge2(wx / 760, wz / 760, 3, 30), rd2 = ridge2(wx / 420, wz / 420, 3, 33);
+  const mt = m1 * (95 + 105 * rd + 16 * rd2) + m2 * (45 + 52 * rd2) + m3 * (26 + 40 * rd2); /* serra baixa e verde, como a da zona da mata */
   h += mt * sstep(20, 380, t);
   // morro da vila
   const fd = hyp(x - FAVELA.x, (z - FAVELA.z) * 1.06) / FAVELA.r, fn = 1 + .12 * noise2(x / 120, z / 120, 51);
