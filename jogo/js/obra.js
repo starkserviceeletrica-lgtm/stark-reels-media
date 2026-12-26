@@ -4,8 +4,8 @@ import { PI, TAU, clamp, lerp, hyp, Rng } from './util.js';
 import { MB, L, K, tile, arteUV } from './mesh.js';
 import { W } from './worlddef.js';
 import { REAL, VIA } from './real.js';
-export const LUG = {}; const FR = { matriz: [1, 'Matriz de Santo Antão'], colegio: [4, 'Colégio Nossa Senhora da Graça'] };
-export function prepara(w) { for (const R of REAL) for (const l of R.lug) { const [i, nome] = FR[l.k] || []; if (i === undefined) continue; const a = l.r[i], b = l.r[i + 1], d = hyp(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / d, nz = (b[0] - a[0]) / d, x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; LUG[l.k] = { k: l.k, nome, x, z, y: w.terrain(x, z) + VIA + W.CURB, yaw: Math.atan2(nx, nz), r: l.r, larg: d, topo: l.k === 'matriz' ? 11.4 : 7.4, fundo: l.k === 'matriz' ? 36 : 79, adro: l.k === 'matriz' ? 3.7 : 0 }; } return LUG; }
+export const LUG = {}; const FR = { matriz: [1, 'Matriz de Santo Antão', 11.4, 36, 3.7], colegio: [4, 'Colégio Nossa Senhora da Graça', 7.4, 79, 0], sjose: [1, 'Igreja de São José', 7.6, 17.5, 3.6], casinha: [1, '', 4.6, 10, 1.4] };
+export function prepara(w) { for (const R of REAL) for (const l of R.lug) { const [i, nome, topo, fundo, adro] = FR[l.k] || []; if (i === undefined) continue; const a = l.r[i], b = l.r[i + 1], d = hyp(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / d, nz = (b[0] - a[0]) / d, x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; LUG[l.k] = { k: l.k, nome, x, z, y: w.terrain(x, z) + VIA + W.CURB, yaw: Math.atan2(nx, nz), r: l.r, larg: d, topo, fundo, adro }; } return LUG; }
 export const paraFora = (f, x, z) => { const c = Math.cos(f.yaw), s = Math.sin(f.yaw); return [f.x + x * c + z * s, f.z - x * s + z * c]; };
 export const paraDentro = (f, x, z) => { const c = Math.cos(f.yaw), s = Math.sin(f.yaw), a = x - f.x, b = z - f.z; return [a * c - b * s, a * s + b * c]; };
 const SEG = 10, volta = (n, r = .5) => Array.from({ length: n }, (_, i) => [Math.cos(i / n * TAU) * r, Math.sin(i / n * TAU) * r]);

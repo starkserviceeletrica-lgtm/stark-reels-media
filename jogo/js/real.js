@@ -39,4 +39,4 @@ export function realCasas(R, w, mk) {
 }
 export const telhadoEm = (b, x, z) => { const c = b.cum; return c ? c.rise * clamp(1 - Math.abs((x - c.x) * -c.uz + (z - c.z) * c.ux) / c.half) : 0; };
 // rua mais perto, para o nome aparecer na tela
-export const bairroReal = (R, x, z) => { const q = (a, b, r) => hyp(x - a, z - b) < r; if (R.nome === 'vitoria') { if (q(-1553, 272, 170) || q(-1847, 198, 190)) return 'Matriz, Vitória'; if (q(-1984, 760, 260)) return 'Mariana Amália, Vitória'; if (q(-2336, 655, 170)) return 'Livramento, Vitória'; return 'Vitória de Santo Antão'; } return R.nome; };
+export const bairroReal = (R, x, z) => { const q = (a, b, r) => hyp(x - a, z - b) < r; if (R.nome === 'vitoria') { if (q(-1553, 272, 170) || q(-1847, 198, 190)) return 'Matriz, Vitória'; if (q(-1984, 760, 260)) return 'Mariana Amália, Vitória'; if (q(-2336, 655, 170)) return 'Livramento, Vitória'; return 'Vitória de Santo Antão'; } if (R.nome === 'jussaral') return q(-774, 671, 60) ? 'Igreja de São José, Jussaral' : q(-693, 540, 70) ? 'Pracinha de Jussaral' : 'Jussaral'; return R.nome; };

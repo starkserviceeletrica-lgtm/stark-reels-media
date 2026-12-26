@@ -1,7 +1,7 @@
 // Partida do jogo: carrega tudo, cria o mundo e roda o laço principal.
 import { Gfx, QUAL } from '../gfx/engine.js';
 import { fetchWorld, decodeWorld } from '../worldbin.js';
-import { World, W, buildings, zoneAt } from '../worlddef.js';
+import { World, W, buildings, zoneAt, LUGARES } from '../worlddef.js';
 import { Stream } from '../stream.js';
 import { People } from '../gfx/people.js';
 import { Clips } from './anim.js';
@@ -41,4 +41,5 @@ function luzes(p) { const g = G.gfx, L = g.lights; L.begin(); if (g.U.uNight.val
 export function roda() { last = performance.now(); const f = t => { requestAnimationFrame(f); let dt = (t - last) / 1000; last = t; if (dt > .5) dt = .016; media += (dt * 1000 - media) * .05; G.ms = media; dt = Math.min(dt, .066) * (G.ts || 1); try { for (const u of U) u(dt); quadro(dt); } catch (e) { if (!G.erro) { G.erro = e; console.error(e); } } }; requestAnimationFrame(f); }
 // o resto do elenco chega depois, sem travar a abertura
 export async function elenco() { for (const i of [1, 2, 3]) { try { await G.people.open(`./assets/gente${i}.bin`); } catch (e) { console.warn('elenco', i, e); } } }
+import('../privado.js').then(m => m.default(LUGARES)).catch(() => { }); // marcas que só existem em um link; o jogo anda sem elas
 window.G = G; G.api = { elenco, quadro, espera, comeca, roda, carrega, cada };

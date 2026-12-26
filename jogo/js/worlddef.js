@@ -19,8 +19,8 @@ export const PICOS = [[2392, 456, 74, 104], [2070, 905, 36, 50], [2122, 938, 30,
 export const ILHOTAS = [[2280, -1920, 150, 26], [-2640, 2560, 190, 34], [2520, 1780, 120, 16], [-300, 2860, 110, 12]];
 // Capibaribe (chega ao centro pelo oeste) e o rio do sul, cheio de mangue
 export const RIOS = [
-  { p: catmull([[-1290, -420], [-1100, -210], [-880, -70], [-640, 40], [-430, 4], [-250, 22], [-60, 22]], 30), w0: 13, w1: 49, y0: 9, y1: -3.4 },
-  { p: catmull([[-820, 250], [-640, 420], [-520, 720], [-380, 1040], [-300, 1380], [-60, 1700], [60, 2020], [40, 2300], [60, 2560]], 30), w0: 11, w1: 62, y0: 7, y1: -4.2 }];
+  { p: catmull([[-1010, -1010], [-880, -800], [-720, -600], [-560, -400], [-450, -190], [-330, -20], [-210, 24], [-60, 22]], 30), w0: 9, w1: 49, y0: 26, y1: -3.4 },
+  { p: catmull([[-560, 1170], [-440, 1260], [-330, 1400], [-60, 1700], [60, 2020], [40, 2300], [60, 2560]], 30), w0: 9, w1: 62, y0: 7, y1: -4.2 }];
 export const RIVER = RIOS.flatMap(r => r.p);
 // molhe de pedra na frente do porto: vai do Pina até o Parque das Esculturas e segue até o farolete
 export const MOLHE = catmull([[1530, 100], [1612, 74], [1692, 18], [1755, -76], [1788, -190], [1800, -316], [1799, -480], [1786, -680], [1752, -880]], 24);
@@ -89,12 +89,15 @@ export const N_CITY_EDGES = edges.length;
 const X = {}; const nn = (k, x, z) => { X[k] = nodes.length; nodes.push({ id: nodes.length, x, z, y: 0, e: [], name: k }); };
 nn('serraS', -1716, -330); nn('trevo', -900, 1130); nn('aero', -1130, 1400); nn('mirante', -1700, -1330); nn('dunas', -260, -2140);
 nn('norte', 560, -1880); nn('farol', 1400, -1390); nn('porto1', 640, 1610); nn('porto2', 1290, 1590); nn('coral1', 2170, 470); nn('coral2', 2480, 330); nn('coral3', 2440, 640); nn('laje', 300, -1330);
-nn('foz', -250, 2060); nn('serraN', -1000, -1780); nn('farolT', 1772, -1330); nn('molhe', 1790, -196); nn('ol1', 1508, -1296); nn('ol2', 1622, -1262); nn('ol3', 1664, -1370); nn('ol4', 1528, -1420); nn('cais', 2110, 610);
+nn('foz', -250, 2060); nn('serraN', -1000, -1780); nn('farolT', 1772, -1330); nn('molhe', 1790, -196); nn('ol1', 1508, -1296); nn('ol2', 1622, -1262); nn('ol3', 1664, -1370); nn('ol4', 1528, -1420); nn('cais', 2110, 610); nn('trevoJ', -820, -230); nn('trevoS', -400, 903);
 export const NAMED = X;
 export const OUT = [
   // BR-232 até Vitória de Santo Antão (as pontas vit* são ruas de verdade, ver real.js)
-  [nodeId(0, 5), 'vitL', 'rodovia', [[-330, -300], [-560, -330], [-820, -230], [-1010, -120]]],
-  [nodeId(0, 14), 'trevo', 'rodovia', [[-280, 860], [-480, 930], [-700, 1040]]],
+  [nodeId(0, 5), 'trevoJ', 'rodovia', [[-330, -300], [-560, -330]], { nm: 'BR-232' }], ['trevoJ', 'vitL', 'rodovia', [[-1010, -120]], { nm: 'BR-232' }],
+  [nodeId(0, 14), 'trevoS', 'rodovia', [[-280, 860]]], ['trevoS', 'trevo', 'rodovia', [[-480, 930], [-700, 1040]]],
+  // PE-37: sai da BR-232, atravessa o canavial e passa por Jussaral; no fim da rua da igreja tem a estrada de barro
+  ['trevoJ', 'jusN', 'rodovia', [[-856, -120], [-770, -30], [-690, 40], [-618, 104]], { nm: 'PE-37' }], ['jusL', 'trevoS', 'rodovia', [[-392, 424], [-372, 520], [-372, 640], [-388, 780]], { nm: 'PE-37' }],
+  ['jusS', 'trevo', 'terra', [[-742, 890], [-800, 985], [-868, 1062]]],
   ['trevo', 'vitS', 'rodovia', [[-1130, 1180], [-1430, 1210], [-1700, 1130]]],
   ['trevo', 'aero', 'rodovia', [[-960, 1270]]],
   ['vitN', 'serraS', 'rodovia', [[-1712, -245]]],
@@ -181,6 +184,8 @@ export function rawHeight(x, z) {
   // morro da vila
   const fd = hyp(x - FAVELA.x, (z - FAVELA.z) * 1.06) / FAVELA.r, fn = 1 + .12 * noise2(x / 120, z / 120, 51);
   h += FAVELA.h * Math.exp(-((fd * fn) ** 2) * 1.55) * sstep(-880, -1050, z);
+  // morros de cana entre o litoral e Jussaral: é o que esconde a capital de quem está no povoado
+  if (x > -480 && x < -60 && z > 60 && z < 860) { let e = 1e9; for (const [ax, az, bx, bz, hh, rr] of [[-262, 236, -222, 420, 52, 122], [-222, 420, -238, 640, 60, 128]]) { const dx = bx - ax, dz = bz - az, u = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)), d = hyp(ax + dx * u - x, az + dz * u - z) / rr * (1 + .16 * noise2(x / 90, z / 90, 53)); e = Math.min(e, d + (60 - hh) / 120); } h += e < 1 ? 60 * (.5 + .5 * Math.cos(e * PI)) * (.9 + .2 * noise2(x / 55, z / 55, 54)) : 0; }
   // ponta do farol (falésia)
   const hd = hyp(x - 1690, (z + 1330) * 1.15); h += sstep(16, 60, t) * 40 * Math.exp(-((hd / 250) ** 2));
   // dunas e lagoas
@@ -233,7 +238,7 @@ export class World {
     let h = this.terrain(x, z);
     if (x > -260 && x < 1580 && z > CITY_Z0 - 60 && z < CITY_Z1 + 60 && inPoly(x, z, CITY_POLY)) { const r = rioEm(x, z); if (r) return h; if (py < 3.2 && h < 3) return h; return this.cityGround(x, z); }
     if (x > 1390 && x < 1600 && z < -90 && z > -1040 && py > 3.2 && inPoly(x, z, CAIS_P)) return W.CITY_Y + W.CURB; if (py > 1.8 && Math.abs(x - ESCULT.x) < 16.5 && Math.abs(z - ESCULT.z) < ESCULT.l / 2 - 2) return Math.max(h, 2.9);
-    if (x < -1100 && naReal(x, z)) { const r = this.roadAt(x, z); return r && r.e.lv && py > r.y - 1.6 ? Math.max(r.y, h) : h + VIA + (r && !r.e.ped ? 0 : W.CURB); }
+    if (x < -250 && naReal(x, z)) { const r = this.roadAt(x, z); return r && r.e.lv && py > r.y - 1.6 ? Math.max(r.y, h) : h + VIA + (r && !r.e.ped ? 0 : W.CURB); }
     const r = this.roadAt(x, z); if (r && (r.y - h < 2.4 || py > r.y - 1.6)) return Math.max(r.y, r.y - h < 2.4 ? h : -99);
     return h;
   }
@@ -470,7 +475,7 @@ function buildPOIs(world) {
   mk({ x: -930, z: 800, y: world.terrain(-930, 800) + .3, yaw: .3, w: 26, d: 18, bay: 6, fh: 6, ny: 1, st: ST.GALPAO, tint: '#a08a70', use: 'galpao', name: 'Ferro-velho', roof: 5, garage: 1, fund: 3 });
 }
 export const zoneAt = (x, z, world) => {
-  if (x < -1100) { const R = naReal(x, z); if (R) return bairroReal(R, x, z); }
+  if (x < -250) { const R = naReal(x, z); if (R) return bairroReal(R, x, z); }
   if (z < 80 && z > CAIS[0][0] - 4 && x > 1380 && x < 1860) { if (z < CAIS[CAIS.length - 1][0] && x > beira(z) - 1 && x < caisX(z) + 3) return Math.abs(z - MZ.z) < MZ.b + 4 ? 'Marco Zero' : 'Cais do Porto'; if (molheSD(x, z) < 8) return Math.abs(z - ESCULT.z) < ESCULT.l / 2 + 8 ? 'Parque das Esculturas' : 'Molhe do Porto'; if (!inCity(x, z) && x > beira(z)) return x < molheX(z) ? 'Bacia do Porto' : 'Mar aberto'; }
   if (inCity(x, z)) { let best = null, bd = 1e9; for (const b of blocks) { const q = (b.cx - x) ** 2 + (b.cz - z) ** 2; if (q < bd) { bd = q; best = b; } } return bairro(best.i, best.j); }
   if (hyp(x - FAVELA.x, z - FAVELA.z) < 360) return 'Alto da Maré';
@@ -487,10 +492,11 @@ export const zoneAt = (x, z, world) => {
 // lugares do mapa: nome, posição, e se dá para ir direto
 const L_ = (n, x, z, o) => ({ n, x, z, t: 14, ...o }), nx = (i, j) => { const a = nodes[nodeId(i, j)], b = nodes[nodeId(i + 1, j + 1)]; return [(a.x + b.x) / 2, (a.z + b.z) / 2]; };
 // muda quando as ruas mudam de lugar: jogo guardado em mapa antigo recomeça no ponto inicial, com o que já tinha
-export const MAPA = 3;
+export const MAPA = 4;
 export const LUGARES = [
   L_('Marco Zero', MZ.x - 24, MZ.z + 6, { ir: 2, t: 16, yaw: PI / 2 }), L_('Parque das Esculturas', ESCULT.x - 9, ESCULT.z + 70, { ir: 2, yaw: 2.9 }), L_('Recife Antigo', ...nx(11, 2), { ir: 1, t: 15, mn: .1 }), L_('Santo Antônio', ...nx(7, 2), { ir: 1, t: 14 }), L_('São José', ...nx(7, 5), { t: 13, mn: .13 }), L_('Boa Vista', ...nx(4, 2), { ir: 1 }), L_('Casa Forte', ...nx(1, 1), { mn: .13 }), L_('Derby', ...nx(1, 4), { mn: .13 }),
   L_('Pina', ...nx(10, 8), { mn: .13 }), L_('Boa Viagem', leste(560).x + 14, 560, { ir: 1, t: 16 }), L_('Imbiribeira', ...nx(6, 12), { mn: .13 }), L_('Afogados', ...nx(1, 10), { mn: .13 }), L_('Ipsep', ...nx(2, 15), { mn: .13 }), L_('Alto da Maré', 330, -1290, { ir: 1, t: 15 }), L_('Olinda', 1540, -1340, { ir: 1, t: 16 }), L_('Aeroporto dos Guararapes', -1180, 1470, { ir: 1 }), L_('Porto de Suape', 1290, 1590, { ir: 1, t: 15 }),
   L_('Vitória de Santo Antão', -1890, 470, { ir: 1, t: 17 }), L_('Matriz de Santo Antão', -1590, 292, { ir: 1, t: 14, yaw: 1.1 }), L_('Colégio N. S. da Graça', -1812, 262, { ir: 1, t: 14 }), L_('Serra das Russas', -1700, -1330, { ir: 1, t: 16 }), L_('Dunas do Norte', -260, -2140, { ir: 1 }), L_('Fernando de Noronha', 2480, 330, { ir: 1, t: 15 }),
+  L_('Jussaral', -699.8, 546.6, { ir: 2, t: 16, yaw: 2.44 }), L_('Igreja de São José', -774.4, 670.7, { ir: 2, vx: -767.6, vz: 660.6, t: 13, mn: .16, yaw: -.6 }),
   L_('Shopping', ...nx(8, 9), { ir: 1, t: 12, mn: .3, p: 1 }), L_('Hospital', ...nx(3, 4), { t: 12, mn: .3, p: 1, cor: '#e33b2e' }), L_('Delegacia', ...nx(2, 4), { t: 12, mn: .3, p: 1, cor: '#3f7dff' }), L_('Oficina do Tonhão', ...nx(3, 9), { t: 12, mn: .3, p: 1, cor: '#1fb5a3' }), L_('Bar da Maré', ...nx(12, 2), { t: 12, mn: .3, p: 1, cor: '#f0b429' }),
 ];
