@@ -107,6 +107,8 @@ const FPIR = [
   // casa clara de porta verde
   { p: [-138, -75.7], n: 1, h: 3.8, c: '#efe7d2', r: 1, o: [.87, .49], d: (f, l) => { f.b(0, 0, l, .6, '#b98f63', .04).jan(.5, 1.05, 1.15, 1.15, { m: '#ffffff', g: '#ffffff' }).porta(2.35, .9, 2.15, '#3f8a5c', '#fdfdf9').jan(3.9, 1.05, 1.15, 1.15, { m: '#ffffff', g: '#ffffff' }); } },
 ];
+// telhado de cada casa da praça, visto do alto: 1 barro, 3 fibrocimento, 4 metal (e o tom); quem não está aqui é laje. Fica atrás da platibanda, como na rua
+const TETO = { 0: [1], 1: [1], 3: [1], 4: [1], 5: [1], 7: [1], 8: [3, '#55534f'], 9: [3, '#8d8a83'], 11: [1], 12: [3, '#5c5a58'], 13: [1], 14: [3, '#6c6a67'], 16: [3, '#5f6166'], 17: [1], 19: [1], 20: [1], 21: [3, '#5c5a58'], 22: [3, '#565960'], 23: [3, '#6a6864'], 24: [1], 25: [4, '#c9c5bb'], 27: [1], 28: [4, '#e2e0da'], 29: [1], 30: [1, '#9a8478'] }; for (const i in TETO) FACH[i].t = TETO[i];
 const FACHS = { vitoria: FACH, jussaral: FJUS, pirituba: FPIR };
 const perto = (a, x, z) => Math.abs(a[0] - x) < 34 && Math.abs(a[1] - z) < 34;
 export const fachadaEm = (nome, r, ox, oz) => FACHS[nome] ? FACHS[nome].find(f => perto(f.p, r[0][0] - ox, r[0][1] - oz) && inPoly(f.p[0] + ox, f.p[1] + oz, r)) : null;
