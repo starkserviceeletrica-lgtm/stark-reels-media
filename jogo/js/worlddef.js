@@ -1,4 +1,4 @@
-// Definição do mundo de MARÉ ALTA: ilha, malha de ruas de Porto Coral, quarteirões, prédios e pontos de interesse.
+// Definição do mundo de MARÉ ALTA: um Recife de jogo, com o Capibaribe, as ilhas do centro, Boa Viagem, Olinda e o interior perto.
 // Tudo é determinístico: o jogo, o worker e as ferramentas chegam sempre no mesmo mapa.
 import { PI, TAU, clamp, lerp, sstep, hash01, hash32, Rng, noise2, fbm2, ridge2, segDist, inPoly, polySD, catmull, hyp } from './util.js';
 
@@ -7,17 +7,51 @@ export const NX = 14, NZ = 19;
 
 // ---------------------------------------------------------------- litoral
 export const coastX = z => 1560 + 46 * Math.sin(z / 520) + 24 * Math.sin(z / 215 + 1);
-const eastCoast = []; for (let z = -900; z <= 1300; z += 110) eastCoast.push([coastX(z), z]);
-export const MAIN = catmull([[1640, -1540], [1930, -1330], [1740, -1110], ...eastCoast, [1640, 1400], [1800, 1500], [1740, 1840], [1300, 1960], [820, 1985], [470, 2050], [200, 2240], [-120, 2340], [-520, 2420], [-1000, 2500], [-1500, 2450], [-1920, 2200], [-2220, 1800], [-2460, 1200], [-2520, 500], [-2620, -200], [-2560, -900], [-2360, -1500], [-2000, -2000], [-1500, -2350], [-900, -2510], [-300, -2490], [220, -2360], [720, -2150], [1120, -1910], [1420, -1710]], 60, true);
+// porto do Recife ao norte (cais reto), praia ao sul
+const litoral = z => coastX(z) - 26 * sstep(110, -10, z);
+const eastCoast = []; for (let z = -900; z <= 1300; z += 110) eastCoast.push([litoral(z), z]);
+export const MAIN = catmull([[1640, -1540], [1930, -1330], [1740, -1110], [1560, -1010], ...eastCoast, [1640, 1400], [1800, 1500], [1740, 1840], [1300, 1960], [820, 1985], [470, 2050], [200, 2240], [-120, 2340], [-520, 2420], [-1000, 2500], [-1500, 2450], [-1920, 2200], [-2220, 1800], [-2460, 1200], [-2520, 500], [-2620, -200], [-2560, -900], [-2360, -1500], [-2000, -2000], [-1500, -2350], [-900, -2510], [-300, -2490], [220, -2360], [720, -2150], [1120, -1910], [1420, -1710]], 60, true);
+// Fernando de Noronha, em mar aberto
 export const CORAL = catmull([[2150, 160], [2420, 60], [2660, 200], [2740, 470], [2640, 760], [2380, 860], [2160, 740], [2060, 470]], 50, true);
+export const PICOS = [[2392, 456, 74, 104], [2070, 905, 36, 50], [2122, 938, 30, 42]];
 export const ILHOTAS = [[2280, -1920, 150, 26], [-2640, 2560, 190, 34], [2520, 1780, 120, 16], [-300, 2860, 110, 12]];
-export const RIVER = catmull([[-1290, -420], [-1080, -120], [-960, 160], [-640, 420], [-520, 720], [-380, 1040], [-300, 1380], [-60, 1700], [60, 2020], [40, 2300], [60, 2560]], 30);
+// Capibaribe (chega ao centro pelo oeste) e o rio do sul, cheio de mangue
+export const RIOS = [
+  { p: catmull([[-1290, -420], [-1100, -210], [-880, -70], [-640, 40], [-430, 4], [-250, 22], [-60, 22]], 30), w0: 13, w1: 49, y0: 9, y1: -3.4 },
+  { p: catmull([[-820, 250], [-640, 420], [-520, 720], [-380, 1040], [-300, 1380], [-60, 1700], [60, 2020], [40, 2300], [60, 2560]], 30), w0: 11, w1: 62, y0: 7, y1: -4.2 }];
+export const RIVER = RIOS.flatMap(r => r.p);
+// molhe de pedra na frente do porto: vai do Pina até o Parque das Esculturas e segue até o farolete
+export const MOLHE = catmull([[1530, 100], [1612, 74], [1692, 18], [1755, -76], [1788, -190], [1800, -316], [1799, -480], [1786, -680], [1752, -880]], 24);
+export const ESCULT = { x: 1800, z: -316, w: 36, l: 226 };
 export const AIRPORT = { x: -1500, z: 1720, yaw: .16, hw: 640, hd: 230, y: 7 };
 export const PORT = { x0: 620, x1: 1690, z0: 1470, z1: 1900, y: 4 };
 export const FAVELA = { x: 330, z: -1330, r: 330, h: 118 };
 
 // ---------------------------------------------------------------- malha urbana
-export const AVC = new Set([0, 4, 8, 13]), AVR = new Set([0, 5, 9, 14, 18]);
+export const AVC = new Set([0, 4, 8, 10, 13]), AVR = new Set([0, 5, 8, 14, 18]);
+// Zonas (colunas 0..12, linhas 0..17). ~ água, m mangue, V Recife Antigo e São José, X Marco Zero, J Praça do Arsenal, A Praça da República,
+// u Rua da Aurora, C centro, K comércio, H beira-mar de Boa Viagem, h torres da segunda quadra, R residencial, S casas, I galpões; as outras são lugares únicos
+export const Z = [
+  'SSRKKu~AC~VVV',
+  'SQRKKu~CC~VJV',
+  'SSREKu~CB~VVY',
+  'RSPKKu~CC~VVV',
+  'RSDUKu~NC~VVX',
+  'RRKKKu~VC~VVX',
+  'SRKGKu~VT~VNV',
+  '~~~~~~~~~~~~~',
+  'RRIIKmmmKKhFH',
+  'SRILImmmMKhHH',
+  'SSRIIRRKKhGHH',
+  'SGROIRRKKhhHH',
+  'SSRRKREKGhhNH',
+  'SSSRKRRKKhhHH',
+  'SQSRKKRKKhhHH',
+  'IISRRKRRKhGHF',
+  'IIIIRKGRKhhHQ',
+  'IWIIIRKRRKhHH'];
+export const cel = (i, j) => i < 0 || j < 0 || i >= NX - 1 || j >= NZ - 1 ? '' : Z[j][i];
+export const molhada = (i, j) => { const c = cel(i, j); return c === '~' || c === 'm'; };
 const colF = [0]; { const r = new Rng(77); for (let i = 1; i < NX; i++) colF.push(colF[i - 1] + r.f(.86, 1.16)); for (let i = 1; i < NX; i++) colF[i] /= colF[NX - 1]; colF[NX - 1] = 1; }
 const rowZ = [-900]; { const r = new Rng(91); for (let j = 1; j < NZ; j++) rowZ.push(rowZ[j - 1] + r.f(112, 132)); }
 export const CITY_Z0 = rowZ[0], CITY_Z1 = rowZ[NZ - 1];
@@ -41,17 +75,19 @@ function addEdge(a, b, type, pts, extra = {}) {
   const e = { id: edges.length, a, b, type, t: RT[type], pts, ...extra };
   edges.push(e); nodes[a].e.push(e.id); nodes[b].e.push(e.id); return e;
 }
+// ruas da malha. Entre duas células de água só ficam as pontes escolhidas; o resto vira rio aberto
+export const GH = [], GV = []; const PH = new Set([0, 3, 5, 7, 8]), PV = new Set([0, 2, 4, 8, 10]);
 for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
-  const a = nodeId(i, j), A = nodes[a];
-  if (i < NX - 1) { const B = nodes[nodeId(i + 1, j)]; addEdge(a, B.id, AVR.has(j) ? 'avenida' : 'rua', [[A.x, A.y, A.z], [B.x, B.y, B.z]], { city: true }); }
-  if (j < NZ - 1) { const B = nodes[nodeId(i, j + 1)]; addEdge(a, B.id, AVC.has(i) ? 'avenida' : 'rua', [[A.x, A.y, A.z], [B.x, B.y, B.z]], { city: true }); }
+  const a = nodeId(i, j), A = nodes[a], liga = (b, t, pc) => addEdge(a, b, t, [[A.x, A.y, A.z], [nodes[b].x, nodes[b].y, nodes[b].z]], { city: true, pc });
+  if (i < NX - 1) { const n = j ? molhada(i, j - 1) : cel(i, 0) === '~', s = molhada(i, j), g = n && s, mm = cel(i, j - 1) === 'm' && cel(i, j) === 'm'; if (!g || PH.has(j) && !mm) GH[a] = liga(nodeId(i + 1, j), AVR.has(j) ? 'avenida' : 'rua', g ? 1 : 0); }
+  if (j < NZ - 1) { const w = i ? molhada(i - 1, j) : j === 7, e = i < NX - 1 ? molhada(i, j) : j === 7, g = w && e, mm = cel(i - 1, j) === 'm' && cel(i, j) === 'm'; if (!g || PV.has(i) && !mm) GV[a] = liga(nodeId(i, j + 1), AVC.has(i) ? 'avenida' : 'rua', g ? 1 : 0); }
 }
 export const N_CITY_EDGES = edges.length;
 // ---- fora da cidade: nós nomeados e traçados
 const X = {}; const nn = (k, x, z) => { X[k] = nodes.length; nodes.push({ id: nodes.length, x, z, y: 0, e: [], name: k }); };
 nn('roca', -1420, 60); nn('engenho', -1640, 560); nn('trevo', -900, 1130); nn('aero', -1130, 1400); nn('mirante', -1700, -1330); nn('dunas', -260, -2140);
-nn('norte', 560, -1880); nn('farol', 1420, -1390); nn('porto1', 640, 1610); nn('porto2', 1290, 1590); nn('coral1', 2150, 470); nn('coral2', 2480, 330); nn('coral3', 2440, 640); nn('laje', 300, -1330);
-nn('foz', -250, 2060); nn('vila', -2140, 700); nn('serraN', -1000, -1780); nn('farolT', 1740, -1330);
+nn('norte', 560, -1880); nn('farol', 1400, -1390); nn('porto1', 640, 1610); nn('porto2', 1290, 1590); nn('coral1', 2170, 470); nn('coral2', 2480, 330); nn('coral3', 2440, 640); nn('laje', 300, -1330);
+nn('foz', -250, 2060); nn('vila', -2140, 700); nn('serraN', -1000, -1780); nn('farolT', 1772, -1330); nn('molhe', 1790, -196); nn('ol1', 1508, -1296); nn('ol2', 1622, -1262); nn('ol3', 1664, -1370); nn('ol4', 1528, -1420); nn('cais', 2110, 610);
 export const NAMED = X;
 export const OUT = [
   [nodeId(0, 5), 'roca', 'rodovia', [[-330, -300], [-560, -330], [-820, -230], [-1130, -40]]],
@@ -64,15 +100,18 @@ export const OUT = [
   ['serraN', 'dunas', 'rodovia', [[-780, -1880], [-540, -2060]]],
   ['dunas', 'norte', 'rodovia', [[0, -2110], [280, -2010]]],
   ['norte', 'farol', 'rodovia', [[840, -1800], [1080, -1620], [1260, -1440]]],
-  ['farol', nodeId(12, 0), 'rodovia', [[1480, -1250], [1430, -1090]]],
-  ['farol', 'farolT', 'terra', [[1580, -1420]]],
+  ['farol', nodeId(12, 0), 'rodovia', [[1420, -1260], [1392, -1090]]],
+  // Olinda: ladeiras em volta do Alto da Sé
+  ['farol', 'ol1', 'rua', [[1452, -1340]], { morro: true, old: 1 }], ['ol1', 'ol2', 'rua', [[1566, -1268]], { morro: true, old: 1 }], ['ol2', 'ol3', 'rua', [[1664, -1310]], { morro: true, old: 1 }], ['ol3', 'ol4', 'rua', [[1600, -1418]], { morro: true, old: 1 }], ['ol4', 'farol', 'rua', [[1460, -1424]], { morro: true, old: 1 }], ['ol1', 'ol4', 'rua', [[1524, -1360]], { morro: true, old: 1 }],
+  ['ol3', 'farolT', 'terra', [[1720, -1364]]],
+  [nodeId(13, 8), 'molhe', 'terra', [[1560, 90], [1614, 73], [1692, 18], [1755, -76], [1784, -160]], { nosw: true }],
   [nodeId(4, 0), 'laje', 'rua', [[350, -1000], [470, -1090], [560, -1180], [470, -1250], [300, -1200], [190, -1240], [170, -1330], [230, -1400]], { morro: true }],
   ['laje', 'norte', 'rodovia', [[380, -1420], [330, -1530], [460, -1680]]],
   [nodeId(4, 18), 'porto1', 'avenida', [[480, 1440]], { nosw: true }],
   ['porto1', 'porto2', 'avenida', [[860, 1660], [1090, 1650]], { nosw: true }],
   ['porto2', nodeId(10, 18), 'avenida', [[1240, 1460]], { nosw: true }],
-  [nodeId(13, 9), 'coral1', 'ponte', [[1620, 250], [1800, 330], [1990, 420]]],
   ['coral1', 'coral2', 'rua', [[2220, 340], [2340, 270]], { nosw: true }],
+  ['coral1', 'cais', 'terra', [[2140, 540]]],
   ['coral2', 'coral3', 'rua', [[2600, 380], [2600, 560]], { nosw: true }],
   ['coral3', 'coral1', 'rua', [[2310, 640], [2200, 580]], { nosw: true }],
   ['aero', 'foz', 'rodovia', [[-960, 1560], [-760, 1900], [-520, 2060]]],
@@ -87,9 +126,34 @@ export const CITY_POLY = []; { const o = 15;
   for (let i = NX - 1; i >= 0; i--) { const n = nodes[nodeId(i, NZ - 1)]; CITY_POLY.push([n.x, n.z + o]); }
   for (let j = NZ - 1; j >= 0; j--) { const n = nodes[nodeId(0, j)]; CITY_POLY.push([n.x - o, n.z]); }
 }
+// último lado da malha: x da avenida da beira em cada z, e inclinação
+export function leste(z) { let j = 0; while (j < NZ - 2 && nodes[nodeId(NX - 1, j + 1)].z < z) j++; const a = nodes[nodeId(NX - 1, j)], b = nodes[nodeId(NX - 1, j + 1)], s = (b.x - a.x) / (b.z - a.z); return { x: a.x + s * clamp(z - a.z, -40, b.z - a.z + 40), s }; }
+export const beira = z => { const l = leste(z); return l.x + RT.avenida.h * Math.sqrt(1 + l.s * l.s) - .05; };
+// cais do porto: [z, x do meio-fio, x da borda da água]; a praça do Marco Zero avança sobre a bacia
+export const MZ = (() => { const n = nodes[nodeId(NX - 1, 5)]; return { x: n.x + 60, z: n.z, r: 43, b: 56 }; })();
+export const CAIS = (() => { const z0 = nodes[nodeId(NX - 1, 0)].z - 13, z1 = nodes[nodeId(NX - 1, 7)].z + 13, L = new Set([z0, z1]); for (let z = Math.ceil(z0 / 12) * 12; z < z1; z += 12) L.add(z); for (let j = 0; j < 8; j++) L.add(nodes[nodeId(NX - 1, j)].z); const P = [...L].sort((a, b) => a - b).filter(z => Math.abs(Math.abs(z - MZ.z) - MZ.b) > 2), o = []; for (const z of [...P, MZ.z - MZ.b, MZ.z + MZ.b].sort((a, b) => a - b)) { const x = beira(z), n = x + 43, g = MZ.x + 50, k = z - MZ.z; if (Math.abs(k + MZ.b) < .01) o.push([z, x, n], [z, x, g]); else if (Math.abs(k - MZ.b) < .01) o.push([z, x, g], [z, x, n]); else o.push([z, x, Math.abs(k) < MZ.b ? g : n]); } return o; })();
+export const CAIS_P = [...CAIS.map(q => [q[2], q[0]]), ...CAIS.slice().reverse().map(q => [q[1] - 30, q[0]])];
+export function caisX(z) { let i = 1; while (i < CAIS.length - 1 && CAIS[i][0] < z) i++; const a = CAIS[i - 1], b = CAIS[i], t = b[0] - a[0] < .01 ? 1 : clamp((z - a[0]) / (b[0] - a[0])); return lerp(a[2], b[2], t); }
+const molheX = z => { for (let i = 1; i < MOLHE.length; i++) if (MOLHE[i][1] <= z) { const a = MOLHE[i - 1], b = MOLHE[i]; return lerp(b[0], a[0], clamp((z - b[1]) / (a[1] - b[1]))); } return MOLHE[MOLHE.length - 1][0]; };
+export function molheSD(x, z) { if (x < 1480 || x > 1850 || z < -930 || z > 150) return 1e3; let d = 1e9; for (let i = 1; i < MOLHE.length; i++) d = Math.min(d, segDist(x, z, MOLHE[i - 1][0], MOLHE[i - 1][1], MOLHE[i][0], MOLHE[i][1])[0]); const e = Math.abs(z - ESCULT.z) - ESCULT.l / 2; return Math.min(d - 8.5, Math.max(Math.abs(x - ESCULT.x) - ESCULT.w / 2, e)); }
+// fileira de arrecifes na frente da praia: aparece na maré, com passagens
+export const recifeX = z => coastX(z) + 64 + 9 * Math.sin(z / 83);
+export function recife(x, z) { if (z < 200 || z > 1300) return -99; const d = Math.abs(x - recifeX(z) - 5 * noise2(x / 9, z / 9, 72)), g = sstep(.46, .30, noise2(z / 74, 3.3, 71)) * sstep(200, 250, z) * sstep(1300, 1240, z); return g < .02 || d > 11 ? -99 : lerp(-3, .42 + .35 * noise2(x / 5, z / 5, 73), g * sstep(11, 4, d)); }
+// canal que fecha as ilhas pelo norte
+const linN = x => W_N(x); function W_N(x) { return rowZ[0] + 24 * Math.sin(x / 390 + .5) + 7 * Math.sin(x / 130); }
+export const CANAL = (() => { const o = []; for (let x = nodes[nodeId(6, 0)].x + 40; x < 1600; x += 40) o.push([x, linN(x) - 72]); return o; })();
+// contorno da água em cada célula molhada. passo: recuo das margens; onde não há rua (ou há ponte) a água segue
+export const RIO_C = []; for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { if (!molhada(i, j)) continue;
+  const N = [nodes[nodeId(i, j)], nodes[nodeId(i + 1, j)], nodes[nodeId(i + 1, j + 1)], nodes[nodeId(i, j + 1)]], E = [GH[nodeId(i, j)], GV[nodeId(i + 1, j)], GH[nodeId(i, j + 1)], GV[nodeId(i, j)]];
+  const tipo = E.map(e => !e ? 0 : e.pc ? 2 : 1), fora = [j === 0 ? -80 : -2, i === NX - 2 ? -100 : -2, -2, i === 0 ? -80 : -2];
+  const mk = f => { const L = N.map((a, k) => { const b = N[(k + 1) % 4], l = hyp(b.x - a.x, b.z - a.z), dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, o = f(k); return [a.x - dz * o, a.z + dx * o, dx, dz]; }); return L.map((b, k) => { const a = L[(k + 3) % 4], c = a[2] * b[3] - a[3] * b[2], t = ((b[0] - a[0]) * b[3] - (b[1] - a[1]) * b[2]) / c; return [a[0] + a[2] * t, a[1] + a[3] * t]; }); };
+  RIO_C.push({ i, j, tipo, E, m: Z[j][i] === 'm', bed: mk(k => tipo[k] === 1 ? E[k].t.h + E[k].t.sw : fora[k]), lim: mk(k => tipo[k] ? E[k].t.h + E[k].t.sw : -.5) }); }
+export const rioEm = (x, z) => { for (const c of RIO_C) if (inPoly(x, z, c.lim)) return c; return null; };
 export const inCity = (x, z) => x > -240 && x < 1560 && z > CITY_Z0 - 60 && z < CITY_Z1 + 60 && inPoly(x, z, CITY_POLY);
 
 // ---------------------------------------------------------------- relevo bruto (antes da erosão e das estradas)
+// morros de pedra de Noronha: paredões quase em pé
+function pico(x, z, h) { for (const [px, pz, r, a] of PICOS) { const d = hyp(x - px, z - pz) * (1 + .22 * noise2((x - px) / 26, (z - pz) / 26, 64)) / r; if (d < 1.25) h = Math.max(h, h * .5 + a * sstep(1.2, .22, d) ** 1.35 * (.88 + .22 * ridge2(x / 38, z / 38, 3, 65))); } return h; }
 export function rawHeight(x, z) {
   const wild = 1 - sstep(-1150, -980, z) * (1 - sstep(1330, 1500, z)) * sstep(900, 1200, x);
   const nC = (fbm2(x / 210, z / 210, 4, 5) * 62 + fbm2(x / 60, z / 60, 2, 6) * 9) * wild;
@@ -97,10 +161,10 @@ export function rawHeight(x, z) {
   let isl = 0;
   const s2 = polySD(x, z, CORAL) + fbm2(x / 130, z / 130, 3, 8) * 34; if (s2 < sd) { sd = s2; isl = 1; }
   for (const [ix, iz, r] of ILHOTAS) { const s = hyp(x - ix, z - iz) - r + fbm2(x / 80, z / 80, 3, 9) * 60; if (s < sd) { sd = s; isl = 2; } }
-  if (sd > 0) return -Math.min(30, sd * .045 + Math.max(0, sd - 90) * .09) - .15;
+  if (sd > 0) return Math.max(recife(x, z), pico(x, z, -Math.min(30, sd * .045 + Math.max(0, sd - 90) * .09) - .15));
   const t = -sd;
   let h = t < 42 ? t * .085 : 3.57 + (t - 42) * .012; h = Math.min(h, 6 + t * .002);
-  if (isl === 1) return h + sstep(60, 240, t) * (9 + 9 * fbm2(x / 120, z / 120, 3, 12)) * (1 - .8 * sstep(260, 120, hyp(x - 2230, z - 480)));
+  if (isl === 1) { h += sstep(60, 240, t) * (9 + 9 * fbm2(x / 120, z / 120, 3, 12)) * (1 - .5 * sstep(260, 120, hyp(x - 2230, z - 480))); return pico(x, z, h); }
   if (isl === 2) return h + sstep(8, 70, t) * (18 + 26 * ridge2(x / 120, z / 120, 4, 13));
   // campo ondulado
   const rur = sstep(-200, -600, x) + sstep(-1000, -1300, z) * .6;
@@ -125,6 +189,10 @@ export function flatten(x, z, h) { // cidade, aeroporto, porto
   const cs = polySD(x, z, CITY_POLY); if (cs < 70) h = lerp(W.CITY_Y - .45, h, sstep(4, 70, cs));
   const c = Math.cos(AIRPORT.yaw), s = Math.sin(AIRPORT.yaw), dx = x - AIRPORT.x, dz = z - AIRPORT.z, u = dx * c - dz * s, v = dx * s + dz * c;
   const da = Math.max(Math.abs(u) - AIRPORT.hw, Math.abs(v) - AIRPORT.hd); if (da < 160) h = lerp(AIRPORT.y, h, sstep(0, 160, da));
+  // rio, canal, cais, bacia do porto e molhe
+  if (cs < 130) { for (const q of RIO_C) { const d = polySD(x, z, q.bed); if (d < 4) h = Math.min(h, lerp(q.m ? -.35 + .75 * noise2(x / 15, z / 15, 81) - 1.6 * sstep(.62, .9, 1 - Math.abs(noise2(x / 46, z / 46, 82))) : -3.4 + .4 * noise2(x / 20, z / 20, 83), h, sstep(-.5, 3.6, d))); } }
+  if (z < -880 && z > -1130 && x > 540 && x < 1700) { let d = 1e9; for (let i = 1; i < CANAL.length; i++) d = Math.min(d, segDist(x, z, CANAL[i - 1][0], CANAL[i - 1][1], CANAL[i][0], CANAL[i][1])[0]); d += 5 * noise2(x / 30, z / 30, 84); if (d < 62) h = Math.min(h, lerp(-3.5, Math.max(h, -3.5), sstep(26, 50, d))); }
+  if (x > 1380 && x < 1860 && z > -1060 && z < 150) { const q = z < CAIS[CAIS.length - 1][0] ? caisX(z) : beira(z) + 6, m = molheX(z), n = z < CAIS[CAIS.length - 1][0] && z > CAIS[0][0]; if (n && x > beira(z) - 14 && x < q + 1) h = Math.max(4.55 - 8.6 * sstep(-4.2, .2, polySD(x, z, CAIS_P)), -4); else if (x > q && x < m - 8 && z < 96) h = Math.min(h, -4 - .7 * noise2(x / 30, z / 30, 85)); const e = molheSD(x, z); if (e < 14) h = lerp(z < 60 ? 2.5 + .12 * noise2(x / 6, z / 6, 86) : Math.max(h, 2.5), Math.min(h, -1), sstep(0, 12, e + 2.2 * noise2(x / 5, z / 5, 87) * sstep(0, 5, e))); }
   const dp = Math.max(PORT.x0 - x, x - PORT.x1, PORT.z0 - z, z - PORT.z1); if (dp < 26 && x < 1720) h = lerp(PORT.y - .1, h, sstep(0, z > PORT.z1 || x > PORT.x1 ? 3 : 26, dp));
   return h;
 }
@@ -159,7 +227,8 @@ export class World {
   }
   ground(x, z, py = 1e9) { // altura do chão "sólido" para quem anda; py escolhe entre ponte e o que está embaixo
     let h = this.terrain(x, z);
-    if (x > -260 && x < 1580 && z > CITY_Z0 - 60 && z < CITY_Z1 + 60 && inPoly(x, z, CITY_POLY)) { const c = this.cityGround(x, z); return c; }
+    if (x > -260 && x < 1580 && z > CITY_Z0 - 60 && z < CITY_Z1 + 60 && inPoly(x, z, CITY_POLY)) { const r = rioEm(x, z); if (r) return h; if (py < 3.2 && h < 3) return h; return this.cityGround(x, z); }
+    if (x > 1390 && x < 1600 && z < -90 && z > -1040 && py > 3.2 && inPoly(x, z, CAIS_P)) return W.CITY_Y + W.CURB; if (py > 1.8 && Math.abs(x - ESCULT.x) < 16.5 && Math.abs(z - ESCULT.z) < ESCULT.l / 2 - 2) return Math.max(h, 2.9);
     const r = this.roadAt(x, z); if (r && (r.y - h < 2.4 || py > r.y - 1.6)) return Math.max(r.y, r.y - h < 2.4 ? h : -99);
     return h;
   }
@@ -207,34 +276,14 @@ export function edgeAt(e, s) { // ponto e direção na distância s
 
 // ---------------------------------------------------------------- quarteirões
 export const blocks = [], buildings = [], pois = [], props = [];
-// Zonas: C centro, K comercial, H hotéis da orla, V centro histórico, R residencial, S casas, I industrial, letras especiais abaixo
-const Z = [ // colunas 0..12 por linha 0..17
-  'RRRRKKRRKKRHH',
-  'RRSRKKKRRKKHH',
-  'RSSRKMKKKKKHH',
-  'RSSRKKKCCKKHH',
-  'RRSRKCCCCCKHH',
-  'RRSKKCCCCCKHF',
-  'RSSKCCCPCCCHH',
-  'RSSKKCCCTCKHH',
-  'RREKKDCCBCKHH',
-  'RSSRKKCCKKKHF',
-  'RSSRKKKKKVVHH',
-  'SSGRRKKKVVVHH',
-  'SSSRRUKVVVVHH',
-  'SSSRRKKVVNVHH',
-  'LOIRKKKVVVVVH',
-  'IIIIGRKVVVYVQ',
-  'IIIIIRRKVVVVH',
-  'IWIIIIRKKVVKH'];
-export const ZNAME = { C: 'Santo Antônio', K: 'Boa Vista', H: 'Boa Viagem', V: 'Recife Antigo', R: 'Casa Amarela', S: 'Casa Forte', I: 'Imbiribeira', F: 'Boa Viagem', M: 'Boa Vista', P: 'Derby', T: 'Santo Antônio', D: 'Santo Antônio', B: 'Santo Antônio', E: 'Casa Amarela', G: 'Casa Forte', U: 'Boa Vista', N: 'Recife Antigo', L: 'Casa Forte', O: 'Casa Forte', Y: 'Recife Antigo', Q: 'Boa Viagem', W: 'Imbiribeira' };
+export function bairro(i, j) { const c = cel(i, j); if (c === '~') return 'Rio Capibaribe'; if (c === 'm') return 'Manguezal do Pina'; if (j < 7) return i >= 10 ? 'Recife Antigo' : i >= 7 ? j > 3 ? 'São José' : 'Santo Antônio' : i >= 3 ? 'Boa Vista' : j < 3 ? 'Casa Forte' : 'Derby'; return i >= 8 ? j < 10 ? 'Pina' : 'Boa Viagem' : i >= 5 ? 'Imbiribeira' : j < 12 ? 'Afogados' : 'Ipsep'; }
 const PASTEL = ['#e9d8b4', '#d9c3a0', '#cfd8cf', '#e6b9a0', '#f0e6d2', '#b8cdd6', '#e8cfa8', '#d8b8a8', '#c9d3b6', '#efe3cf', '#dfa98a', '#c4b8a8'];
 const COLON = ['#e8b23a', '#d1603d', '#3f8fae', '#e88fa0', '#7bb08a', '#f2dca0', '#c8443f', '#4a7ab0', '#e9a26b', '#8fc1b5', '#f4f0e6', '#b86a9a'];
 const FAVC = ['#d98a4a', '#4f9aa8', '#d95f4a', '#e8c04a', '#7fae6a', '#e9e2d0', '#5a7fb8', '#e08aa0', '#b8643f', '#c9b08a'];
 const DARKG = ['#8fa8b0', '#9fb0a8', '#a8a498', '#7f97a8', '#b0a890'];
 // estilos de fachada: ver gfx/shaders (STY)
 export const ST = { VIDRO: 0, FITA: 1, REBOCO: 2, VARANDA: 3, HOTEL: 4, TIJOLO: 5, COLONIAL: 6, FAVELA: 7, GALPAO: 8, BRISE: 9, LOJA: 10, LISO: 11, SAGUAO: 12, CASA: 13, IGREJA: 14 };
-export const SHOPS = ['Padaria Pão da Vó', 'Farmácia Bem Viver', 'Lanches do Zé', 'Eletro Coral', 'Moda Praia', 'Mercadinho União', 'Bar do Chico', 'Barbearia Navalha', 'Ótica Visão', 'Casa das Tintas', 'Livraria Maresia', 'Sorveteria Polar', 'Pizzaria Forno Velho', 'Pet Amigo', 'Calçados Passo', 'Papelaria Lápis', 'Restaurante Sal', 'Açaí da Praça', 'Tapiocaria Nordestina', 'Lan House Turbo'];
+export const SHOPS = ['Padaria Pão da Vó', 'Farmácia Bem Viver', 'Lanches do Zé', 'Eletro Capibaribe', 'Moda Praia', 'Mercadinho União', 'Bar do Chico', 'Barbearia Navalha', 'Ótica Visão', 'Casa das Tintas', 'Livraria Maresia', 'Sorveteria Polar', 'Pizzaria Forno Velho', 'Pet Amigo', 'Calçados Passo', 'Papelaria Lápis', 'Restaurante Sal', 'Açaí da Praça', 'Tapiocaria Nordestina', 'Lan House Turbo'];
 let bid = 0;
 function mk(o) { // o: x,z,y,yaw,w,d,ny,st,...
   const bay = o.bay || 4, nx = clamp(Math.round(o.w / bay), 1, 24), nz = clamp(Math.round(o.d / bay), 1, 24);
@@ -253,7 +302,7 @@ export const occ = (b, x, y, z) => { // célula existe no projeto original?
 export const toWorld = (b, lx, lz) => { const c = Math.cos(b.yaw), s = Math.sin(b.yaw); return [b.x + lx * c + lz * s, b.z - lx * s + lz * c]; };
 export const toLocal = (b, x, z) => { const c = Math.cos(b.yaw), s = Math.sin(b.yaw), dx = x - b.x, dz = z - b.z; return [dx * c - dz * s, dx * s + dz * c]; };
 
-const SPECIAL = { M: 'Shopping Maré', T: 'Torre Lacerda', D: 'Delegacia Central', B: 'Banco do Litoral', E: 'Escola Municipal', G: 'Posto', U: 'Hospital Santa Clara', N: 'Igreja da Ribeira', L: 'Oficina do Tonhão', O: 'Obra', Y: 'Bar da Maré', Q: 'Parque da Orla', W: 'Usina', F: 'Grande Hotel', P: 'Praça da Maré' };
+const SPECIAL = { M: 'Shopping Maré', T: 'Torre Lacerda', D: 'Delegacia Central', B: 'Banco do Capibaribe', E: 'Escola Municipal', G: 'Posto', U: 'Hospital Santa Clara', N: 'Igreja da Ribeira', L: 'Oficina do Tonhão', O: 'Obra', Y: 'Bar da Maré', Q: 'Parque da Orla', W: 'Usina', F: 'Grande Hotel', P: 'Praça da Maré' };
 function corner(nodeIdx, d1x, d1z, d2x, d2z) { // canto do cruzamento voltado para o quarteirão
   const J = junctions[nodeIdx]; let best = null, bv = -9; const mx = d1x + d2x, mz = d1z + d2z, l = hyp(mx, mz);
   for (const c of J.corners) { if (!c.inner) continue; const v = ((c.inner[0] - J.x) * mx + (c.inner[1] - J.z) * mz) / (l * (hyp(c.inner[0] - J.x, c.inner[1] - J.z) || 1)); if (v > bv) { bv = v; best = c; } } return best;
@@ -262,14 +311,17 @@ function buildBlocks(world) {
   if (blocks.length) return;
   for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) {
     const A = nodes[nodeId(i, j)], B = nodes[nodeId(i + 1, j)], C = nodes[nodeId(i + 1, j + 1)], D = nodes[nodeId(i, j + 1)], N = [A, B, C, D], cs = [];
-    for (let k = 0; k < 4; k++) { const n = N[k], p = N[(k + 3) % 4], q = N[(k + 1) % 4], l1 = hyp(p.x - n.x, p.z - n.z), l2 = hyp(q.x - n.x, q.z - n.z); cs.push(corner(n.id, (p.x - n.x) / l1, (p.z - n.z) / l1, (q.x - n.x) / l2, (q.z - n.z) / l2)); }
+    const E = [GH[A.id], GV[B.id], GH[D.id], GV[A.id]], wet = molhada(i, j), mx = (A.x + B.x + C.x + D.x) / 4, mz = (A.z + B.z + C.z + D.z) / 4;
+    for (let k = 0; k < 4; k++) { const n = N[k], p = N[(k + 3) % 4], q = N[(k + 1) % 4], l1 = hyp(p.x - n.x, p.z - n.z), l2 = hyp(q.x - n.x, q.z - n.z), a = E[(k + 3) % 4], b = E[k]; if (a && b || !wet) { cs.push(corner(n.id, (p.x - n.x) / l1, (p.z - n.z) / l1, (q.x - n.x) / l2, (q.z - n.z) / l2)); continue; }
+      if (!a && !b) { cs.push({ inner: [n.x, n.z], pts: [[n.x, n.z], [n.x, n.z]] }); continue; } const f = junctions[n.id].corners.find(c => c.flat && (c.inner[0] - n.x) * (mx - n.x) + (c.inner[1] - n.z) * (mz - n.z) > 0); if (f) { cs.push(f); continue; }
+      const e = a || b, o = a ? p : q, l = a ? l1 : l2, g = a ? -1 : 1, nx = -(o.z - n.z) / l * g, nz = (o.x - n.x) / l * g, h = e.t.h; cs.push({ inner: [n.x + nx * (h + e.t.sw), n.z + nz * (h + e.t.sw)], pts: [[n.x + nx * h, n.z + nz * h], [n.x + nx * h, n.z + nz * h]] }); }
     // contorno do meio-fio no sentido A→B→C→D
     const outer = [], inner = cs.map(c => c.inner);
     for (let k = 0; k < 4; k++) { const n = N[k], q = N[(k + 1) % 4]; let P = cs[k].pts.slice(); const e0 = P[0], e1 = P[P.length - 1]; const toQ = p => (p[0] - n.x) * (q.x - n.x) + (p[1] - n.z) * (q.z - n.z); if (toQ(e0) > toQ(e1)) P.reverse(); outer.push(P); }
     const cx = (inner[0][0] + inner[1][0] + inner[2][0] + inner[3][0]) / 4, cz = (inner[0][1] + inner[1][1] + inner[2][1] + inner[3][1]) / 4;
     let ux = inner[1][0] - inner[0][0] + inner[2][0] - inner[3][0], uz = inner[1][1] - inner[0][1] + inner[2][1] - inner[3][1]; const l = hyp(ux, uz); ux /= l; uz /= l; const vx = -uz, vz = ux; // v aponta para o sul
     let a = 1e9, b = 1e9; for (const p of inner) { const dx = p[0] - cx, dz = p[1] - cz; a = Math.min(a, Math.abs(dx * ux + dz * uz)); b = Math.min(b, Math.abs(dx * vx + dz * vz)); }
-    const zc = Z[j][i], bl = { id: blocks.length, i, j, zone: zc, inner, outer, cx, cz, ux, uz, vx, vz, a: a - .3, b: b - .3, name: SPECIAL[zc] || null, seed: hash32(i, j, 99), lots: [], park: 0, items: [] };
+    const zc = Z[j][i], bl = { id: blocks.length, i, j, zone: zc, inner, outer, cx, cz, ux, uz, vx, vz, a: a - .3, b: b - .3, name: SPECIAL[zc] || null, seed: hash32(i, j, 99), lots: [], park: 0, items: [], agua: wet ? (zc === 'm' ? 2 : 1) : 0, lado: E.map(e => e ? e.pc ? 2 : 1 : 0) };
     blocks.push(bl); fillBlock(bl, world);
   }
 }
@@ -300,9 +352,9 @@ function fillBlock(bl, world) {
   const r = new Rng(bl.seed), { a, b, zone: z } = bl, I = bl.items;
   const shop = (st, ny) => { const use = r.w(USE_K); return { gst: ST.LOJA, use: ny > 2 ? 'apto' : use, guse: use, sign: r.i(0, SHOPS.length - 1) }; };
   if (z === 'C' || z === 'T' || z === 'B' || z === 'D') {
-    const core = 1 - clamp(hyp(bl.i - 7, bl.j - 6) / 5.2);
+    const core = 1 - clamp(hyp(bl.i - 7.6, bl.j - 3) / 5);
     if (z === 'T') { place(bl, 0, 0, 44, 44, 0, { ny: 58, fh: 3.6, st: ST.VIDRO, gst: ST.SAGUAO, tint: '#4f7f95', use: 'escritorio', shape: 3, name: 'Torre Lacerda', roof: 2, lm: 'lacerda' }); I.push(['plaza', -a, -b, a, b]); return; }
-    if (z === 'B') { place(bl, 0, -b + 17, 48, 30, 0, { ny: 6, fh: 4, st: ST.BRISE, gst: ST.SAGUAO, tint: '#d9d2c2', use: 'banco', name: 'Banco do Litoral', lm: 'banco' }); place(bl, 0, b - 18, 56, 34, 2, { ny: 22, st: ST.VIDRO, gst: ST.SAGUAO, tint: '#9db4a8', use: 'escritorio', shape: 1, pod: 3, ins: 1 }); I.push(['plaza', -a, -b, a, b]); return; }
+    if (z === 'B') { place(bl, 0, -b + 17, 48, 30, 0, { ny: 6, fh: 4, st: ST.BRISE, gst: ST.SAGUAO, tint: '#d9d2c2', use: 'banco', name: 'Banco do Capibaribe', lm: 'banco' }); place(bl, 0, b - 18, 56, 34, 2, { ny: 22, st: ST.VIDRO, gst: ST.SAGUAO, tint: '#9db4a8', use: 'escritorio', shape: 1, pod: 3, ins: 1 }); I.push(['plaza', -a, -b, a, b]); return; }
     if (z === 'D') { place(bl, 0, -b + 20, 56, 32, 0, { ny: 5, fh: 3.8, st: ST.FITA, gst: ST.SAGUAO, tint: '#c9ccd0', use: 'delegacia', name: 'Delegacia Central', lm: 'delegacia', roof: 2 }); I.push(['parking', -a, -b + 40, a, b, 'pm']); return; }
     const n = r.w([[1, core > .5 ? 2.4 : .6], [2, 3], [4, 2]]);
     const T = (u, v, w, d, face) => { const ny = Math.round(lerp(9, 44, core * core) * r.f(.7, 1.25)) + 4, st = styleFor(r, 'C', ny); return place(bl, u, v, w, d, face, { ny, fh: 3.6, st, gst: r.p(.6) ? ST.SAGUAO : ST.LOJA, guse: 'loja', sign: r.i(0, 19), tint: tintFor(r, st), use: r.p(.75) ? 'escritorio' : 'hotel', shape: r.w([[0, 3], [1, 4], [3, 1.6]]), pod: r.i(2, 5), ins: 1, roof: r.p(.3) ? 2 : 1 }); };
@@ -310,7 +362,11 @@ function fillBlock(bl, world) {
     else for (const [su, sv] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) T(su * a / 2, sv * b / 2, a - 7, b - 7, sv < 0 ? 0 : 2);
     I.push(['plaza', -a, -b, a, b]); return;
   }
+  if (z === '~') return; if (z === 'm') { I.push(['mangal', -a, -b, a, b]); return; }
   if (z === 'P') { I.push(['park', -a, -b, a, b, 'praca']); return; }
+  if (z === 'A') { place(bl, 0, -b + 14, Math.min(a * 2 - 24, 66), 22, 2, { ny: 2, fh: 5.4, bay: 4.4, st: ST.COLONIAL, tint: '#efe6d2', use: 'escritorio', name: 'Palácio da República', ecl: 3, roof: 1, door: 7 }); place(bl, -a + 17, 14, 27, 30, 1, { ny: 2, fh: 6, bay: 4.5, st: ST.COLONIAL, tint: '#e39a8c', use: 'saguao', name: 'Teatro Santa Isabel', ecl: 1, roof: 1, sign: 37 }); I.push(['park', -a, -b, a, b, 'palmas']); return; }
+  if (z === 'J') { place(bl, a - 9, 0, 27, 14, 3, { ny: 2, fh: 4.6, bay: 3.9, st: ST.COLONIAL, tint: '#e0b878', use: 'escritorio', name: 'Torre Malakoff', ecl: 4, roof: 1, door: 3 }); I.push(['park', -a, -b, a, b, 'praca']); return; }
+  if (z === 'Q' && bl.i === 12) { I.push(['lindu', -a, -b, a, b]); return; }
   if (z === 'Q') { I.push(['park', -a, -b, a, b, 'parque']); return; }
   if (z === 'M') { place(bl, 0, -8, Math.min(a * 2 - 6, 88), Math.min(b * 2 - 34, 60), 2, { ny: 3, fh: 5, bay: 5.5, st: ST.FITA, gst: ST.SAGUAO, tint: '#e8e2d6', use: 'shopping', name: 'Shopping Maré', lm: 'shopping', roof: 1 }); I.push(['parking', -a, b - 24, a, b]); return; }
   if (z === 'U') { place(bl, 0, -b + 22, Math.min(a * 2 - 6, 72), 36, 0, { ny: 7, st: ST.FITA, gst: ST.SAGUAO, tint: '#eef2f2', use: 'hospital', name: 'Hospital Santa Clara', lm: 'hospital', roof: 2 }); I.push(['parking', -a, -b + 44, a, b, 'amb']); return; }
@@ -320,10 +376,18 @@ function fillBlock(bl, world) {
   if (z === 'L') { place(bl, -a + 20, -b + 14, 34, 24, 0, { ny: 1, fh: 5.5, bay: 5.6, st: ST.GALPAO, tint: '#c8b48a', use: 'oficina', name: 'Oficina do Tonhão', lm: 'oficina', garage: 1 }); I.push(['parking', -a, -b + 30, a, b, 'velho']); return; }
   if (z === 'O') { place(bl, -6, 0, 36, 32, 0, { ny: 11, st: ST.LISO, gst: ST.LISO, tint: '#b8b4ac', use: 'obra', name: 'Obra Lacerda', lm: 'obra', obra: 1 }); I.push(['obra', -a, -b, a, b]); return; }
   if (z === 'W') { I.push(['usina', -a, -b, a, b]); place(bl, -a + 18, -b + 14, 30, 20, 0, { ny: 2, st: ST.TIJOLO, tint: '#ffffff', use: 'galpao', name: 'Usina Velha' }); return; }
-  if (z === 'F') { place(bl, 0, 0, Math.min(a * 2 - 14, 52), Math.min(b * 2 - 30, 44), 1, { ny: 16, st: ST.HOTEL, gst: ST.SAGUAO, tint: '#f2ece0', use: 'hotel', name: 'Grande Hotel Coral', lm: 'hotel', shape: 1, pod: 2, ins: 1, roof: 2 }); I.push(['hotelyard', -a, -b, a, b]); return; }
-  if (z === 'H') {
-    const two = b > 48 && r.p(.75), H = (v, dep) => { const ny = r.i(7, 20), st = styleFor(r, 'H', ny); place(bl, 0, v, dep, Math.min(a * 2 - 12, r.f(34, 52)), 1, { ny, st, gst: r.p(.5) ? ST.SAGUAO : ST.LOJA, guse: r.p(.5) ? 'bar' : 'loja', sign: r.i(0, 19), tint: r.pick(['#f4efe4', '#efe0c4', '#e8c8b0', '#cfe0e0', '#f0d0c0', '#dfe6d0']), use: st === ST.HOTEL ? 'hotel' : 'apto', shape: r.w([[0, 3], [1, 3]]), pod: 2, ins: 1, roof: 1 }); };
-    if (two) { H(-b / 2, b - 10); H(b / 2, b - 10); } else H(0, Math.min(b * 2 - 16, 60)); I.push(['hotelyard', -a, -b, a, b]); return;
+  if (z === 'F') { place(bl, 0, 0, Math.min(a * 2 - 14, 52), Math.min(b * 2 - 30, 44), 1, { ny: 16, st: ST.HOTEL, gst: ST.SAGUAO, tint: '#f2ece0', use: 'hotel', name: 'Grande Hotel Recife', lm: 'hotel', shape: 1, pod: 2, ins: 1, roof: 2 }); I.push(['hotelyard', -a, -b, a, b]); return; }
+  if (z === 'H' || z === 'h') { // torres altas e estreitas, com recuo, portaria e piscina
+    const mar = z === 'H', n = b > 40 ? 3 : 2, pt = ['#f6f3ea', '#efe4cc', '#e9d2b8', '#cfdfe6', '#f1ddd0', '#dfe8dc', '#ffffff', '#d9b9a2', '#bcd0dc'];
+    const T = (u, v, w, d, f, alt) => { const ny = alt ? r.i(mar ? 17 : 13, mar ? 35 : 29) : r.i(4, 9), st = alt ? r.w([[ST.VARANDA, 7], [ST.HOTEL, 2.2], [ST.VIDRO, .8]]) : r.w([[ST.VARANDA, 2], [ST.REBOCO, 2], [ST.HOTEL, 1]]); return place(bl, u, v, w, d, f, { ny, fh: 3.15, st, gst: r.p(mar ? .7 : .5) ? ST.SAGUAO : ST.LOJA, guse: r.p(.5) ? 'bar' : 'loja', sign: r.i(0, 19), tint: st === ST.VIDRO ? r.pick(DARKG) : r.pick(pt), use: st === ST.HOTEL ? 'hotel' : 'apto', shape: alt && w > 22 && d > 21 ? r.w([[0, 4], [1, 2.4]]) : 0, pod: 2, ins: 1, roof: 1 }); };
+    for (const k of [1, -1]) for (let i = 0; i < n; i++) { const L = 2 * b / n; if (!mar && k > 0 && i === 1 && n === 3) continue; T(k * (a - r.f(14, 17)), -b + (i + .5) * L + r.f(-1.5, 1.5), Math.min(L - 7, r.f(18, 27)), r.f(17, 25), k > 0 ? 1 : 3, r.p(k > 0 && mar ? .84 : .7)); }
+    I.push(['hotelyard', -a, -b, a, b]); return;
+  }
+  if (z === 'u') { // Rua da Aurora: sobrados coloridos de frente para o rio
+    const so = q => ({ w: q.f(8.4, 12.5), bay: 2.9, ny: q.w([[2, 1], [3, 5], [4, 3]]), fh: 4, st: ST.COLONIAL, tint: q.pick(COLON), use: q.p(.5) ? 'casa' : 'loja', guse: q.pick(['bar', 'loja']), sign: q.p(.4) ? q.i(0, 19) : undefined, ...(q.p(.5) ? { roof: 1, plat: q.i(1, 3) } : { roof: 3 }), d: q.f(14, 18) });
+    const dep = Math.min(22, b * .46), gen = q => { const ny = q.w([[q.i(3, 5), 3], [q.i(6, 11), 4], [q.i(12, 21), 2]]), st = styleFor(q, 'K', ny); return { w: q.f(16, 27), ny, st, tint: tintFor(q, st), ...shop(st, ny), use: q.p(.5) ? 'apto' : 'escritorio', roof: 1 }; };
+    row(bl, r, 1, -b, b, a, 17, so); row(bl, r, 0, -a, a - 19, b, dep, gen); row(bl, r, 2, -a, a - 19, b, dep, gen); if (b - dep > 20) row(bl, r, 3, -b + dep + 1.5, b - dep - 1.5, a, Math.min(18, a * .4), gen);
+    I.push(['parking', -a + 20, -b + dep + 2, a - 21, b - dep - 2, 'miolo']); return;
   }
   if (z === 'K') {
     const dep = Math.min(22, b * .46), gen = q => { const ny = q.w([[q.i(2, 4), 4], [q.i(5, 9), 4], [q.i(10, 15), 1]]), st = styleFor(q, 'K', ny); return { w: q.f(15, 27), ny, st, tint: tintFor(q, st), ...shop(st, ny), use: q.p(.5) ? 'apto' : 'escritorio', roof: q.p(.8) ? 1 : 0 }; };
@@ -331,8 +395,11 @@ function fillBlock(bl, world) {
     if (b - dep > 20) { row(bl, r, 3, -b + dep + 1.5, b - dep - 1.5, a, Math.min(18, a * .4), gen); row(bl, r, 1, -b + dep + 1.5, b - dep - 1.5, a, Math.min(18, a * .4), gen); }
     I.push(['parking', -a + 20, -b + dep + 2, a - 20, b - dep - 2, 'miolo']); return;
   }
-  if (z === 'V' || z === 'Y') {
-    const gen = q => ({ w: q.f(8.2, 14), bay: 2.9, ny: q.w([[1, 1.5], [2, 5], [3, 2]]), fh: 3.9, st: ST.COLONIAL, tint: tintFor(q, ST.COLONIAL), use: q.p(.6) ? 'casa' : 'loja', guse: q.pick(['bar', 'loja', 'casa']), sign: q.p(.45) ? q.i(0, 19) : undefined, roof: 3, d: q.f(13, 17) });
+  if (z === 'V' || z === 'Y' || z === 'X') {
+    const ra = bl.i >= 10, gen = q => ({ w: q.f(8.6, 14.5), bay: 2.9, ny: ra ? q.w([[2, 2.4], [3, 5], [4, 2.6]]) : q.w([[1, 2], [2, 5], [3, 2]]), fh: ra ? 4.1 : 3.9, st: ST.COLONIAL, tint: tintFor(q, ST.COLONIAL), use: q.p(.6) ? 'casa' : 'loja', guse: q.pick(['bar', 'loja', 'casa']), sign: q.p(.45) ? q.i(0, 19) : undefined, ...(q.p(ra ? .6 : .3) ? { roof: 1, plat: q.i(1, 3) } : { roof: 3 }), d: q.f(13, 17) });
+    if (z === 'X') { // esquinas do Marco Zero: os prédios de época que olham para o mar
+      const n = bl.j === 4 ? 1 : -1, W = 36; place(bl, a - 14, n * (b - W / 2), W, 28, 1, { ny: 3, fh: 5.3, bay: 4.5, st: ST.COLONIAL, tint: n > 0 ? '#efe3c6' : '#e6c98f', use: 'escritorio', name: n > 0 ? 'Associação Comercial' : 'Centro Cultural', ecl: n > 0 ? 1 : 2, roof: 1, door: 4, sign: n > 0 ? 38 : 39 });
+      row(bl, r, 1, n > 0 ? -b : -b + W, n > 0 ? b - W : b, a, 16, gen); row(bl, r, n > 0 ? 2 : 0, -a, a - 28.5, b, 15, gen); row(bl, r, n > 0 ? 0 : 2, -a, a - 17, b, 15, gen); row(bl, r, 3, -b + 18, b - 18, a, 15, gen); I.push(['quintal', -a + 17, -b + 18, a - 30, b - 18]); return; }
     if (z === 'Y') { place(bl, a - 11, 0, 22, 20, 1, { ny: 2, fh: 4, st: ST.COLONIAL, tint: '#2f9e94', use: 'bar', guse: 'bar', name: 'Bar da Maré', lm: 'bar', roof: 3, sign: 20, door: 2 }); row(bl, r, 1, -b, -13, a, 15, gen); row(bl, r, 1, 13, b, a, 15, gen); row(bl, r, 3, -b, b, a, 15, gen); I.push(['quintal', -a + 17, -b, a - 24, b]); return; }
     row(bl, r, 0, -a, a, b, 15, gen); row(bl, r, 2, -a, a, b, 15, gen); row(bl, r, 3, -b + 18, b - 18, a, 15, gen); row(bl, r, 1, -b + 18, b - 18, a, 15, gen); I.push(['quintal', -a + 17, -b + 18, a - 17, b - 18]); return;
   }
@@ -355,7 +422,7 @@ export const FAVROAD = [];
 function buildPOIs(world) {
   if (pois.length) return;
   const P = (k, x, z, o = {}) => { const p = { k, x, z, y: world.terrain(x, z), ...o }; pois.push(p); return p; };
-  // Vila Coral: casas em patamares no morro
+  // Alto da Maré: casas em patamares no morro
   const r = new Rng(2024), taken = [];
   const free = (x, z, rad) => { for (const t of taken) if (d(t[0], t[1], x, z) < (t[2] + rad)) return false; return true; }, d = (x0, z0, x1, z1) => hyp(x0 - x1, z0 - z1);
   P('campinho', 330, -1385 + 10, { y: world.terrain(330, -1375) }); taken.push([330, -1375, 34]);
@@ -369,7 +436,7 @@ function buildPOIs(world) {
   }
   // aeroporto
   { const A = AIRPORT, c = Math.cos(A.yaw), s = Math.sin(A.yaw), w = (u, v) => [A.x + u * c + v * s, A.z - u * s + v * c]; let q = w(300, -150);
-    mk({ x: q[0], z: q[1], y: A.y + .1, yaw: A.yaw + PI, w: 96, d: 32, bay: 6, fh: 5, ny: 2, st: ST.VIDRO, gst: ST.SAGUAO, tint: '#9fb8c0', use: 'aeroporto', name: 'Aeroporto do Coral', lm: 'aeroporto', roof: 1 });
+    mk({ x: q[0], z: q[1], y: A.y + .1, yaw: A.yaw + PI, w: 96, d: 32, bay: 6, fh: 5, ny: 2, st: ST.VIDRO, gst: ST.SAGUAO, tint: '#9fb8c0', use: 'aeroporto', name: 'Aeroporto dos Guararapes', lm: 'aeroporto', roof: 1 });
     for (let k = 0; k < 3; k++) { q = w(-120 - k * 62, -150); mk({ x: q[0], z: q[1], y: A.y + .1, yaw: A.yaw, w: 48, d: 34, bay: 8, fh: 11, ny: 1, st: ST.GALPAO, tint: ['#c9ced2', '#a8b8c4', '#d0c8b0'][k], use: 'hangar', name: 'Hangar', roof: 5, garage: 1, hangar: 1 }); }
     q = w(120, -140); P('torre_controle', q[0], q[1], { y: A.y }); P('aeroporto', A.x, A.z, { y: A.y }); }
   // porto
@@ -377,28 +444,40 @@ function buildPOIs(world) {
   for (let k = 0; k < 5; k++) mk({ x: 760 + k * 150, z: 1555 - (k > 2 ? 40 : 0), y: PORT.y + .1, yaw: PI * 0, w: 46, d: 28, bay: 6, fh: 8.5, ny: 1, st: k % 2 ? ST.GALPAO : ST.TIJOLO, tint: ['#8fa0a8', '#ffffff', '#c8a878', '#e8d8d0', '#a0b0a0'][k], use: 'galpao', name: 'Armazém ' + (k + 1), roof: 5, garage: 1 });
   // farol, vilas, fazendas, mansões, mirantes
   P('farol', 1800, -1330); P('mirante', -1660, -1375); P('antena', -1790, -1210); P('ferro_velho', -1190, 690); P('naufragio', 2280, -1760, { y: 0 }); P('eolica', -900, -2250); P('eolica', -640, -2330); P('eolica', -1180, -2290); P('eolica', -380, -2370); P('eolica', 120, -2290);
-  P('pier', coastX(620) - 20, 620, { y: 3 }); P('roda', coastX(700) - 45, 706, { y: 3 }); P('marina', 1640, 1440, { y: 2 }); P('capela', -2110, 640); P('usina_cana', -1840, 420);
+  P('roda', beira(-150) + 24, -150, { y: W.CITY_Y + W.CURB });
+  // porto: praça, armazéns no cais, parque no molhe
+  P('marcozero', MZ.x, MZ.z, { y: W.CITY_Y + W.CURB }); P('esculturas', ESCULT.x, ESCULT.z, { y: 2.5 }); P('farolete', MOLHE[MOLHE.length - 1][0] + 1, MOLHE[MOLHE.length - 1][1] + 9, { y: 2.4 });
+  for (const [z, w, n, sg, t, g] of [[-862, 62, 'Terminal Marítimo', 35, '#dfe6e6', 2], [-786, 60, 'Armazém 9', 32, '#d9b27e'], [-712, 60, 'Armazém 10', 32, '#c8876a'], [-638, 60, 'Armazém 11', 33, '#e6d3a6'], [-564, 60, 'Armazém 12', 33, '#9fb8ae'], [-490, 60, 'Armazém 13', 34, '#d8b48a'], [-420, 50, 'Centro de Artesanato', 36, '#e2c48c'], [-222, 46, 'Cais do Sertão', 40, '#d8c8ae', 2], [-90, 50, 'Armazém 14', 34, '#c9a27c']]) { const l = leste(z), x = beira(z) + 26; mk({ x, z, yaw: -PI / 2 - Math.atan(l.s), w, d: 19, bay: 5, fh: g ? 5 : 6.4, ny: g || 1, st: g ? ST.BRISE : ST.REBOCO, gst: ST.LOJA, tint: t, use: g ? 'saguao' : 'bar', guse: 'bar', name: n, sign: sg, roof: g ? 1 : 5, cais: 1 }); }
+  // Olinda: casario nas ladeiras e a igreja no alto
+  { const q = new Rng(71); P('se', 1594, -1342, { yaw: 2.2 }); taken.push([1594, -1342, 26]); for (const e of edges) if (e.old) for (const k of [1, -1]) for (let u = e.ca + 6, g = 0; u < e.len - e.cb - 5 && g < 60; g++) { const w = q.f(7.4, 10.4), dd = q.f(9.5, 13), p = edgeAt(e, u + w / 2), o = e.t.h + 1.5 + dd / 2, x = p.x - p.dz * k * o, z = p.z + p.dx * k * o; u += w + (q.p(.2) ? q.f(3, 7) : .25); if (!free(x, z, 5.4) || world.roadAt(x, z, 3.4)) continue; const y = world.terrain(p.x - p.dz * k * (e.t.h + 1.5), p.z + p.dx * k * (e.t.h + 1.5)); taken.push([x, z, 4.4]); mk({ x, z, y: Math.max(y, world.terrain(x, z)) + .15, yaw: Math.atan2(p.dz * k, -p.dx * k), w: w - .15, d: dd, bay: 2.9, ny: q.w([[1, 5], [2, 3]]), fh: 3.7, st: ST.COLONIAL, tint: q.pick(COLON), use: 'casa', guse: 'casa', roof: 3, fund: 9 }); } } P('marina', 1640, 1440, { y: 2 }); P('capela', -2110, 640); P('usina_cana', -1840, 420);
   const casas = (cx, cz, n, rad, sd, o) => { const q = new Rng(sd); for (let k = 0, g = 0; k < n && g < 900; g++) { const an = q.f(0, TAU), rr = Math.sqrt(q.u()) * rad, x = cx + Math.cos(an) * rr, z = cz + Math.sin(an) * rr; if (world.roadAt(x, z, 9) || !free(x, z, 10)) continue; const near = world.roadAt(x, z, 60); const y = world.terrain(x, z); if (y < 2.6) continue; taken.push([x, z, 10]); let yaw = q.f(0, TAU); if (near) { const E = edgeAt(near.e, near.e.s[near.i - 1] + near.t * (near.e.s[near.i] - near.e.s[near.i - 1])); yaw = Math.atan2(E.x - x, E.z - z); } mk({ x, z, y: y + .35, yaw, w: q.f(10, 14), d: q.f(8, 11), ny: 1, fh: 3.2, st: ST.CASA, tint: q.pick(['#f1ead9', '#e8d2b0', '#7fb0b8', '#e9b07a', '#dfe4dc', '#d8a0a0']), use: 'casa', roof: 4, fund: 3, ...o }); k++; } };
-  casas(-1640, 560, 26, 170, 5, {}); casas(-2140, 700, 14, 120, 6, {}); casas(-250, 2060, 12, 110, 7, {}); casas(-1420, 60, 7, 120, 8, {}); casas(-260, -2120, 9, 100, 9, {}); casas(560, -1880, 10, 110, 10, {}); casas(-1000, -1780, 6, 90, 11, {});
-  { const q = new Rng(12); for (const [x, z, yaw, lm] of [[2330, 420, 2.2], [2520, 480, -1.6], [2360, 560, .4], [2480, 220, .1, 'mansao'], [2560, 700, 2.9], [2260, 240, .8]]) { if (world.roadAt(x, z, 14)) continue; mk({ x, z, y: world.terrain(x, z) + .5, yaw, w: lm ? 34 : 26, d: lm ? 22 : 17, bay: 4.4, ny: lm ? 3 : 2, fh: 3.7, st: ST.VARANDA, gst: ST.SAGUAO, tint: q.pick(['#f6f3ec', '#efe6d6', '#e6e9ea']), use: 'mansao', name: lm ? 'Mansão Lacerda' : 'Casa de praia', lm, roof: 1, fund: 6 }); P('piscina', x + Math.sin(yaw) * (lm ? 22 : 17), z + Math.cos(yaw) * (lm ? 22 : 17), { yaw }); } }
+  casas(-1640, 560, 26, 170, 5, {}); casas(-2140, 700, 14, 120, 6, {}); casas(-250, 2060, 12, 110, 7, {}); casas(-1420, 60, 7, 120, 8, {}); casas(-260, -2120, 9, 100, 9, {}); casas(560, -1880, 10, 110, 10, {}); casas(-1000, -1780, 6, 90, 11, {}); casas(1250, -1330, 9, 110, 12, {}); casas(2250, 640, 8, 90, 13, { tint: '#f1ead9' });
+  { const q = new Rng(12); for (const [x, z, yaw, lm] of [[2540, 460, -1.6], [2480, 220, .1, 'mansao'], [2560, 700, 2.9], [2280, 230, .8]]) { if (world.roadAt(x, z, 14)) continue; mk({ x, z, y: world.terrain(x, z) + .5, yaw, w: lm ? 34 : 26, d: lm ? 22 : 17, bay: 4.4, ny: lm ? 3 : 2, fh: 3.7, st: ST.VARANDA, gst: ST.SAGUAO, tint: q.pick(['#f6f3ec', '#efe6d6', '#e6e9ea']), use: 'mansao', name: lm ? 'Mansão Lacerda' : 'Casa de praia', lm, roof: 1, fund: 6 }); P('piscina', x + Math.sin(yaw) * (lm ? 22 : 17), z + Math.cos(yaw) * (lm ? 22 : 17), { yaw }); } }
   // galpão do ferro-velho e base rural
   mk({ x: -1190, z: 660, y: world.terrain(-1190, 660) + .3, yaw: .3, w: 26, d: 18, bay: 6, fh: 6, ny: 1, st: ST.GALPAO, tint: '#a08a70', use: 'galpao', name: 'Ferro-velho', roof: 5, garage: 1, fund: 3 });
 }
 export const zoneAt = (x, z, world) => {
-  if (inCity(x, z)) { let best = null, bd = 1e9; for (const b of blocks) { const q = (b.cx - x) ** 2 + (b.cz - z) ** 2; if (q < bd) { bd = q; best = b; } } return ZNAME[best.zone] || 'Recife'; }
+  if (z < 80 && z > CAIS[0][0] - 4 && x > 1380 && x < 1860) { if (z < CAIS[CAIS.length - 1][0] && x > beira(z) - 1 && x < caisX(z) + 3) return Math.abs(z - MZ.z) < MZ.b + 4 ? 'Marco Zero' : 'Cais do Porto'; if (molheSD(x, z) < 8) return Math.abs(z - ESCULT.z) < ESCULT.l / 2 + 8 ? 'Parque das Esculturas' : 'Molhe do Porto'; if (!inCity(x, z) && x > beira(z)) return x < molheX(z) ? 'Bacia do Porto' : 'Mar aberto'; }
+  if (inCity(x, z)) { let best = null, bd = 1e9; for (const b of blocks) { const q = (b.cx - x) ** 2 + (b.cz - z) ** 2; if (q < bd) { bd = q; best = b; } } return bairro(best.i, best.j); }
   if (hyp(x - FAVELA.x, z - FAVELA.z) < 360) return 'Alto da Maré';
-  if (polySD(x, z, CORAL) < 30) return 'Itamaracá';
-  if (x > coastX(z) - 90 && z > -960 && z < 1340 && x < coastX(z) + 30) return 'Praia de Boa Viagem';
+  if (polySD(x, z, CORAL) < 40) return 'Fernando de Noronha';
+  if (x > coastX(z) - 90 && z > 40 && z < 1340 && x < coastX(z) + 80) return z < 320 ? 'Praia do Pina' : 'Praia de Boa Viagem';
   if (x > PORT.x0 - 60 && z > PORT.z0 - 60 && z < PORT.z1 + 60 && x < 1800) return 'Porto de Suape';
   if (hyp(x - AIRPORT.x, z - AIRPORT.z) < 720 && z > 1350) return 'Aeroporto dos Guararapes';
   if (x > 1200 && z < -1050) return 'Olinda';
   if (z < -1950 && x > -1100 && x < 500) return 'Dunas do Norte';
   if (hyp(x + 1640, z - 560) < 260) return 'Engenho Velho'; if (hyp(x + 2140, z - 700) < 200) return 'Vitória de Santo Antão';
   if (world && world.terrain(x, z) < -.4) return 'Mar aberto';
-  if (x < -900 && z < -300) return 'Serra das Russas'; if (x < -200 && z > 1700) return 'Mangue do Pina'; if (x < -200) return 'Canavial'; return 'Zona da Mata';
+  if (x < -900 && z < -300) return 'Serra das Russas'; if (x < 200 && z > 1700) return 'Mangue do Jaboatão'; if (x < -200) return 'Canavial'; return 'Zona da Mata';
 };
 
 // lugares do mapa: nome, posição, e se dá para ir direto
+const L_ = (n, x, z, o) => ({ n, x, z, t: 14, ...o }), nx = (i, j) => { const a = nodes[nodeId(i, j)], b = nodes[nodeId(i + 1, j + 1)]; return [(a.x + b.x) / 2, (a.z + b.z) / 2]; };
+// muda quando as ruas mudam de lugar: jogo guardado em mapa antigo recomeça no ponto inicial, com o que já tinha
+export const MAPA = 2;
 export const LUGARES = [
-  { n: 'Boa Viagem', x: 1440, z: 180, ir: 1, t: 16 }, { n: 'Recife Antigo', x: 1200, z: 950, ir: 1, t: 16 }, { n: 'Santo Antônio', x: 900, z: 130, ir: 1, t: 16 }, { n: 'Boa Vista', x: 420, z: 300, t: 14, mn: .13 }, { n: 'Casa Forte', x: 300, z: 900, t: 14, mn: .13 }, { n: 'Imbiribeira', x: 160, z: -600, t: 14, mn: .13 }, { n: 'Alto da Maré', x: 330, z: -1290, ir: 1, t: 15 }, { n: 'Olinda', x: 1420, z: -1390, ir: 1, t: 16 }, { n: 'Aeroporto dos Guararapes', x: -1180, z: 1470, ir: 1, t: 14 }, { n: 'Porto de Suape', x: 1290, z: 1590, ir: 1, t: 15 }, { n: 'Vitória de Santo Antão', x: -2140, z: 700, ir: 1, t: 14 }, { n: 'Engenho Velho', x: -1640, z: 560, ir: 1, t: 13, mn: .13 }, { n: 'Serra das Russas', x: -1700, z: -1330, ir: 1, t: 16 }, { n: 'Dunas do Norte', x: -260, z: -2140, ir: 1, t: 14 }, { n: 'Itamaracá', x: 2480, z: 330, ir: 1, t: 15 }, { n: 'Shopping', x: 489, z: -581, ir: 1, t: 12, mn: .3, p: 1 }, { n: 'Hospital', x: 586, z: 608, t: 12, mn: .3, p: 1, cor: '#e33b2e' }, { n: 'Delegacia', x: 555, z: 122, t: 12, mn: .3, p: 1, cor: '#3f7dff' }, { n: 'Oficina do Tonhão', x: -23, z: 839, t: 12, mn: .3, p: 1, cor: '#1fb5a3' },
+  L_('Marco Zero', MZ.x - 24, MZ.z + 6, { ir: 2, t: 16, yaw: PI / 2 }), L_('Parque das Esculturas', ESCULT.x - 9, ESCULT.z + 70, { ir: 2, yaw: 2.9 }), L_('Recife Antigo', ...nx(11, 2), { ir: 1, t: 15, mn: .1 }), L_('Santo Antônio', ...nx(7, 2), { ir: 1, t: 14 }), L_('São José', ...nx(7, 5), { t: 13, mn: .13 }), L_('Boa Vista', ...nx(4, 2), { ir: 1 }), L_('Casa Forte', ...nx(1, 1), { mn: .13 }), L_('Derby', ...nx(1, 4), { mn: .13 }),
+  L_('Pina', ...nx(10, 8), { mn: .13 }), L_('Boa Viagem', leste(560).x + 14, 560, { ir: 1, t: 16 }), L_('Imbiribeira', ...nx(6, 12), { mn: .13 }), L_('Afogados', ...nx(1, 10), { mn: .13 }), L_('Ipsep', ...nx(2, 15), { mn: .13 }), L_('Alto da Maré', 330, -1290, { ir: 1, t: 15 }), L_('Olinda', 1540, -1340, { ir: 1, t: 16 }), L_('Aeroporto dos Guararapes', -1180, 1470, { ir: 1 }), L_('Porto de Suape', 1290, 1590, { ir: 1, t: 15 }),
+  L_('Vitória de Santo Antão', -2140, 700, { ir: 1 }), L_('Engenho Velho', -1640, 560, { ir: 1, t: 13, mn: .13 }), L_('Serra das Russas', -1700, -1330, { ir: 1, t: 16 }), L_('Dunas do Norte', -260, -2140, { ir: 1 }), L_('Fernando de Noronha', 2480, 330, { ir: 1, t: 15 }),
+  L_('Shopping', ...nx(8, 9), { ir: 1, t: 12, mn: .3, p: 1 }), L_('Hospital', ...nx(3, 4), { t: 12, mn: .3, p: 1, cor: '#e33b2e' }), L_('Delegacia', ...nx(2, 4), { t: 12, mn: .3, p: 1, cor: '#3f7dff' }), L_('Oficina do Tonhão', ...nx(3, 9), { t: 12, mn: .3, p: 1, cor: '#1fb5a3' }), L_('Bar da Maré', ...nx(12, 2), { t: 12, mn: .3, p: 1, cor: '#f0b429' }),
 ];

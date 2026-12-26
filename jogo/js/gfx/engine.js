@@ -71,7 +71,7 @@ export class Gfx {
   render(dt, focus) {
     const { r, U, cam } = this; this.time += dt; U.uTime.value = this.time % 3600; r.info.reset(); cam.updateMatrixWorld(); U.uCam.value.setFromMatrixPosition(cam.matrixWorld); const c = U.uCam.value;
     this.sky.update(dt, cam); this.shadows(focus); if (U.uNight.value > .02 || this.lights.n || this.lights.was) { const d = new THREE.Vector3(); cam.getWorldDirection(d); this.lights.render(c.x + d.x * 62, c.z + d.z * 62); } else this.lights.glow.visible = this.lights.ng > 0;
-    const n = this.sky.night, el = this.sky.sun[1]; const tgt = lerp(lerp(.74, 1.25, sstep(.35, .02, el)), 3.1, n) * (1 + .45 * this.over * (1 - n)) * this.exK; this.expo = damp(this.expo, tgt, 1.6, Math.min(dt, .1)); if (this.expo0) { this.expo = tgt; this.expo0 = 0; }
+    const n = this.sky.night, el = this.sky.sun[1]; const tgt = lerp(lerp(.55, 1.12, sstep(.42, .02, el)), 3.1, n) * (1 + .45 * this.over * (1 - n)) * this.exK; this.expo = damp(this.expo, tgt, 1.6, Math.min(dt, .1)); if (this.expo0) { this.expo = tgt; this.expo0 = 0; }
     this.water.position.set(0, 0, 0); r.setRenderTarget(this.post.main); r.setClearColor(0, 1); r.clear(true, true, false); r.render(this.scene, cam); this.post.render(this.expo);
   }
 }

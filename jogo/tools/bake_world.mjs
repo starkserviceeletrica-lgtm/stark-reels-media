@@ -19,19 +19,19 @@ const H = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i
   }
   for (let q = 0; q < N * N; q++) { const m = sstep(16, 40, H[q]); H[q] = lerp(H[q], er[q], m); } log('erosão', k);
 }
-// ---- rio
-{ const R = D.RIVER; let S = [0]; for (let i = 1; i < R.length; i++) S.push(S[i - 1] + hyp(R[i][0] - R[i - 1][0], R[i][1] - R[i - 1][1])); const L = S[S.length - 1];
-  for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i], t = S[i] / L, w = lerp(13, 62, t) * (1 + .18 * Math.sin(S[i] / 90)), y = lerp(9, -4.2, sstep(0, .42, t)), rad = w + 90;
-    const i0 = Math.floor((Math.min(a[0], b[0]) - rad + half) / G), i1 = Math.ceil((Math.max(a[0], b[0]) + rad + half) / G), j0 = Math.floor((Math.min(a[1], b[1]) - rad + half) / G), j1 = Math.ceil((Math.max(a[1], b[1]) + rad + half) / G);
-    for (let j = Math.max(0, j0); j <= Math.min(N - 1, j1); j++) for (let ii = Math.max(0, i0); ii <= Math.min(N - 1, i1); ii++) { const x = ii * G - half, z = j * G - half, dx = b[0] - a[0], dz = b[1] - a[1]; let u = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)); const ds = hyp(a[0] + dx * u - x, a[1] + dz * u - z) + 6 * noise2(x / 34, z / 34, 77); if (ds > rad) continue; const k = sstep(w * .45, w + 62, ds), q = j * N + ii, h = Math.min(H[q], lerp(y, Math.max(H[q], y), k)); H[q] = h; } }
-  log('rio'); }
+// ---- cidade, porto e aeroporto; depois os rios
 for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i * G - half, z = j * G - half, q = j * N + i; H[q] = D.flatten(x, z, H[q]); }
 log('planos');
+for (const { p: R, w0, w1, y0, y1 } of D.RIOS) { let S = [0]; for (let i = 1; i < R.length; i++) S.push(S[i - 1] + hyp(R[i][0] - R[i - 1][0], R[i][1] - R[i - 1][1])); const L = S[S.length - 1];
+  for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i], t = S[i] / L, w = lerp(w0, w1, t) * (1 + .18 * Math.sin(S[i] / 90) * sstep(1, .8, t)), y = lerp(y0, y1, sstep(0, .42, t)), rad = w + 90;
+    const i0 = Math.floor((Math.min(a[0], b[0]) - rad + half) / G), i1 = Math.ceil((Math.max(a[0], b[0]) + rad + half) / G), j0 = Math.floor((Math.min(a[1], b[1]) - rad + half) / G), j1 = Math.ceil((Math.max(a[1], b[1]) + rad + half) / G);
+    for (let j = Math.max(0, j0); j <= Math.min(N - 1, j1); j++) for (let ii = Math.max(0, i0); ii <= Math.min(N - 1, i1); ii++) { const x = ii * G - half, z = j * G - half, dx = b[0] - a[0], dz = b[1] - a[1]; let u = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)); const ds = hyp(a[0] + dx * u - x, a[1] + dz * u - z) + 6 * noise2(x / 34, z / 34, 77); if (ds > rad || polySD(x, z, D.CITY_POLY) < 2) continue; const k = sstep(w * .45, w + 62, ds), q = j * N + ii, h = Math.min(H[q], lerp(y, Math.max(H[q], y), k)); H[q] = h; } }
+  log('rio'); }
 // ---- estradas: perfil suave, aterro, pontes
 const hAt = (x, z) => { const fx = clamp((x + half) / G, 0, N - 1.001), fz = clamp((z + half) / G, 0, N - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, q = j * N + i; return (H[q] * (1 - u) + H[q + 1] * u) * (1 - v) + (H[q + N] * (1 - u) + H[q + N + 1] * u) * v; };
 const NY = {}; const nodeOf = k => typeof k === 'number' ? k : D.NAMED[k];
 for (const o of D.OUT) for (const k of [o[0], o[1]]) { const n = D.nodes[nodeOf(k)]; NY[n.id] = n.city ? W.CITY_Y : Math.max(hAt(n.x, n.z) + .2, 3.2); }
-NY[D.NAMED.aero] = 7.2; NY[D.NAMED.porto1] = NY[D.NAMED.porto2] = 4.3;
+NY[D.NAMED.aero] = 7.2; NY[D.NAMED.porto1] = NY[D.NAMED.porto2] = 4.3; NY[D.NAMED.molhe] = 2.8; NY[D.NAMED.cais] = 3.4;
 const roads = D.OUT.map(o => {
   const A = D.nodes[nodeOf(o[0])], B = D.nodes[nodeOf(o[1])]; const p2 = catmull([[A.x, A.z], ...o[3], [B.x, B.z]], 9), n = p2.length;
   let y = p2.map(p => { const h = hAt(p[0], p[1]); return h < 1.6 ? null : h + .25; }); const deck = o[2] === 'ponte' ? 13 : 8.5; const water = y.map(v => v === null);
@@ -54,13 +54,13 @@ const SN = 1024, S = new Uint8Array(SN * SN * 4);
 for (let j = 0; j < SN; j++) for (let i = 0; i < SN; i++) {
   const x = (i + .5) / SN * W.SIZE - half, z = (j + .5) / SN * W.SIZE - half, h = hAt(x, z), e = 5, gx = hAt(x + e, z) - hAt(x - e, z), gz = hAt(x, z + e) - hAt(x, z - e), sl = hyp(gx, gz) / (2 * e); const n1 = fbm2(x / 90, z / 90, 4, 201), n2 = fbm2(x / 330, z / 330, 3, 202);
   const du = Math.exp(-(((x + 330) / 560) ** 2 + ((z + 2260) / 190) ** 2) * 1.3);
-  let sand = Math.max(sstep(3.6 + n1 * 1.4, 2.3, h), sstep(.1, .3, du + n1 * .12)); const river = Math.min(...D.RIVER.filter((_, k) => k % 3 === 0).map(p => hyp(p[0] - x, p[1] - z))); if (river < 150 && z < 2200) sand *= .25;
-  let rock = Math.max(sstep(.62, .95, sl + n1 * .22), sstep(300, 390, h + n1 * 40) * .7); if (hyp(x - 1720, z + 1330) < 260) rock = Math.max(rock, sstep(.35, .7, sl));
+  let sand = Math.max(sstep(3.6 + n1 * 1.4, 2.3, h), sstep(.1, .3, du + n1 * .12)); const river = Math.min(...D.RIVER.filter((_, k) => k % 3 === 0).map(p => hyp(p[0] - x, p[1] - z))); if (river < 150 && z < 2200) sand *= .25; const mol = D.molheSD(x, z) < 15, rec = z > 200 && z < 1300 && Math.abs(x - D.recifeX(z)) < 15; if (mol) sand = 0; const orla = z > 60 && z < 1300 && !D.inCity(x, z) && x > D.beira(z) - 2 && x < D.coastX(z) + 12; if (orla) { const k = x - D.beira(z); sand = 1 - .92 * sstep(.12, .34, noise2(x / 21, z / 21, 401) + .35 * noise2(x / 6, z / 6, 402)) * sstep(30, 15, k + 7 * noise2(z / 31, 1, 403)); }
+  let rock = Math.max(sstep(.62, .95, sl + n1 * .22), sstep(300, 390, h + n1 * 40) * .7); if (hyp(x - 1720, z + 1330) < 260) rock = Math.max(rock, sstep(.35, .7, sl)); if (mol || rec) rock = 1; if (orla) rock = 0; for (const [px, pz, r] of D.PICOS) rock = Math.max(rock, sstep(1.05, .8, hyp(x - px, z - pz) / r + n1 * .3));
   const city = D.inCity(x, z), fav = hyp(x - 330, z + 1330) < 350 ? 1 : 0;
   const ce = Math.min(-230 - x, x + 1480, z + 240, 1200 - z) + n1 * 160 + n2 * 120; let cane = h < 46 && ce > 0 ? sstep(0, 14, ce) * sstep(-.12, .06, n2 + .1 + n1 * .05) : 0;
   let forest = clamp(sstep(-.25, .3, n2 + .28 + n1 * .5) + sstep(60, 160, h) * .5 - cane * 1.4); if (river < 170) forest = Math.max(forest, .85 * sstep(-.3, .2, n1)); if (x > 1250 && z < -1000) forest *= .35; if (fav) { forest *= .25; cane = Math.max(cane, 0); }
-  const flat = D.flatten(x, z, 1e4) < 1e3; if (city || flat) { forest = 0; cane = 0; rock = 0; sand = city ? 0 : sand; }
-  forest *= (1 - sand) * (1 - rock * .8); const q = (j * SN + i) * 4; S[q] = sand * 255; S[q + 1] = rock * 255; S[q + 2] = forest * 255; S[q + 3] = cane * 255;
+  const flat = D.flatten(x, z, 1e4) < 1e3; if (city || flat) { forest = 0; cane = 0; rock = 0; sand = city ? 0 : sand; const rc = city && D.rioEm(x, z); if (rc && rc.m) forest = .95; } if (mol) { rock = 1; sand = forest = cane = 0; }
+  if (z < -900 && z > -1050 && x > 520 && x < 1500 && !city) forest = Math.max(forest, .8 * sstep(-.35, .15, n1)); forest *= (1 - sand) * (1 - rock * .8); if (orla) forest = cane = 0; const q = (j * SN + i) * 4; S[q] = sand * 255; S[q + 1] = rock * 255; S[q + 2] = forest * 255; S[q + 3] = cane * 255;
 }
 log('solo');
 const Hi = new Int16Array(N * N); for (let q = 0; q < N * N; q++) Hi[q] = Math.round(clamp(H[q], -32, 800) / .025);

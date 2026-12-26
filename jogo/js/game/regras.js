@@ -1,6 +1,6 @@
 // Regras: morrer, ser preso, dinheiro no chão, ganhar e gastar, guardar o jogo.
 import { G, ev, on, fmt$ } from './g.js';
-import { buildings, toWorld, W } from '../worlddef.js';
+import { buildings, toWorld, W, MAPA } from '../worlddef.js';
 import { hyp } from '../util.js';
 const R = Math.random;
 const perto = (use, p) => { let b = null, bd = 1e9; for (const q of buildings) if (q && (q.use === use || q.guse === use || (q.name || '').toLowerCase().includes(use))) { const d = hyp(q.x - p[0], q.z - p[2]); if (d < bd) { bd = d; b = q; } } return b; };
@@ -19,8 +19,8 @@ export class Regras {
     const P = G.player, p = P.p, r = dt / (G.ts || 1); this.est.tempo += r; for (let i = this.grana.length; i--;) { const g = this.grana[i]; g.t -= dt; g.a += dt * 2; if (g.t <= 0) this.grana.splice(i, 1); else if (!P.v && P.h.hp > 0 && Math.abs(g.p[1] - p[1]) < 1.5 && hyp(g.p[0] - p[0], g.p[2] - p[2]) < 1.1) { this.grana.splice(i, 1); this.ganha(g.v, 'achou'); } }
     const F = this.fim; if (F) { F.t += r; if (F.f === 0 && F.t > 4.2) this.volta(); if (F.f === 1 && F.t > 5) { let ok = G.phys.tem(p[0], p[2]); if (ok || F.t > 14) { this.fim = null; ev('recomecou'); } } }
     if ((this.sT += r) > 12 && !F) { this.sT = 0; this.salva(); } }
-  salva() { if (G.semSalvar || !G.player || G.player.h.hp <= 0 || (G.missao && G.missao.on)) return; const P = G.player, A = G.armas; const p = P.v && P.v.voa ? null : P.p; if (p) this.up = [p[0], p[2], P.h.yaw]; const d = { v: 2, p: this.up, grana: P.grana, hp: Math.max(30, P.h.hp), col: P.h.col || 0, hora: G.hora, dia: G.dia, tem: Object.keys(A.tem), mun: A.mun, pt: A.pt, arma: A.id, est: this.est, nome: P.h.id, x: {} }; ev('salvando', d.x); try { localStorage.setItem('mare.jogo', JSON.stringify(d)); this.sv = 1; } catch { } G.salvo = d; }
-  static le() { try { const d = JSON.parse(localStorage.getItem('mare.jogo') || 'null'); return d && d.v === 2 ? d : null; } catch { return null; } }
+  salva() { if (G.semSalvar || !G.player || G.player.h.hp <= 0 || (G.missao && G.missao.on)) return; const P = G.player, A = G.armas; const p = P.v && P.v.voa ? null : P.p; if (p) this.up = [p[0], p[2], P.h.yaw]; const d = { v: 2, mapa: MAPA, p: this.up, grana: P.grana, hp: Math.max(30, P.h.hp), col: P.h.col || 0, hora: G.hora, dia: G.dia, tem: Object.keys(A.tem), mun: A.mun, pt: A.pt, arma: A.id, est: this.est, nome: P.h.id, x: {} }; ev('salvando', d.x); try { localStorage.setItem('mare.jogo', JSON.stringify(d)); this.sv = 1; } catch { } G.salvo = d; }
+  static le() { try { const d = JSON.parse(localStorage.getItem('mare.jogo') || 'null'); if (d && d.mapa !== MAPA) d.p = null; return d && d.v === 2 ? d : null; } catch { return null; } }
   abre(d) { const P = G.player, A = G.armas; P.grana = d.grana; P.h.hp = Math.min(P.h.max, d.hp); P.h.col = d.col; G.hora = d.hora; G.dia = d.dia; for (const k of d.tem) A.tem[k] = 1; Object.assign(A.mun, d.mun); Object.assign(A.pt, d.pt); Object.assign(this.est, d.est); if (d.arma && d.arma !== 'punhos') A.usa(d.arma); ev('abrindo', d.x || {}); }
 }
 void fmt$; void W;

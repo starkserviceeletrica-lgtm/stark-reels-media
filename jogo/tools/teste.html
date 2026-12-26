@@ -9,5 +9,5 @@ window.simA = async (n, dt = 1 / 30) => { for (let k = 0; k < n; k++) { sim(1, d
 window.olha = (a, b, fov = 50) => { if (!a) { G.cam.cena = null; return; } const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; G.cam.cena = (dt, c) => c.apply(a[0], a[1], a[2], Math.atan2(dx, dz), -Math.atan2(dy, Math.hypot(dx, dz)), 0, fov, dt); };
 // olha um veículo ou pessoa de um ponto relativo a ele
 window.perto = (o, x, y, z, ax = 0, ay = 1, az = 0, fov = 45) => { G.cam.cena = (dt, c) => { const s = Math.sin(o.yaw), k = Math.cos(o.yaw), P = (x, y, z) => [o.p[0] + x * k + z * s, o.p[1] + y, o.p[2] - x * s + z * k], a = P(x, y, z), b = P(ax, ay, az), dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; c.apply(a[0], a[1], a[2], Math.atan2(dx, dz), -Math.atan2(dy, Math.hypot(dx, dz)), 0, fov, dt); }; };
-window.pronto = 1;
+window.espera = espera; window.pronto = 1;
 </script></body></html>

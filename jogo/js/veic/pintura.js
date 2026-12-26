@@ -2,7 +2,7 @@
 import { SPEC, uvF, cabine, lata, omb, capo, AT, LUZES } from './modelo.js';
 import { lerp, clamp } from '../util.js';
 // variações com pintura própria: base + textos
-export const VAR = { policia: { base: 'suv', txt: ['POLÍCIA', '190'] }, taxi: { base: 'sedan', txt: ['TÁXI', 'PORTO CORAL'] }, ambulancia: { base: 'van', txt: ['AMBULÂNCIA', 'RESGATE'] } };
+export const VAR = { policia: { base: 'suv', txt: ['POLÍCIA', '190'] }, taxi: { base: 'sedan', txt: ['TÁXI', 'RECIFE'] }, ambulancia: { base: 'van', txt: ['AMBULÂNCIA', 'RESGATE'] } };
 export const TIPOS = ['hatch', 'sedan', 'suv', 'pickup', 'sport', 'super', 'muscle', 'joaninha', 'van', 'bus', 'truck', 'policia', 'taxi', 'ambulancia'];
 const TXT = { bus: ['COLETIVO MARÉ', '208 ORLA'], truck: ['TRANSLITORAL', 'CARGAS'], van: ['ENTREGA', 'RÁPIDA'] };
 export function pinta(tipo, esc = 1) {

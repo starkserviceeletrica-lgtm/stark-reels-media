@@ -5,7 +5,7 @@ export const L = { // camadas de textura (gfx/textures.js)
   TABUA: 12, MADEIRA: 13, GRAMA: 14, TERRA: 15, AREIA: 16, ROCHA: 17, FOLHICO: 18, CANA: 19, PISO: 20, TACO: 21, CARPETE: 22, PAREDE: 23, TECIDO: 24, MARMORE: 25, ENTULHO: 26, CASCA: 27, LAJE: 28, FOLHA: 29, AZULEJO: 30, LISO: 31,
 };
 export const K = { TEX: 0, LUZ: 1, PLACA: 2, VIDRO: 3, VIA: 4, FAIXA: 5, AGUA: 6, TELA: 7 };
-const TILE = [4, 4, 2, 3.2, 2.4, 3, 1.6, 1.6, 1.8, 2.4, 2, 2, 2.4, 1.2, 3, 5, 5, 7, 4, 4, 1.6, 1.8, 1.5, 2.4, .8, 2.4, 3, 1.2, 4, 1.4, 1.2, 1];
+const TILE = [4, 4, 2, 3.2, 1.9, 3, 1.6, 1.6, 1.8, 2.4, 2, 2, 2.4, 1.2, 3, 5, 5, 7, 4, 4, 1.6, 1.8, 1.5, 2.4, .8, 2.4, 3, 1.2, 4, 1.4, 1.2, 1];
 export const tile = l => TILE[l];
 const cc = {};
 export function rgb(c) { if (typeof c !== 'string') return c; if (cc[c]) return cc[c]; const n = parseInt(c.slice(1), 16); return cc[c] = [n >> 16 & 255, n >> 8 & 255, n & 255]; }
