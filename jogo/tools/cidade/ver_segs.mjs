@@ -1,0 +1,4 @@
+import { AREAS, dentro } from './areas.mjs'; import { ruas, mede, cruza } from './ruas.mjs';
+const A = AREAS.vitoria, R = ruas(A.src, A.P, dentro(A)); const c = {}, sf = {}; let L = 0; for (const e of R.edges) { const k = e.cls + (e.ow ? ' mão única' : '') + (e.ped ? ' pedestre' : '') + (e.sub ? ' ' + e.sub : ''); c[k] = (c[k] || 0) + e.len | 0; sf[e.sf] = (sf[e.sf] || 0) + e.len | 0; L += e.len; } console.log(R.edges.length, 'trechos', L | 0, 'm'); console.log(c); console.log(sf); console.log('pontes/níveis', R.edges.filter(e => e.br || e.lv).map(e => [e.nm, e.cls, e.br, e.lv, e.len | 0, e.pts[0].map(v => v | 0)]));
+// bordas
+const m = A.mask, D = dentro(A); for (const e of R.edges) { const a = D(...e.pts[0]), b = D(...e.pts[e.pts.length - 1]); if (a !== b && ['trunk', 'primary', 'secondary', 'tertiary'].includes(e.cls)) console.log('borda', e.nm, e.cls, e.ow, a ? 'sai' : 'entra', e.pts[0].map(v => v | 0), e.pts[e.pts.length - 1].map(v => v | 0)); }

@@ -4,7 +4,8 @@ const proj = (lon, lat) => { const kx = 111320 * Math.cos(lat * Math.PI / 180), 
 export const AREAS = {
   // Marco Zero é a origem. Vai da Agamenon Magalhães até a segunda metade de Boa Viagem, tudo 1 para 1
   recife: { src: 'centro+pina+bv', P: proj(-34.8711, -8.0631), mask: [[-1180, -2550], [1700, -2550], [1700, 6000], [-3330, 6000], [-3330, 2090], [-2770, 2050], [-2730, 1500], [-2720, 1150], [-2870, 830], [-2970, 600], [-3070, 280], [-3075, -700], [-3080, -880], [-2930, -1115], [-2760, -1345], [-2500, -1625], [-2180, -2075], [-1820, -2295], [-1560, -2435]], off: [3300, -1300] },
-  vitoria: { src: 'vitoria', P: proj(-35.2935, -8.1185), mask: [[-1500, -1500], [1500, -1500], [1500, 1500], [-1500, 1500]], off: [-3400, 0], morro: 1 },
+  // Vitória por etapas: primeiro o miolo da cidade (Matriz, colégio, Mariana Amália, Silva Jardim, Livramento)
+  vitoria: { src: 'vitoria', P: proj(-35.2935, -8.1185), mask: [[-700, -720], [620, -720], [620, 20], [520, 110], [350, 140], [230, 150], [130, 215], [60, 300], [-20, 375], [-58, 440], [-62, 530], [-262, 530], [-262, 440], [-700, 440]], off: [-1752, 560], morro: 1 },
   olinda: { src: 'olinda', P: proj(-34.8500, -8.0135), mask: [[-560, -560], [640, -560], [640, 560], [-560, 560]], off: [4000, -4480], morro: 1 },
 };
 export const dentro = A => (x, y) => inR(x, y, A.mask);
