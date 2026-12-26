@@ -14,7 +14,7 @@ export function init(w) {
   for (const j of junctions) if (j.arms.length) add(j.x, j.z, 'j', j); for (const b of blocks) add(b.cx, b.cz, 'b', b); for (const b of buildings) add(b.x, b.z, 'h', b); for (const p of pois) add(p.x, p.z, 'p', p);
 }
 export const chunkData = (cx, cz) => byChunk.get(cx * 64 + cz) || { e: [], j: [], b: [], h: [], p: [] };
-export const signUV = i => { const k = i > 31 ? 1 : 0, c = i % 2 + k * 2, r = (i >> 1) - k * 8, u = c * .25, v = 1 - (r + 1) / 16; return [u + .002, v + .003, u + .248, v + 1 / 16 - .003]; };
+export const signUV = i => { const k = i > 31 ? 1 : 0, c = i % 2 + k * 2, r = i > 47 ? [2, 3, 6, 7][(i - 48) >> 1] : (i >> 1) - k * 8, u = c * .25, v = 1 - (r + 1) / 16; return [u + .002, v + .003, u + .248, v + 1 / 16 - .003]; };
 
 // ---------------------------------------------------------------- terreno
 export function terrainMesh(cx, cz, step) { // passo em metros
