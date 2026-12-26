@@ -3,7 +3,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { createRequire }
 export const GEO = process.env.GEO; if (!GEO) throw Error('defina GEO=pasta com dados/ e node_modules (clipper-lib, earcut)');
 const req = createRequire(path.join(GEO, 'x.js')); export const CL = req('clipper-lib'); const ec = req('earcut'); export const earcut = ec.default || ec;
 // lê uma camada de uma ou mais áreas ("centro+pina"), sem repetir o que aparece nas duas
-export const le = (n, a) => { const q = a.split('+').map(k => path.join(GEO, 'dados', `${n}_${k}.json`)).filter(f => fs.existsSync(f)).map(f => JSON.parse(fs.readFileSync(f))); if (n === 'alt') return Object.assign({}, ...q); if (q.length < 2) return q[0] || []; const v = new Set(), o = []; for (const l of q) for (const e of l) if (!v.has(e.id)) { v.add(e.id); o.push(e); } return o; };
+const LIDO = new Map(); export const le = (n, a) => { const k = n + '|' + a; if (!LIDO.has(k)) LIDO.set(k, le0(n, a)); return LIDO.get(k); }; const le0 = (n, a) => { const q = a.split('+').map(k => path.join(GEO, 'dados', `${n}_${k}.json`)).filter(f => fs.existsSync(f)).map(f => JSON.parse(fs.readFileSync(f))); if (n === 'alt') return Object.assign({}, ...q); if (q.length < 2) return q[0] || []; const v = new Set(), o = []; for (const l of q) for (const e of l) if (!v.has(e.id)) { v.add(e.id); o.push(e); } return o; };
 export const { abs, min, max, hypot, PI, sin, cos, atan2, round, floor, ceil, sqrt } = Math;
 export const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 export const S = 100, { ctUnion: UN, ctDifference: DF, ctIntersection: IN } = CL.ClipType, NZ = CL.PolyFillType.pftNonZero;

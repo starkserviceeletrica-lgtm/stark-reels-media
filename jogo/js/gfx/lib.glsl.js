@@ -3,7 +3,8 @@ export const COMMON = /*glsl*/`
 precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DArray;precision highp sampler2DShadow;
 uniform vec3 uCam,uSunDir,uSunCol,uAmbUp,uAmbSide,uAmbDn;uniform float uTime,uNight,uWet;uniform vec4 uFog;uniform vec3 uFogSun;
 uniform sampler2D uSky;uniform sampler2DShadow uSh0,uSh1;uniform mat4 uShM0,uShM1;uniform vec4 uShP;
-uniform sampler2D uLamp,uFS,uWO;uniform vec4 uLampP;
+uniform sampler2D uLamp,uFS,uWO;uniform vec4 uLampP;uniform vec2 uJan;
+bool janela(vec3 P){vec2 q=abs(P.xz-uJan);return max(q.x,q.y)<2960.;}
 const float PI=3.14159265;
 float sq(float x){return x*x;}
 float hash(vec2 p){uvec2 q=uvec2(ivec2(floor(p)))*uvec2(1597334677u,3812015801u);uint n=(q.x^q.y)*1597334677u;n^=n>>15u;n*=2246822519u;return float(n>>8)/16777215.;}
@@ -20,9 +21,9 @@ return (texture(m,c)+texture(m,c+vec3(px*.8,px*.5,0))+texture(m,c+vec3(-px*.8,-p
 }
 float shadow(vec3 P,vec3 N){float nl=clamp(dot(N,uSunDir),0.,1.);vec4 a=uShM0*vec4(P+N*(.03+.09*(1.-nl)),1.);vec3 q=abs(a.xyz*2.-1.);float m=max(q.x,q.y);
 if(m<.97&&q.z<1.)return sh(uSh0,a.xyz-vec3(0,0,uShP.z),uShP.x);
-vec4 b=uShM1*vec4(P+N*(.2+.5*(1.-nl)),1.);q=abs(b.xyz*2.-1.);m=max(q.x,q.y);float fs=1.;if(m>.85||q.z>=1.)fs=smoothstep(-3.,3.,P.y+1.5-textureLod(uFS,P.xz*.00016276042+.5,0.).r);if(m<1.&&q.z<1.)return mix(sh(uSh1,b.xyz-vec3(0,0,uShP.w),uShP.y),fs,smoothstep(.85,1.,m));return fs;}
+vec4 b=uShM1*vec4(P+N*(.2+.5*(1.-nl)),1.);q=abs(b.xyz*2.-1.);m=max(q.x,q.y);float fs=1.;if((m>.85||q.z>=1.)&&janela(P))fs=smoothstep(-3.,3.,P.y+1.5-textureLod(uFS,P.xz*.00016276042+.5,0.).r);if(m<1.&&q.z<1.)return mix(sh(uSh1,b.xyz-vec3(0,0,uShP.w),uShP.y),fs,smoothstep(.85,1.,m));return fs;}
 // quanto do céu este ponto enxerga (prédios e morros em volta tapam)
-float skyVis(vec3 P){vec2 v=textureLod(uWO,P.xz*.00016276042+.5,0.).rg;return mix(v.r,1.,smoothstep(0.,1.,(P.y-5.)/max(v.g*255.,6.)));}
+float skyVis(vec3 P){if(!janela(P))return 1.;vec3 v=textureLod(uWO,P.xz*.00016276042+.5,0.).rgb;return mix(v.r,1.,smoothstep(0.,1.,(P.y-v.b*256.)/max(v.g*64.,6.)));}
 vec3 lampAt(vec3 P,vec3 N){vec2 u=(P.xz-uLampP.xy)*uLampP.z+.5;vec2 e=abs(u-.5);float m=max(e.x,e.y);if(m>.5)return vec3(0);vec4 t=textureLod(uLamp,u,0.);float f=clamp(1.-max(0.,P.y-t.a-1.2)/7.,0.,1.)*smoothstep(.5,.4,m);return t.rgb*uLampP.w*f*(.6+.4*N.y);}
 vec3 envBRDF(vec3 f0,float r,float nv){vec4 k=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a=min(k.x*k.x,exp2(-9.28*nv))*k.x+k.y;vec2 q=vec2(-1.04,1.04)*a+k.zw;return f0*q.x+q.y;}
 vec3 ambient(vec3 N){float u=N.y*.5+.5;vec3 a=mix(uAmbDn,uAmbSide,smoothstep(0.,.55,u));a=mix(a,uAmbUp,smoothstep(.45,1.,u));float s=max(0.,dot(normalize(uSunDir.xz+1e-4),N.xz));return a+uFogSun*s*s*.10;}

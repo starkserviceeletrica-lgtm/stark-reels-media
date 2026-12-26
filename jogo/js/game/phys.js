@@ -1,7 +1,7 @@
 // Física: Rapier com chão, terreno, prédios e objetos dos pedaços carregados.
 import R from '../../lib/rapier.js';
 import * as THREE from '../../lib/three.min.js';
-import { W } from '../worlddef.js';
+import { W, chave, chunkKey } from '../worlddef.js';
 import { masses } from '../chunkgen.js';
 import { PINFO, buildLib } from '../props.js';
 import { hyp, clamp, convexas } from '../util.js';
@@ -21,7 +21,7 @@ export class Phys {
   tag(body, d) { this.ud.set('b' + body.handle, d); } untag(body) { this.ud.delete('b' + body.handle); }
   // ---- pedaços do mundo
   addChunk(c, old) {
-    const k = c.cx * 64 + c.cz; this.delChunk(k); if (c.lod !== 0) return; const o = { c, cols: [], props: [], b: [] }; const S = (d, g, u) => { const q = this.st(d, g, u); o.cols.push(q); return q; };
+    const k = chave(c.cx, c.cz); this.delChunk(k); if (c.lod !== 0) return; const o = { c, cols: [], props: [], b: [] }; const S = (d, g, u) => { const q = this.st(d, g, u); o.cols.push(q); return q; };
     if (c.gpos && c.gidx.length) S(R.ColliderDesc.trimesh(c.gpos, c.gidx).setFriction(1), GR.SOLO, { t: 'chao', city: 1 }); if (c.t) S(R.ColliderDesc.trimesh(c.t.pos, c.t.idx instanceof Uint32Array ? c.t.idx : new Uint32Array(c.t.idx)).setFriction(1), GR.SOLO, { t: 'chao' });
     for (let i = 0; i < c.col.length; i += 7) { const q = c.col; S(R.ColliderDesc.cuboid(q[i + 4], q[i + 5], q[i + 6]).setTranslation(q[i], q[i + 1], q[i + 2]).setRotation(Y(q[i + 3])), GR.PREDIO, { t: 'fixo' }); }
     const n = c.props.length; for (let i = 0; i < n; i++) { const q = i * 12, p = c.pr, nm = c.props[i], I = PINFO[nm]; const P = { t: 'prop', n: nm, I, x: p[q], y: p[q + 1], z: p[q + 2], yaw: p[q + 3], sc: p[q + 4], v: p[q + 5], s0: p[q + 6], sn: p[q + 7], g0: p[q + 8], gn: p[q + 9], v0: p[q + 10], vn: p[q + 11], c, i, hp: I.boom ? 30 : I.fixo ? 160 : 60 }; o.props.push(P); this.propCol(P); }
@@ -38,13 +38,13 @@ export class Phys {
   // ---- raios
   ray(o, d, max, grp = GR.TUDO, no = null, pred) { const r = this.ray0; r.origin.x = o[0]; r.origin.y = o[1]; r.origin.z = o[2]; r.dir.x = d[0]; r.dir.y = d[1]; r.dir.z = d[2]; const h = this.w.castRayAndGetNormal(r, max, true, undefined, gm(GR.TUDO, grp), no && no.parent ? no : undefined, no && !no.parent ? no : undefined, pred); if (!h) return d[1] < -.6 && grp & GR.SOLO && !this.tem(o[0], o[2]) ? this.plano(o, d, max) : null; const t = h.timeOfImpact ?? h.toi; return { t, p: [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t], n: [h.normal.x, h.normal.y, h.normal.z], c: h.collider, d: this.data(h.collider) }; }
   // pedaço do mundo ainda não chegou: usa a altura do mapa para nada cair no vazio
-  tem(x, z) { return this.ch.has(Math.floor((x + W.HALF) / W.CH) * 64 + Math.floor((z + W.HALF) / W.CH)); }
+  tem(x, z) { return this.ch.has(chunkKey(x, z)); }
   plano(o, d, max) { const y = this.world.ground(o[0], o[2], o[1]), t = (o[1] - y) / -d[1]; return t > max || t < -2 ? null : { t: Math.max(0, t), p: [o[0] + d[0] * t, y, o[2] + d[2] * t], n: [0, 1, 0], c: null, d: { t: 'chao' } }; }
   dist(o, d, max, grp, no) { const r = this.ray0; r.origin.x = o[0]; r.origin.y = o[1]; r.origin.z = o[2]; r.dir.x = d[0]; r.dir.y = d[1]; r.dir.z = d[2]; const h = this.w.castRay(r, max, true, undefined, gm(GR.TUDO, grp), no && no.parent ? no : undefined, no && !no.parent ? no : undefined); return h ? h.timeOfImpact ?? h.toi : max; }
   floor(x, y, z, up = 1.2, dn = 60, no) { const h = this.ray([x, y + up, z], [0, -1, 0], up + dn, GR.SOLO | GR.PREDIO | GR.PROP | GR.CARRO, no); return h; }
   vis(a, b, no) { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1; return this.dist(a, d.map(v => v / l), l, GR.SOLO | GR.PREDIO | GR.PROP, no) >= l - .15; }
   // ---- objetos soltos
-  eachProp(x, z, r, f) { const a = Math.floor((x - r + W.HALF) / W.CH), b = Math.floor((x + r + W.HALF) / W.CH), c = Math.floor((z - r + W.HALF) / W.CH), d = Math.floor((z + r + W.HALF) / W.CH); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const o = this.ch.get(i * 64 + j); if (o) for (const p of o.props) if (p.col && Math.abs(p.x - x) < r + p.I.r && Math.abs(p.z - z) < r + p.I.r && hyp(p.x - x, p.z - z) < r + p.I.r) f(p); } }
+  eachProp(x, z, r, f) { const a = Math.floor((x - r + W.HALF) / W.CH), b = Math.floor((x + r + W.HALF) / W.CH), c = Math.floor((z - r + W.HALF) / W.CH), d = Math.floor((z + r + W.HALF) / W.CH); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const o = this.ch.get(chave(i, j)); if (o) for (const p of o.props) if (p.col && Math.abs(p.x - x) < r + p.I.r && Math.abs(p.z - z) < r + p.I.r && hyp(p.x - x, p.z - z) < r + p.I.r) f(p); } }
   hide(P) { const c = P.c, z = (m, a, n) => { if (!m || !n) return; const I = m.geometry.index; I.array.fill(0, a, a + n); I.addUpdateRange(a, n); I.needsUpdate = true; }; z(c.ms_s, P.s0, P.sn); z(c.ms_g, P.g0, P.gn); z(c.ms_v, P.v0, P.vn); if (P.I.luz && c.lamps) for (let i = 0; i < c.lamps.length; i += 7) if (Math.abs(c.lamps[i + 1] - P.y - P.I.luz[1]) < .1 && hyp(c.lamps[i] - P.x - Math.sin(P.yaw) * P.I.luz[0], c.lamps[i + 2] - P.z - Math.cos(P.yaw) * P.I.luz[0]) < .2) c.lamps[i + 3] = 0; G.gfx.sd = true; }
   geom(n, v) { const k = n + v; if (this.geo[k]) return this.geo[k]; const g = G.gfx, L = (this.lib = this.lib || {}), l = L[n] || (L[n] = buildLib([n])[n]), p = l[v % l.length]; return this.geo[k] = { s: p.s ? g.geo(p.s) : null, g: p.g ? g.geo(p.g) : null }; }
   // solta um objeto preso no chão: vira corpo físico

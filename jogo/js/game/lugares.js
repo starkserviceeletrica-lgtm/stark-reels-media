@@ -1,4 +1,5 @@
 // Lugares de verdade por dentro: luz de cada sala, relógio e sino, vela, bancos, fiéis, água das fontes. Igreja e escola são lugar de paz: arma fica guardada.
+import { W } from '../worlddef.js';
 import * as THREE from '../../lib/three.min.js';
 import { G, ev, on } from './g.js';
 import { clamp, lerp, damp, hyp } from '../util.js';
@@ -28,7 +29,7 @@ export class Lugares {
   folhas() { const f = LUG.matriz, c = G.cam.p; this.ptm = this.pt; this.malha(this.fol || (this.fol = {}), f, [this.pt], (S, T) => portas(S, T[0]), hyp(f.x - c[0], f.z - c[2]) > 210); }
   lon(f, x, z) { const C = G.cam.p, q = paraFora(f, x, z); return hyp(q[0] - C[0], q[1] - C[2]); }
   // o recheio de cada lugar só é desenhado de perto
-  some(f, v) { const g = G.gfx; for (const c of G.stream.map.values()) if (c.den && c.den[0] && c.lug === undefined) c.lug = hyp((c.cx + .5) * 128 - 3072 - f.x, (c.cz + .5) * 128 - 3072 - f.z) < 150 ? f : null; for (const c of G.stream.map.values()) if (c.den && c.lug === f && c.den[0].visible !== v) { for (const m of c.den) m.visible = v; if (c.ms_t) c.ms_t.visible = !v; g.sd = g.sd1 = true; } }
+  some(f, v) { const g = G.gfx; for (const c of G.stream.map.values()) if (c.den && c.den[0] && c.lug === undefined) c.lug = hyp((c.cx + .5) * W.CH - W.HALF - f.x, (c.cz + .5) * W.CH - W.HALF - f.z) < 150 ? f : null; for (const c of G.stream.map.values()) if (c.den && c.lug === f && c.den[0].visible !== v) { for (const m of c.den) m.visible = v; if (c.ms_t) c.ms_t.visible = !v; g.sd = g.sd1 = true; } }
   // cada sala recebe a claridade do céu e do sol pelas janelas; de noite, as lâmpadas
   luz() { const g = G.gfx, U = g.U, a = U.uAmbSide.value, s = U.uSunCol.value, n = U.uNight.value, D = g.rooms.image.data, el = Math.max(0, U.uSunDir.value.y) * (1 - n), pb = (i, c, k, L2) => { D[i * 4] = (a.x * .62 + s.x * .022 * (.4 + el)) * c[0] * k + L2[0]; D[i * 4 + 1] = (a.y * .62 + s.y * .022 * (.4 + el)) * c[1] * k + L2[1]; D[i * 4 + 2] = (a.z * .62 + s.z * .022 * (.4 + el)) * c[2] * k + L2[2]; }, q = lerp(.05, .2, clamp(n * 1.4)); pb(1, [1.12, 1, .80], 1, [q * 1.05, q * .80, q * .50]); pb(2, [1.04, 1, .92], 1.15, [q * .95, q * .95, q * .88]); pb(3, [1.12, 1, .82], .85, [q, q * .78, q * .5]); pb(4, [1, 1, 1.05], .5, [q * .9, q * .85, q * .8]); pb(5, [1.05, 1, .92], 1.2, [q * 1.02, q * 1.05, q * 1.06]); pb(6, [1.08, 1, .86], 1.15, [q * 1.05, q * .88, q * .66]); pb(7, [1.06, .98, .86], .8, [q * .9, q * .88, q * .8]); pb(8, [1, 1, .98], 1.25, [q * 1.05, q * 1.1, q * 1.15]); g.rooms.needsUpdate = true; }
   perto(T, p, h) {
