@@ -1,11 +1,11 @@
 // Ferramentas para os lugares feitos à mão (Matriz, colégio, praça): paredes com vãos, telhados, molduras, abóbadas, luz assada e peças de igreja.
 // Coordenadas locais: x ao longo da frente, z para a rua, y=0 na calçada.
-import { PI, TAU, clamp, lerp, hyp, Rng } from './util.js';
+import { PI, TAU, clamp, lerp, hyp, inPoly, Rng } from './util.js';
 import { MB, L, K, tile, arteUV } from './mesh.js';
 import { W } from './worlddef.js';
 import { REAL, VIA } from './real.js';
 export const LUG = {}; const FR = { matriz: [1, 'Matriz de Santo Antão', 11.4, 36, 3.7], colegio: [4, 'Colégio Nossa Senhora da Graça', 7.4, 79, 0], sjose: [1, 'Igreja de São José', 7.6, 17.5, 3.6], casinha: [1, '', 4.6, 10, 1.4] };
-export function prepara(w) { for (const R of REAL) for (const l of R.lug) { const [i, nome, topo, fundo, adro] = FR[l.k] || []; if (i === undefined) continue; const a = l.r[i], b = l.r[i + 1], d = hyp(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / d, nz = (b[0] - a[0]) / d, x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; LUG[l.k] = { k: l.k, nome, x, z, y: w.terrain(x, z) + VIA + W.CURB, yaw: Math.atan2(nx, nz), r: l.r, larg: d, topo, fundo, adro }; } return LUG; }
+export function prepara(w) { for (const R of REAL) for (const l of R.lug) { const [i, nome, topo, fundo, adro] = FR[l.k] || []; if (i === undefined) continue; const a = l.r[i], b = l.r[i + 1], d = hyp(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / d, nz = (b[0] - a[0]) / d, x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; LUG[l.k] = { k: l.k, nome, x, z, y: w.terrain(x, z) + VIA + W.CURB, yaw: Math.atan2(nx, nz), r: l.r, c: l.c, larg: d, topo, fundo, adro }; } return LUG; }
 export const paraFora = (f, x, z) => { const c = Math.cos(f.yaw), s = Math.sin(f.yaw); return [f.x + x * c + z * s, f.z - x * s + z * c]; };
 export const paraDentro = (f, x, z) => { const c = Math.cos(f.yaw), s = Math.sin(f.yaw), a = x - f.x, b = z - f.z; return [a * c - b * s, a * s + b * c]; };
 const SEG = 10, volta = (n, r = .5) => Array.from({ length: n }, (_, i) => [Math.cos(i / n * TAU) * r, Math.sin(i / n * TAU) * r]);
@@ -66,3 +66,5 @@ export const flores = (S, x, y, z, k, r) => { S.mt(L.MARMORE, '#f0ece0'); S.lath
 export function lustre(S, x, y, z, cabo, r = .62) { S.mt(...OURO); S.cyl(x, y, z, .012, .012, cabo, 4, 0); S.lathe(x, y - .75, z, [[.02, 0], [.1, .08], [.05, .2], [.13, .36], [.05, .6], [.02, .78]], 8); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, c = Math.cos(a), s = Math.sin(a); S.tube([[x, y - .5, z], [x + c * r * .5, y - .72, z + s * r * .5], [x + c * r, y - .5, z + s * r]], .014, 4); S.mt(L.LISO, '#fff0c8', K.LUZ, 1, 215); S.sphere(x + c * r, y - .4, z + s * r, .035, .07, .035, 6, 5); S.mt(...OURO); S.cyl(x + c * r, y - .5, z + s * r, .05, .03, .04, 6); } }
 export const ventila = (S, x, y, z, yaw) => { S.push().tr(x, y, z).ry(yaw); S.mt(L.METAL, '#e8e8e4', 0, 120, 60); S.box(0, -.1, .04, .12, .2, .08); S.rod([0, 0, .05], [0, .02, .3], .025, 6); S.sphere(0, 0, .34, .1, .1, .1, 8, 6); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; S.rod([Math.cos(a) * .05, Math.sin(a) * .05, .46], [Math.cos(a) * .27, Math.sin(a) * .27, .42], .004, 3); } S.tube(Array.from({ length: 13 }, (_, i) => [Math.cos(i / 12 * TAU) * .27, Math.sin(i / 12 * TAU) * .27, .42]), .008, 4); S.mt(L.LISO, '#8fb4c0', 0, 120); for (let i = 0; i < 3; i++) { S.push().tr(0, 0, .4).rz(i / 3 * TAU); S.box(.13, -.05, 0, .2, .11, .008); S.pop(); } S.pop(); };
 export const naLugar = (x, z, m = 0) => { for (const k in LUG) { const f = LUG[k], [a, b] = paraDentro(f, x, z), l = Math.max(f.larg / 2, b > -.5 && f.adro ? 8.9 : 0) + m; if (Math.abs(a) < l && b < f.adro + m && b > -f.fundo - m) return f; } return null; };
+// terreno inteiro do colégio: nada do mapa nasce ali dentro
+export const naCampus = (x, z) => { const f = LUG.colegio; return !!f && !!f.c && Math.abs(x - f.x) < 100 && Math.abs(z - f.z) < 100 && inPoly(x, z, f.c); };

@@ -27,7 +27,7 @@ export class Phys {
     const n = c.props.length; for (let i = 0; i < n; i++) { const q = i * 12, p = c.pr, nm = c.props[i], I = PINFO[nm]; const P = { t: 'prop', n: nm, I, x: p[q], y: p[q + 1], z: p[q + 2], yaw: p[q + 3], sc: p[q + 4], v: p[q + 5], s0: p[q + 6], sn: p[q + 7], g0: p[q + 8], gn: p[q + 9], v0: p[q + 10], vn: p[q + 11], c, i, hp: I.boom ? 30 : I.fixo ? 160 : 60 }; o.props.push(P); this.propCol(P); }
     this.ch.set(k, o);
   }
-  propDesc(I, sc) { const b = I.box; if (b) return [R.ColliderDesc.cuboid(b[0] / 2 * sc, b[1] / 2 * sc, b[2] / 2 * sc), b[1] / 2 * sc]; return [R.ColliderDesc.cylinder(I.h / 2 * sc, I.r * sc), I.h / 2 * sc]; }
+  propDesc(I, sc) { if (I.esf) return [R.ColliderDesc.ball(I.r * sc), I.r * sc]; const b = I.box; if (b) return [R.ColliderDesc.cuboid(b[0] / 2 * sc, b[1] / 2 * sc, b[2] / 2 * sc), b[1] / 2 * sc]; return [R.ColliderDesc.cylinder(I.h / 2 * sc, I.r * sc), I.h / 2 * sc]; }
   propCol(P) { const [d, h] = this.propDesc(P.I, P.sc); P.col = this.st(d.setTranslation(P.x, P.y + h, P.z).setRotation(Y(P.yaw)), GR.PROP, P); }
   delChunk(k) { const o = this.ch.get(k); if (!o) return; for (const c of o.cols) this.rm(c); for (const p of o.props) if (p.col) { this.rm(p.col); p.col = null; } this.ch.delete(k); }
   // prédio intacto: uma caixa por volume + telhado

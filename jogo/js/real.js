@@ -8,7 +8,7 @@ export const foraReal = (x, z) => { let d = 1e9; for (const R of REAL) { const b
 export const des = a => { let x = 0, z = 0; const o = []; for (let i = 0; i < a.length; i += 2) { x += a[i]; z += a[i + 1]; o.push([x / 100, z / 100]); } return o; };
 // 1: cruzamentos (antes das estradas de fora, que chegam neles)
 export function realNos(C, nodes, X) {
-  const mask = C.mask.map(p => [p[0] / 100, p[1] / 100]), xs = mask.map(p => p[0]), zs = mask.map(p => p[1]), R = { C, nome: C.nome, i: REAL.length, n0: nodes.length, mask, bb: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], lug: C.L.map(l => ({ k: l.k, r: des(l.r) })) };
+  const mask = C.mask.map(p => [p[0] / 100, p[1] / 100]), xs = mask.map(p => p[0]), zs = mask.map(p => p[1]), R = { C, nome: C.nome, i: REAL.length, n0: nodes.length, mask, bb: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], lug: C.L.map(l => ({ k: l.k, r: des(l.r), c: l.c && des(l.c) })) };
   for (let i = 0; i < C.N.length; i += 4) nodes.push({ id: nodes.length, x: C.N[i] / 100, z: C.N[i + 1] / 100, y: 0, e: [], cid: 1, borda: C.N[i + 2], sem: C.N[i + 3] }); R.n1 = nodes.length; for (const k in C.sai) X[k] = R.n0 + C.sai[k]; REAL.push(R); return R;
 }
 // 2: ruas, cada uma com a largura que tem no mapa
