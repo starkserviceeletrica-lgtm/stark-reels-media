@@ -1,0 +1,2 @@
+import { AREAS, dentro, zonaRecife } from './areas.mjs'; import { contornos } from './predios.mjs'; import { le } from './base.mjs';
+for (const k of process.argv.slice(2)) { const A = AREAS[k], t = Date.now(), B = contornos(A.src, A.P, dentro(A)); const z = {}; for (const b of B) { const q = k === 'recife' ? zonaRecife(b.c[0], b.c[1]) : k; z[q] = (z[q] || 0) + 1; } console.log(k, B.length, z, B.reduce((a, b) => a + b.r.length, 0), ((Date.now() - t) / 1000).toFixed(1) + 's'); }

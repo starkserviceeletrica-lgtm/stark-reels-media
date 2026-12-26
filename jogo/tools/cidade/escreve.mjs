@@ -1,0 +1,2 @@
+// Escrita compacta: números variáveis em sequência, depois tudo passa pelo gzip.
+export class Esc { constructor() { this.a = new Uint8Array(1 << 20); this.n = 0; } b(v) { if (this.n >= this.a.length) { const q = new Uint8Array(this.a.length * 2); q.set(this.a); this.a = q; } this.a[this.n++] = v; } u(v) { v = Math.round(v); if (v < 0 || !Number.isFinite(v)) throw Error('u ' + v); while (v > 127) { this.b(v & 127 | 128); v = Math.floor(v / 128); } this.b(v); } s(v) { v = Math.round(v); this.u(v < 0 ? -v * 2 - 1 : v * 2); } fim() { return this.a.slice(0, this.n); } }
