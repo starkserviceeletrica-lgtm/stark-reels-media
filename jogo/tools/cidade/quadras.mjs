@@ -14,7 +14,7 @@ export function quadras(o) { // {W água, mask contornos, edges (com h), B conto
   const deck = bool(UN, pontes.flatMap(q => linha([pedaco(q.e.pts, max(0, q.a - 5), min(q.e.len, q.b + 5))], q.e.h + (q.e.ped ? .3 : 1.9), OB))); const piso = off(off(bool(UN, terra, deck), 1.2), -1.2);
   const pista = bool(UN, V.flatMap(e => linha([e.pts], e.h, OR))), nucleo = bool(UN, V.flatMap(e => linha([e.pts], e.h * .72, OR))); let Q = []; for (const ex of exs(piso, DF, pista)) { if (areaP(ex) < 5) continue; Q.push(...arredonda(ex)); }
   // toda casa tem pelo menos um metro de calçada, sem invadir o meio da rua
-  const casa = bool(DF, bool(IN, off(B, 1.05, MI, 1.6), piso), nucleo); Q = bool(UN, Q, casa); Q = off(off(Q, .35), -.35); Q = off(off(Q, -.45), .45); Q = bool(IN, Q, piso);
+  const casa = bool(DF, bool(IN, off(B, 1.05, MI, 1.6), piso), nucleo); Q = bool(UN, Q, casa); if (o.aj) Q = bool(UN, bool(DF, Q, o.aj[0]), bool(IN, o.aj[1], piso)); Q = off(off(Q, .35), -.35); Q = off(off(Q, -.45), .45); Q = bool(IN, Q, piso);
   Q = exs(Q).map(ex => ex.map(p => { const r = dpA(toR(p), .07); return r.length > 2 ? toP(r) : null; }).filter(Boolean)).filter(ex => ex.length && areaP(ex) > 5); const rua = bool(DF, piso, Q.flat());
   return { terra, piso, deck, pontes, Q, rua, pista };
 }
