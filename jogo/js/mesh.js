@@ -11,6 +11,8 @@ export const tile = l => TILE[l];
 export const arteUV = i => { const c = i % 8, l = Math.floor(i / 8), e = .0012; return [c / 8 + e, 1 - (l + 1) / 4 + e * 2, (c + 1) / 8 - e, 1 - l / 4 - e * 2]; };
 const cc = {};
 export function rgb(c) { if (typeof c !== 'string') return c; if (cc[c]) return cc[c]; const n = parseInt(c.slice(1), 16); return cc[c] = [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+// peça redonda com menos lados nas qualidades baixas (torres e potes de oito lados continuam de oito)
+const voltas = n => MB.F < 1 && n > 8 ? Math.max(8, Math.round(n * MB.F)) : n;
 export class MB {
   constructor(cap = 4096) { this.cap = cap; this.n = 0; this.ic = cap * 2; this.i = 0; this.pos = new Float32Array(cap * 3); this.nrm = new Int8Array(cap * 4); this.uv = new Float32Array(cap * 2); this.col = new Uint8Array(cap * 4); this.mat = new Uint8Array(cap * 4); this.idx = new Uint32Array(this.ic); this.ext = null; this.st = []; this.id(); this.c = [255, 255, 255]; this.ao = 255; this.m = [31, 0, 0, 0]; this.uvs = 1; this.rm = 0; }
   withExt() { this.ext = new Float32Array(this.cap * 4); this.ex = [4, 3.5, 1, 1]; return this; }
@@ -66,21 +68,21 @@ export class MB {
     return this;
   }
   // tronco de cone vertical; r0 base, r1 topo
-  cyl(x, y, z, r0, r1, h, n = 12, cap = 3, aoB) {
+  cyl(x, y, z, r0, r1, h, n = 12, cap = 3, aoB) { n = voltas(n);
     this.grow((n + 1) * 2 + (n + 1) * 2 + 2, n * 12); const s = 1 / (TILE[this.m[0]] * this.uvs), sl = (r0 - r1) / h, b = this.n, R = Math.max(r0, r1), k = Math.max(1, Math.round(6.283 * R * s)); for (let i = 0; i <= n; i++) { const a = i / n * 6.28318, c = Math.cos(a), q = Math.sin(a); this.v(x + c * r0, y, z + q * r0, c, sl, q, -i / n * k, 0, aoB ?? this.ao); this.v(x + c * r1, y + h, z + q * r1, c, sl, q, -i / n * k, h * s); }
     for (let i = 0; i < n; i++) { const p = b + i * 2; this.tri(p, p + 1, p + 3); this.tri(p, p + 3, p + 2); }
     const disc = (yy, r, up) => { const c0 = this.v(x, yy, z, 0, up, 0, 0, 0), st = this.n; for (let i = 0; i <= n; i++) { const a = i / n * 6.28318; this.v(x + Math.cos(a) * r, yy, z + Math.sin(a) * r, 0, up, 0, Math.cos(a) * r * s, Math.sin(a) * r * s); } for (let i = 0; i < n; i++) up > 0 ? this.tri(c0, st + i + 1, st + i) : this.tri(c0, st + i, st + i + 1); };
     if (cap & 1 && r1 > .001) disc(y + h, r1, 1); if (cap & 2 && r0 > .001) disc(y, r0, -1); return this;
   }
   // superfície de revolução: perfil [[r,y],...] de baixo para cima
-  lathe(x, y, z, prof, n = 14, smooth = true) {
+  lathe(x, y, z, prof, n = 14, smooth = true) { n = voltas(n);
     const m = prof.length, s = 1 / (TILE[this.m[0]] * this.uvs); if (!smooth) { for (let i = 1; i < m; i++) this.cyl(x, y + prof[i - 1][1], z, prof[i - 1][0], prof[i][0], Math.max(1e-4, prof[i][1] - prof[i - 1][1]), n, 0); return this; }
     this.grow(m * (n + 1), (m - 1) * n * 6); const b = this.n; let acc = 0; for (let j = 0; j < m; j++) { const p = prof[Math.max(0, j - 1)], q = prof[Math.min(m - 1, j + 1)]; let nr = q[1] - p[1], ny = p[0] - q[0]; if (j) acc += Math.hypot(prof[j][0] - prof[j - 1][0], prof[j][1] - prof[j - 1][1]); for (let i = 0; i <= n; i++) { const a = i / n * 6.28318, c = Math.cos(a), d = Math.sin(a); this.v(x + c * prof[j][0], y + prof[j][1], z + d * prof[j][0], c * nr, ny, d * nr, -i / n * 4, acc * s); } }
     for (let j = 0; j < m - 1; j++) for (let i = 0; i < n; i++) { const p = b + j * (n + 1) + i, q = p + n + 1; this.tri(p, q, q + 1); this.tri(p, q + 1, p + 1); } return this;
   }
-  sphere(x, y, z, rx, ry = rx, rz = rx, n = 12, m = 8) { this.grow((m + 1) * (n + 1), m * n * 6); const b = this.n; for (let j = 0; j <= m; j++) { const f = j / m * Math.PI, sy = -Math.cos(f), sr = Math.sin(f); for (let i = 0; i <= n; i++) { const a = i / n * 6.28318, c = Math.cos(a) * sr, d = Math.sin(a) * sr; this.v(x + c * rx, y + sy * ry, z + d * rz, c / rx, sy / ry, d / rz, i / n * 3, j / m * 2); } } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const p = b + j * (n + 1) + i, q = p + n + 1; this.tri(p, q, q + 1); this.tri(p, q + 1, p + 1); } return this; }
+  sphere(x, y, z, rx, ry = rx, rz = rx, n = 12, m = 8) { n = voltas(n); if (MB.F < 1 && m > 5) m = Math.max(5, Math.round(m * MB.F)); this.grow((m + 1) * (n + 1), m * n * 6); const b = this.n; for (let j = 0; j <= m; j++) { const f = j / m * Math.PI, sy = -Math.cos(f), sr = Math.sin(f); for (let i = 0; i <= n; i++) { const a = i / n * 6.28318, c = Math.cos(a) * sr, d = Math.sin(a) * sr; this.v(x + c * rx, y + sy * ry, z + d * rz, c / rx, sy / ry, d / rz, i / n * 3, j / m * 2); } } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const p = b + j * (n + 1) + i, q = p + n + 1; this.tri(p, q, q + 1); this.tri(p, q + 1, p + 1); } return this; }
   // cilindro entre dois pontos
-  rod(a, b, r, n = 6, r1 = r, cap = 0) { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz) || 1e-6; this.push().tr(a[0], a[1], a[2]).ry(Math.atan2(dx, dz)).rx(Math.acos(Math.max(-1, Math.min(1, dy / l)))); this.cyl(0, 0, 0, r, r1, l, n, cap); return this.pop(); }
+  rod(a, b, r, n = 6, r1 = r, cap = 0) { if (MB.F < .7 && n > 4 && r < .035 && !cap) n = 4; const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz) || 1e-6; this.push().tr(a[0], a[1], a[2]).ry(Math.atan2(dx, dz)).rx(Math.acos(Math.max(-1, Math.min(1, dy / l)))); this.cyl(0, 0, 0, r, r1, l, n, cap); return this.pop(); }
   tube(pts, r, n = 6) { for (let i = 1; i < pts.length; i++) this.rod(pts[i - 1], pts[i], r, n); return this; }
   // prisma: polígono convexo/estrela [[x,z],...] (horário visto de cima = topo para cima) extrudado
   prism(poly, y0, y1, top = true, sides = true, bottom = false) {
@@ -93,3 +95,4 @@ export class MB {
   reset() { this.n = this.i = 0; this.id(); this.st.length = 0; return this; }
 }
 export const transfer = m => { const t = [m.pos.buffer, m.nrm.buffer, m.uv.buffer, m.col.buffer, m.mat.buffer, m.idx.buffer]; if (m.ext) t.push(m.ext.buffer); return t; };
+MB.F = 1;

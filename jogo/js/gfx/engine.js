@@ -11,8 +11,8 @@ import { Lights } from './lights.js';
 import { makeWater } from './water.js';
 import { buildLib, LF } from '../props.js';
 export const QUAL = {
-  baixa: { tex: 256, an: 2, sh0: 1024, sh1: 768, cloud: 512, lamp: 192, scale: .62, r0: 84, r1: 280, r2: 620, r3: 1350, soft: 0, msaa: 0, sign: 1024, wn: 256 },
-  media: { tex: 512, an: 4, sh0: 1536, sh1: 1024, cloud: 768, lamp: 256, scale: .78, r0: 130, r1: 400, r2: 900, r3: 2000, soft: 0, msaa: 0, sign: 2048, wn: 512 },
+  baixa: { tex: 256, an: 2, sh0: 1024, sh1: 768, cloud: 512, lamp: 192, scale: .62, r0: 60, r1: 280, r2: 620, r3: 1350, soft: 0, msaa: 0, sign: 1024, wn: 256, F: .6 },
+  media: { tex: 512, an: 4, sh0: 1536, sh1: 1024, cloud: 768, lamp: 256, scale: .78, r0: 130, r1: 400, r2: 900, r3: 2000, soft: 0, msaa: 0, sign: 2048, wn: 512, F: .8 },
   alta: { tex: 512, an: 4, sh0: 2048, sh1: 1536, cloud: 1024, lamp: 320, scale: 1, r0: 180, r1: 540, r2: 1200, r3: 2600, soft: 1, msaa: 0, sign: 2048, wn: 512 },
   ultra: { tex: 512, an: 8, sh0: 2560, sh1: 2048, cloud: 1024, lamp: 384, scale: 1.25, r0: 220, r1: 700, r2: 1500, r3: 3000, soft: 1, msaa: 4, sign: 2048, wn: 512 },
 };
