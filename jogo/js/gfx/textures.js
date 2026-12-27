@@ -1,4 +1,5 @@
 // Texturas próprias geradas na placa de vídeo na abertura do jogo (nada é baixado).
+import { desenhaLetreiros } from '../letreiros.js';
 import * as THREE from '../../lib/three.min.js';
 import { Rng, TAU } from '../util.js';
 const N = 38;
@@ -104,7 +105,7 @@ export function signCanvas(names, S = 2048) {
 
 // ---------------------------------------------------------------- pinturas, quadros e cartazes (tudo desenhado aqui)
 export function arteCanvas(S = 2048) {
-  const cv = document.createElement('canvas'); cv.width = S; cv.height = S / 2; const g = cv.getContext('2d'), C = S / 8, r = new Rng(9), cel = (i, f) => { g.save(); g.translate((i % 8) * C, Math.floor(i / 8) * C); g.scale(C, C); g.beginPath(); g.rect(0, 0, 1, 1); g.clip(); f(); g.restore(); };
+  const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'), C = S / 8, r = new Rng(9), cel = (i, f) => { g.save(); g.translate((i % 8) * C, Math.floor(i / 8) * C); g.scale(C, C); g.beginPath(); g.rect(0, 0, 1, 1); g.clip(); f(); g.restore(); };
   const E = (x, y, a, b, c, rot = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, rot, 0, TAU); g.fill(); }, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, GR = (c0, c1, y0 = 0, y1 = 1) => { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, c0); q.addColorStop(1, c1); return q; }, LU = (x, y, a, c) => { const q = g.createRadialGradient(x, y, 0, x, y, a); q.addColorStop(0, c); q.addColorStop(1, 'rgba(255,240,190,0)'); g.fillStyle = q; g.fillRect(0, 0, 1, 1); }, P = (c, ...p) => { g.fillStyle = c; g.beginPath(); p.forEach((q, i) => i ? q.length > 2 ? g.quadraticCurveTo(q[0], q[1], q[2], q[3]) : g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.fill(); }, L = (c, w, ...p) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke(); };
   const T = (t, x, y, s, c, f = '700', al = 'center', fam = 'Georgia,serif', mw) => { g.save(); g.translate(x, y); g.scale(1 / C, 1 / C); g.fillStyle = c; g.textAlign = al; g.textBaseline = 'middle'; let z = s * C; do { g.font = `${f} ${z}px ${fam}`; z -= 1; } while (mw && g.measureText(t).width > mw * C && z > 5); g.fillText(t, 0, 0); g.restore(); };
   // figura de manto: (x, pé, altura), manto, túnica
@@ -142,5 +143,5 @@ export function arteCanvas(S = 2048) {
   // Jussaral: as duas imagens dos nichos da igreja (em cima) e duas placas
   cel(30, () => { R(0, 0, .5, .5, GR('#5f7f9c', '#a9c4d4', 0, .5)); g.save(); g.beginPath(); g.rect(0, 0, .5, .5); g.clip(); LU(.25, .17, .24, 'rgba(255,255,250,.95)'); g.save(); g.translate(.25, .5); fig(0, 0, .47, '#e4ecf4', '#ffffff', { veu: 1, pele: '#dcb090' }); g.restore(); L('#5f9ad0', .016, [.25, .3], [.235, .48]); g.restore(); g.save(); g.beginPath(); g.rect(.5, 0, .5, .5); g.clip(); R(.5, 0, .5, .5, GR('#6f7f70', '#c4c2a4', 0, .5)); LU(.75, .15, .22, 'rgba(255,246,210,.9)'); fig(.73, .5, .46, '#7a5232', '#d9d2bc', { barba: 1, cab: '#5a3a22' }); g.save(); fig(.83, .33, .2, '#f4f0e4', '#ffffff', { cab: '#8a5a30' }); g.restore(); L('#6f9a4a', .01, [.64, .46], [.65, .14]); E(.65, .12, .022, .026, '#fffdf4'); g.restore(); R(0, .5, 1, .25, '#eceae0'); T('BAR E MERCEARIA', .5, .628, .12, '#20405f', '900', 'center', 'Arial Black,Arial,sans-serif', .92); R(0, .75, 1, .25, '#f6f4ec'); R(0, .75, 1, .035, '#d8d23a'); T('POVOADO DE', .5, .835, .07, '#2f6a44', '800', 'center', 'Arial,sans-serif', .8); T('JUSSARAL', .5, .925, .12, '#1f3f2c', '900', 'center', 'Arial Black,Arial,sans-serif', .84); });
   PL(29, [['RADIOLOGIA', '#1c3f9a', '#ffffff', .9], ['FARMÁCIA', '#1f8a4a', '#ffffff', .86], ['MERCEARIA', '#f2ead2', '#b03a2a', .88], ['MERCADINHO', '#f0c23a', '#1f3a7a', .92]]);
-  return cv;
+  desenhaLetreiros(g, S); return cv;
 }

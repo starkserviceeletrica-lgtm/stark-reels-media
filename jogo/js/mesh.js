@@ -7,8 +7,8 @@ export const L = { // camadas de textura (gfx/textures.js)
 export const K = { TEX: 0, LUZ: 1, PLACA: 2, VIDRO: 3, VIA: 4, FAIXA: 5, AGUA: 6, TELA: 7 };
 const TILE = [4, 4, 2, 3.2, 1.9, 3, 1.6, 1.6, 1.8, 2.4, 2, 2, 2.4, 1.2, 3, 5, 5, 7, 4, 4, 1.6, 1.8, 1.5, 2.4, .8, 2.4, 3, 1.2, 4, 1.4, 1.2, 1, 1.6, 2.4, 2, 3, 1.3, 1.08];
 export const tile = l => TILE[l];
-// célula do cartaz de pinturas (8 colunas, 4 linhas)
-export const arteUV = i => { const c = i % 8, l = Math.floor(i / 8), e = .0012; return [c / 8 + e, 1 - (l + 1) / 4 + e * 2, (c + 1) / 8 - e, 1 - l / 4 - e * 2]; };
+// célula do cartaz de pinturas (8 colunas, 4 linhas, na metade de cima; embaixo ficam os letreiros do comércio)
+export const arteUV = i => { const c = i % 8, l = Math.floor(i / 8), e = .0012; return [c / 8 + e, 1 - (l + 1) / 8 + e, (c + 1) / 8 - e, 1 - l / 8 - e]; };
 const cc = {};
 export function rgb(c) { if (typeof c !== 'string') return c; if (cc[c]) return cc[c]; const n = parseInt(c.slice(1), 16); return cc[c] = [n >> 16 & 255, n >> 8 & 255, n & 255]; }
 // peça redonda com menos lados nas qualidades baixas (torres e potes de oito lados continuam de oito)

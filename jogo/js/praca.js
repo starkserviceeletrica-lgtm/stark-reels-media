@@ -9,6 +9,7 @@ import { Obra } from './obra.js';
 import { pincel } from './fachadas.js';
 import { escreve } from './fachadas2.js';
 import { PJ } from './jussaral.js';
+import { LISTAC, SOLTAC, PD, prepara as preparaC } from './comercio.js';
 export const PECAS = [], PRACAS = []; // {k,x,z,y,r,yaw,w,d}: o jogo usa para jato d'água e para saber o que dá para fazer
 const NO = -2.705, SU = .4363, IMP = .79; // de frente para a rua do norte, para o sul e para a Rua Imperial
 const QF = (X, Z) => [187 + .47619 * X - .87935 * Z, -283.2 + .87935 * X + .47619 * Z], MY = -1.0744; // ponto visto da porta da Matriz: X para a direita de quem olha a igreja, Z para dentro da praça
@@ -17,7 +18,7 @@ const LISTA = [ // [peça, x, z, giro, largura, fundo, desenho]
   ['bar', 80.65, -234.95, 3.033, 5.5, 8.4, 0], ['bar', 79.8, -218.95, 3.037, 4.8, 8.8, 1], ['bar', 77.8, -201.4, 3.009, 4.5, 8.2, 2], ['abrigo', 88.15, -196.6, .446, 6.2, 2.7],
   ['banheiro', 132.6, -234.2, .53, 11.7, 3.6], ['caixa', 142.2, -241, .53, 3.2, 3.2], ['academia', 103, -214.5, .79, 9, 5], ['girafa', ...QF(13.3, 18.4), MY, 5.2, 4.4], ['passadeira', ...QF(1.5, 20.75), MY, 7, 8.8], ['fitas', ...QF(-.5, 26.8), MY, 20, 1],
   ['trailer', ...QF(2.2, 102.8), MY, 5.6, 2.4], ['carrossel', ...QF(3.2, 108.4), MY, 4.8, 4.8], ['pula', ...QF(1.6, 113.2), MY, 3.2, 3.2], ['tenda', ...QF(-8.6, 111.4), 3.033, 4.4, 6.2, 0], ['tenda', ...QF(-4.6, 115.4), 3.033, 3.6, 3.6, 1], ['tenda', ...QF(-.7, 120), 3.033, 4.2, 4.2, 2], ['tenda', ...QF(23.2, 138.3), 3.033, 4.4, 4.4, 2], ['golas', 56, -206, 0, 30, 50]];
-const SOLTA = new Set(['fitas', 'passadeira', 'girafa', 'golas']); // não tomam o lugar das plantas e postes
+const SOLTA = new Set(['fitas', 'passadeira', 'girafa', 'golas', ...SOLTAC]); // não tomam o lugar das plantas e postes
 export const GOLA = [[55.4, -226.6], [60.6, -223.4], [56.8, -217.6], [64.2, -216.6], [51, -213.6], [45.6, -209.6], [47.6, -202.4], [52, -197.6], [61.6, -197.6], [55.2, -192.4], [53.6, -185.4], [66.2, -192.6], [43.4, -215]]; // árvores do jardim de baixo, cada uma no seu canteirinho
 // pracinha de Jussaral (metros no recorte do povoado); ao longo da Rua do Comércio
 const JY = -.593, LISTAJ = [['quiosquej', -126.72, 33.94, JY, 5.4, 5.2], ['mesaj', -126.39, 40.43, JY + PI / 2, 3.1, 1.1], ['bancoj', -118.69, 31.16, JY - PI / 2, 1.7, .8], ['bancoj', -130.52, 49.59, JY - PI / 2, 1.7, .8], ['bancoj', -110.6, 22.6, JY - 1.2, 1.7, .8], ['rampaj', -92.36, 22.13, -2.158, 6.4, 1.3]], CONTJ = [[-131, 11], [-122, 5], [-104, 5], [-95, 15], [-110, 32], [-139, 74], [-141, 55]];
@@ -27,7 +28,7 @@ export const voltaMatriz = (x, z, m = 20) => !!CO && x > CO.x0 - m && x < CO.x1 
 export function prepara(w) {
   terr = (x, z) => w.terrain(x, z); PECAS.length = PRACAS.length = 0; CO = CJ = null; const cont = (P, ox, oz) => { const p = P.map(q => [q[0] + ox, q[1] + oz]), xs = p.map(q => q[0]), zs = p.map(q => q[1]); return { p, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; }, poe = (T, ox, oz) => { for (const [k, x, z, yaw, wd, d, v] of T) { const X = x + ox, Z = z + oz, c = Math.cos(yaw), s = Math.sin(yaw); let y = 0, hi = -1e9; for (const [a, b] of [[0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const t = terr(X + a * wd / 2 * c + b * d / 2 * s, Z - a * wd / 2 * s + b * d / 2 * c); y += t / 5; hi = Math.max(hi, t); } PECAS.push({ k, x: X, z: Z, y: (k === 'patio' ? hi : y) + VIA + W.CURB, r: Math.max(wd, d) / 2, yaw, w: wd, d, v }); } }; for (const R of REAL) {
     if (R.nome === 'jussaral') { CJ = cont(CONTJ, R.C.ox, R.C.oz); poe(LISTAJ, R.C.ox, R.C.oz); }
-    if (R.nome === 'vitoria') { CO = cont(CONT, R.C.ox, R.C.oz); poe(LISTA, R.C.ox, R.C.oz); }
+    if (R.nome === 'vitoria') { CO = cont(CONT, R.C.ox, R.C.oz); poe(LISTA, R.C.ox, R.C.oz); preparaC(R.C.ox, R.C.oz); poe(LISTAC, R.C.ox, R.C.oz); }
     for (const b of R.C.bordas || []) { const p = des(b), xs = p.map(q => q[0]), zs = p.map(q => q[1]); PRACAS.push({ p, b: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] }); }
   }
 }
@@ -35,7 +36,7 @@ export const naJus = (x, z) => !!CJ && x > CJ.x0 && x < CJ.x1 && z > CJ.z0 && z 
 export const naPeca = (x, z, m = 0) => PECAS.some(o => { const dx = x - o.x, dz = z - o.z, c = Math.cos(o.yaw), s = Math.sin(o.yaw); return !SOLTA.has(o.k) && Math.abs(dx * c - dz * s) < o.w / 2 + m && Math.abs(dx * s + dz * c) < o.d / 2 + m; });
 export const noCanteiro = (x, z) => PRACAS.some(o => x > o.b[0] && x < o.b[2] && z > o.b[1] && z < o.b[3] && inPoly(x, z, o.p));
 const PEQ = new Set(['pula', 'carrossel', 'trailer', 'tenda', 'academia', 'golas', 'fitas', 'palmreal', 'bancoj', 'mesaj', 'rampaj', 'passadeira']); // somem de longe
-export function pracas(O, cx, cz) { for (const f of PECAS) { if (Math.floor((f.x + W.HALF) / W.CH) !== cx || Math.floor((f.z + W.HALF) / W.CH) !== cz) continue; const q = new Obra(O, f); if (q.lod === 2 && PEQ.has(f.k)) continue; (FAZ[f.k] || PJ[f.k])?.(q, f, O); q.fim(); } }
+export function pracas(O, cx, cz) { for (const f of PECAS) { if (Math.floor((f.x + W.HALF) / W.CH) !== cx || Math.floor((f.z + W.HALF) / W.CH) !== cz) continue; const q = new Obra(O, f); if (q.lod === 2 && PEQ.has(f.k)) continue; (FAZ[f.k] || PJ[f.k] || PD[f.k])?.(q, f, O); q.fim(); } }
 // parede de forma livre com furos redondos: contorno P, furos [x,y,r,ky], entre z0 e z1
 function vazada(q, P, F, z0, z1, cor, cor2 = cor) { const S = q.S, n = q.lod ? 12 : 26, H = F.map(([x, y, r, k = 1]) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * TAU) * r, y + Math.sin(i / n * TAU) * r * k])), t = 1 / tile(L.REBOCO), A = [], ho = []; for (const r of [P, ...H]) { if (A.length) ho.push(A.length / 2); for (const p of r) A.push(p[0], p[1]); } const T = earcut(A, ho), N = A.length / 2; for (const [z, sg, c] of [[z1, 1, cor], [z0, -1, cor2]]) { S.mt(L.REBOCO, c); S.grow(N, T.length); const b = S.n; for (let i = 0; i < N; i++) S.v(A[i * 2], A[i * 2 + 1], z, 0, 0, sg, A[i * 2] * t, A[i * 2 + 1] * t); for (let i = 0; i < T.length; i += 3) { const [a, d, e] = [T[i], T[i + 1], T[i + 2]], ar = (A[d * 2] - A[a * 2]) * (A[e * 2 + 1] - A[a * 2 + 1]) - (A[d * 2 + 1] - A[a * 2 + 1]) * (A[e * 2] - A[a * 2]); ar * sg > 0 ? S.tri(b + a, b + d, b + e) : S.tri(b + a, b + e, b + d); } }
   S.mt(L.REBOCO, cor); const volta = (r, inv) => { let ar = 0; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; ar += a[0] * b[1] - b[0] * a[1]; } for (let i = 0; i < r.length; i++) { let a = r[i], b = r[(i + 1) % r.length]; if (ar > 0 === inv) [a, b] = [b, a]; S.quad([a[0], a[1], z1], [a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1]); } }; volta(P, false); H.forEach(h => volta(h, true)); }

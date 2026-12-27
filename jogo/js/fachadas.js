@@ -3,7 +3,9 @@
 import earcut from '../lib/earcut.js';
 import { PI, TAU, lerp, hyp, inPoly } from './util.js';
 import { L, K, tile, arteUV } from './mesh.js';
+import { letUV, letProp, VAZIO } from './letreiros.js';
 import { FACH2 } from './fachadas2.js';
+import { FACH3 } from './fachadas3.js';
 // pincel da fachada: x anda da esquerda para a direita de quem olha da rua, y sobe, z sai da parede
 export function pincel(S, l, lod = 0) {
   const f = { S, l, lod };
@@ -18,6 +20,8 @@ export function pincel(S, l, lod = 0) {
   f.rolo = (x, w, h, c = '#c9ccca', y = 0) => { S.mt(L.ZINCO, c, 0, 150, 50); S.push().tr(x + w / 2, y + h / 2, .05).rz(PI / 2); S.box(0, -w / 2, 0, h, w, .04, 16); S.pop(); f.b(x - .06, y + h, w + .12, .22, '#9a9d9c', .16, L.METAL, 150, 60); return f; };
   f.portao = (x, y, w, h, c, passo) => { f.esc(x, y, w, h); return f.bar(x, y, w, h, c, passo); };
   f.placa = (i, k, x, y, w, h, c = '#202426', z = .12) => { f.b(x - .05, y - .05, w + .1, h + .1, c, z, L.METAL, 130, 40); const u = arteUV(i), v0 = lerp(u[3], u[1], k / 4 + .003), v1 = lerp(u[3], u[1], (k + 1) / 4 - .003); S.mt(L.LISO, '#ffffff', K.PLACA, 1, 150); S.quad([x, y, z + .015], [x + w, y, z + .015], [x + w, y + h, z + .015], [x, y + h, z + .015], [u[0], v1, u[2], v1, u[2], v0, u[0], v0]); return f; };
+  // letreiro com letra de verdade sobre um painel da cor 'c' (js/letreiros.js); lum é o quanto acende de noite, p a grossura do painel (0 = só a tinta)
+  f.letr = (n, x, y, w, h, c, z = .14, o = {}) => { const p = o.p ?? .1, m = o.m ?? .06, k = letProp(n), W = w * (1 - m * 2), H = h * (1 - m * 2), a = Math.min(W, H * k * (o.est || 1.12)), b = Math.min(H, a / k * (o.est || 1.12)), X = x + (w - a) * (o.al ?? .5), Y = y + (h - b) / 2, u = letUV(n), v = VAZIO; if (p) { S.mt(L.LISO, c, 0, 130); S.box(x + w / 2, y, z - p / 2, w, h, p, 15); } S.mt(L.LISO, c, K.PLACA, 2, o.lum ?? 130); if (p || o.f) S.quad([x, y, z], [x + w, y, z], [x + w, y + h, z], [x, y + h, z], [v[0], v[1], v[0], v[1], v[0], v[1], v[0], v[1]]); S.quad([X, Y, z + .012], [X + a, Y, z + .012], [X + a, Y + b, z + .012], [X, Y + b, z + .012], [u[0], u[1], u[2], u[1], u[2], u[3], u[0], u[3]]); return f; };
   f.quadro = (i, x, y, w, h, z = .1) => { const u = arteUV(i); S.mt(L.LISO, '#ffffff', K.PLACA, 1, 150); S.quad([x, y, z], [x + w, y, z], [x + w, y + h, z], [x, y + h, z], [u[0], u[1], u[2], u[1], u[2], u[3], u[0], u[3]]); return f; };
   f.pol = (c, P, z = .03, m = L.REBOCO) => { S.mt(m, c); const F = []; for (const p of P) F.push(p[0], p[1]); const T = earcut(F), t = 1 / tile(m); S.grow(P.length, T.length); const n = S.n; for (const p of P) S.v(p[0], p[1], z, 0, 0, 1, p[0] * t, p[1] * t); for (let i = 0; i < T.length; i += 3) { const A = P[T[i]], B = P[T[i + 1]], C = P[T[i + 2]]; (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) > 0 ? S.tri(n + T[i], n + T[i + 1], n + T[i + 2]) : S.tri(n + T[i], n + T[i + 2], n + T[i + 1]); } return f; };
   f.arc = (x, y, r0, r1, a0, a1, c, z = .035, ky = 1) => { const n = Math.max(3, Math.ceil(Math.abs(a1 - a0) / TAU * (lod ? 14 : 28))), A = [], B = []; for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n); A.push([x + Math.cos(a) * r1, y + Math.sin(a) * r1 * ky]); if (r0) B.unshift([x + Math.cos(a) * r0, y + Math.sin(a) * r0 * ky]); } if (!r0 && Math.abs(a1 - a0) < TAU - .01) B.push([x, y]); return f.pol(c, [...A, ...B], z); };
@@ -112,9 +116,9 @@ const FPIR = [
 ];
 // telhado de cada casa da praça, visto do alto: 1 barro, 3 fibrocimento, 4 metal (e o tom); quem não está aqui é laje. Fica atrás da platibanda, como na rua
 const TETO = { 0: [1], 1: [1], 3: [1], 4: [1], 5: [1], 7: [1], 8: [3, '#55534f'], 9: [3, '#8d8a83'], 11: [1], 12: [3, '#5c5a58'], 13: [1], 14: [3, '#6c6a67'], 16: [3, '#5f6166'], 17: [1], 19: [1], 20: [1], 21: [3, '#5c5a58'], 22: [3, '#565960'], 23: [3, '#6a6864'], 24: [1], 25: [4, '#c9c5bb'], 27: [1], 28: [4, '#e2e0da'], 29: [1], 30: [1] }; for (const i in TETO) FACH[i].t = TETO[i];
-FACH.push(...FACH2);
+FACH.push(...FACH2, ...FACH3);
 const FACHS = { vitoria: FACH, jussaral: FJUS, pirituba: FPIR };
 const perto = (a, x, z) => Math.abs(a[0] - x) < 34 && Math.abs(a[1] - z) < 34;
 export const fachadaEm = (nome, r, ox, oz) => FACHS[nome] ? FACHS[nome].find(f => perto(f.p, r[0][0] - ox, r[0][1] - oz) && inPoly(f.p[0] + ox, f.p[1] + oz, r)) : null;
 const LADO = p => p[1] < -300 || p[1] < -237 - (p[0] - 20) * .16 ? [.41, .91] : p[1] > -170 ? [.17, -.98] : [-.57, -.82]; // para que lado a frente principal olha: a praça
-export function fachada(S, b, lod) { const fa = b.fa, n = fa.n9 || (fa.n9 = fa.o || LADO(fa.p)), V = b.pw.filter(w => (w.t === 1 || fa.q) && w.l > 3.5).map(w => [w, (-w.dz * n[0] + w.dx * n[1]) * 30 + w.l]).sort((a, c) => c[1] - a[1]).map(q => q[0]), fr = V[0] || b.frente, w2 = fa.o2 ? V.slice(1).sort((a, c) => (c.l > 6) - (a.l > 6) || (-c.dz + a.dz) * fa.o2[0] + (c.dx - a.dx) * fa.o2[1])[0] : V.slice(1).sort((a, c) => c.l - a.l)[0]; for (const w of [fr, w2]) { if (!w) continue; const g = w === fr ? fa.d : fa.l2; if (!g) continue; S.push().tr(w.x, b.y, w.z).ry(Math.atan2(-w.dz, w.dx)); g(pincel(S, w.l, lod), w.l); S.pop(); } }
+export function fachada(S, b, lod) { const fa = b.fa, n = fa.n9 || (fa.n9 = fa.o || LADO(fa.p)), V = b.pw.filter(w => (w.t === 1 || fa.q) && w.l > 3.5).map(w => [w, (-w.dz * n[0] + w.dx * n[1]) * 30 + w.l]).sort((a, c) => c[1] - a[1]).map(q => q[0]), fr = V[0] || b.frente, w2 = fa.o2 ? V.slice(1).sort((a, c) => (c.l > 6) - (a.l > 6) || (-c.dz + a.dz) * fa.o2[0] + (c.dx - a.dx) * fa.o2[1])[0] : V.slice(1).sort((a, c) => c.l - a.l)[0]; for (const w of [fr, w2]) { if (!w) continue; const g = w === fr ? fa.d : fa.l2; if (!g) continue; S.push().tr(w.x, b.y, w.z).ry(Math.atan2(-w.dz, w.dx)); const f = pincel(S, w.l, lod); f.sg = b.gst === 10 && w === fr; g(f, w.l); S.pop(); } }
