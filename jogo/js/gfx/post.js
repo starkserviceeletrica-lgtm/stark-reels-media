@@ -15,7 +15,7 @@ export class Post {
     this.mComp = fsMat(`${H}uniform sampler2D t,b,x;uniform float uE,uBl,uSp,uSat,uHurt,uGray,uT,uFade,uAsp,uZoom;uniform vec3 uTint;
       vec3 aces(vec3 c){const mat3 A=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=A*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return clamp(B*c,0.,1.);}
       void main(){vec2 d=vU-.5;float r2=dot(d*vec2(1.,.8),d*vec2(1.,.8));vec3 c;if(uSp>.01){c=vec3(0);float k=uSp*.10*smoothstep(.03,.35,r2);for(int i=0;i<6;i++)c+=texture(t,vU-d*k*float(i)/5.).rgb;c/=6.;}else c=texture(t,vU).rgb;
-      c+=texture(b,vU).rgb*uBl;c*=uE*uTint*exp2(texelFetch(x,ivec2(0),0).r);c*=1.-.55*smoothstep(.10,.62,r2);c=aces(c*1.65);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(c,c*c*(3.-2.*c),.30);c*=mix(vec3(.93,1.0,1.07),vec3(1.04,1.,.94),smoothstep(.02,.55,l));c=mix(vec3(l),c,uSat*(1.-uGray));c=mix(c,c*vec3(1.1,.35,.3),uHurt*smoothstep(.03,.34,r2));
+      c+=texture(b,vU).rgb*uBl;c*=uE*uTint*exp2(texelFetch(x,ivec2(0),0).r);c*=1.-.55*smoothstep(.10,.62,r2);c=aces(c*1.65);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(c,c*c*(3.-2.*c),.30);c*=mix(vec3(.94,1.0,1.06),vec3(1.012,1.,.975),smoothstep(.02,.55,l));c=mix(vec3(l),c,uSat*(1.-uGray));c=mix(c,c*vec3(1.1,.35,.3),uHurt*smoothstep(.03,.34,r2));
       if(uZoom>.5){vec2 q=d*vec2(uAsp,1.);float z=length(q);c*=smoothstep(.47,.462,z);c*=1.-.85*step(min(abs(q.x),abs(q.y)),.0012)*step(z,.47);}
       c=pow(c,vec3(1./2.2));c+=(fract(52.9829189*fract(dot(gl_FragCoord.xy+uT,vec2(.06711056,.00583715))))-.5)/200.;c*=1.-uFade;o=vec4(c,dot(c,vec3(.299,.587,.114)));}`, this.C);
     this.F = { t: { value: null }, px: v2(), uSh: { value: .35 } };

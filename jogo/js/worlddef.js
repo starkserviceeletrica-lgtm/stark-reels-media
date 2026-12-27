@@ -168,6 +168,8 @@ export const inCity = (x, z) => x > -240 && x < 1560 && z > CITY_Z0 - 60 && z < 
 
 // matas e pastos marcados pelas fotos: [x, z, raio, quanto tem de mata]
 export const MATAS = [[-3080, -3780, 330, .96], [-2990, -3960, 260, .96], [-3420, -4010, 150, .02]];
+// serros em volta de Vitória: [altura, largura para cada lado, pontos da crista]; ficam longe das estradas
+export const SERROS = [[176, 400, [[-1790, 2600], [-1850, 2950], [-2060, 3420], [-1960, 3850]]], [140, 470, [[-2880, 2960], [-3330, 3170], [-3680, 3050], [-4060, 3420]]], [92, 300, [[-1240, 190], [-1150, 480], [-1230, 860]]], [118, 400, [[-1260, -540], [-1100, -830], [-1220, -1200], [-1060, -1640]]], [112, 470, [[-2640, -1990], [-3150, -1790], [-3560, -2050], [-4180, -1790]]], [70, 260, [[-5080, 2960], [-4700, 3080]]], [190, 800, [[-7300, -2600], [-7000, -300]]], [210, 850, [[-7100, 300], [-7500, 2500]]]];
 // ---------------------------------------------------------------- relevo bruto (antes da erosão e das estradas)
 // morros de pedra de Noronha: paredões quase em pé
 function pico(x, z, h) { for (const [px, pz, r, a] of PICOS) { const d = hyp(x - px, z - pz) * (1 + .22 * noise2((x - px) / 26, (z - pz) / 26, 64)) / r; if (d < 1.25) h = Math.max(h, h * .5 + a * sstep(1.2, .22, d) ** 1.35 * (.88 + .22 * ridge2(x / 38, z / 38, 3, 65))); } return h; }
@@ -178,6 +180,7 @@ function serra(x, z) {
   const mt = m1 * (95 + 105 * rd + 16 * rd2) + m2 * (45 + 52 * rd2) + m3 * (26 + 40 * rd2); /* serra baixa e verde, como a da zona da mata */
   return mt;
 }
+export function serro(x, z) { let m = 0, X = 0, Z = 0; for (const [hh, rr, P] of SERROS) { let d = 1e9; if (x < P.x0 - rr * 1.5) continue; if (!P.x0) { P.x0 = Math.min(...P.map(p => p[0])); P.x1 = Math.max(...P.map(p => p[0])); P.z0 = Math.min(...P.map(p => p[1])); P.z1 = Math.max(...P.map(p => p[1])); } if (x < P.x0 - rr * 1.5 || x > P.x1 + rr * 1.5 || z < P.z0 - rr * 1.5 || z > P.z1 + rr * 1.5) continue; if (!X) { X = x + 120 * noise2(x / 380, z / 380, 71) + 34 * noise2(x / 120, z / 120, 73); Z = z + 120 * noise2(x / 380, z / 380, 74) + 34 * noise2(x / 120, z / 120, 75); } for (let i = 1; i < P.length; i++) { const [ax, az] = P[i - 1], dx = P[i][0] - ax, dz = P[i][1] - az, u = clamp(((X - ax) * dx + (Z - az) * dz) / (dx * dx + dz * dz)); d = Math.min(d, hyp(ax + dx * u - X, az + dz * u - Z)); } const e = d / rr; if (e < 1) { const b = .5 + .5 * Math.cos(e * PI); m = Math.max(m, hh * b * lerp(.3 + .8 * ridge2(X / 640, Z / 640, 3, 72), .92, b * b * .45)); } } return m; }
 export function rawHeight(x, z) {
   const wild = 1 - sstep(-1150, -980, z) * (1 - sstep(1330, 1500, z)) * sstep(900, 1200, x);
   const nC = (fbm2(x / 210, z / 210, 4, 5) * 62 + fbm2(x / 60, z / 60, 2, 6) * 9) * wild;
@@ -195,6 +198,8 @@ export function rawHeight(x, z) {
   h += clamp(rur) * sstep(60, 420, t) * (9 + 17 * fbm2(x / 420, z / 420, 4, 21) + 5 * fbm2(x / 110, z / 110, 3, 22));
   // interior: morros maiores entre Vitória e Pirituba e para o sul
   if (x < -1500) h += sstep(-1500, -2600, x) * (10 + 40 * ridge2(x / 980, z / 980, 3, 24) * (.6 + .4 * noise2(x / 1500, z / 1500, 25))) * sstep(60, 500, t);
+  // morros verdes em volta de Vitória, como na foto de drone: a cidade fica num fundo de vale
+  if (x < -640) h += serro(x, z) * sstep(30, 260, t);
   // Serra das Russas, no oeste (o mesmo maciço de antes, espelhado: xs, zs são as coordenadas dele)
   if (x < -3000 && z > 2000) { const xs = x + 3550, zs = 3020 - z; h += serra(xs, zs) * sstep(20, 380, t); }
   // morro da vila

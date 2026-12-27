@@ -3,6 +3,7 @@
 import earcut from '../lib/earcut.js';
 import { PI, TAU, lerp, hyp, inPoly } from './util.js';
 import { L, K, tile, arteUV } from './mesh.js';
+import { FACH2 } from './fachadas2.js';
 // pincel da fachada: x anda da esquerda para a direita de quem olha da rua, y sobe, z sai da parede
 export function pincel(S, l, lod = 0) {
   const f = { S, l, lod };
@@ -111,8 +112,9 @@ const FPIR = [
 ];
 // telhado de cada casa da praça, visto do alto: 1 barro, 3 fibrocimento, 4 metal (e o tom); quem não está aqui é laje. Fica atrás da platibanda, como na rua
 const TETO = { 0: [1], 1: [1], 3: [1], 4: [1], 5: [1], 7: [1], 8: [3, '#55534f'], 9: [3, '#8d8a83'], 11: [1], 12: [3, '#5c5a58'], 13: [1], 14: [3, '#6c6a67'], 16: [3, '#5f6166'], 17: [1], 19: [1], 20: [1], 21: [3, '#5c5a58'], 22: [3, '#565960'], 23: [3, '#6a6864'], 24: [1], 25: [4, '#c9c5bb'], 27: [1], 28: [4, '#e2e0da'], 29: [1], 30: [1] }; for (const i in TETO) FACH[i].t = TETO[i];
+FACH.push(...FACH2);
 const FACHS = { vitoria: FACH, jussaral: FJUS, pirituba: FPIR };
 const perto = (a, x, z) => Math.abs(a[0] - x) < 34 && Math.abs(a[1] - z) < 34;
 export const fachadaEm = (nome, r, ox, oz) => FACHS[nome] ? FACHS[nome].find(f => perto(f.p, r[0][0] - ox, r[0][1] - oz) && inPoly(f.p[0] + ox, f.p[1] + oz, r)) : null;
 const LADO = p => p[1] < -300 || p[1] < -237 - (p[0] - 20) * .16 ? [.41, .91] : p[1] > -170 ? [.17, -.98] : [-.57, -.82]; // para que lado a frente principal olha: a praça
-export function fachada(S, b, lod) { const fa = b.fa, n = fa.n9 || (fa.n9 = fa.o || LADO(fa.p)), V = b.pw.filter(w => (w.t === 1 || fa.q) && w.l > 3.5).map(w => [w, (-w.dz * n[0] + w.dx * n[1]) * 30 + w.l]).sort((a, c) => c[1] - a[1]).map(q => q[0]), fr = V[0] || b.frente, w2 = V.slice(1).sort((a, c) => c.l - a.l)[0]; for (const w of [fr, w2]) { if (!w) continue; const g = w === fr ? fa.d : fa.l2; if (!g) continue; S.push().tr(w.x, b.y, w.z).ry(Math.atan2(-w.dz, w.dx)); g(pincel(S, w.l, lod), w.l); S.pop(); } }
+export function fachada(S, b, lod) { const fa = b.fa, n = fa.n9 || (fa.n9 = fa.o || LADO(fa.p)), V = b.pw.filter(w => (w.t === 1 || fa.q) && w.l > 3.5).map(w => [w, (-w.dz * n[0] + w.dx * n[1]) * 30 + w.l]).sort((a, c) => c[1] - a[1]).map(q => q[0]), fr = V[0] || b.frente, w2 = fa.o2 ? V.slice(1).sort((a, c) => (c.l > 6) - (a.l > 6) || (-c.dz + a.dz) * fa.o2[0] + (c.dx - a.dx) * fa.o2[1])[0] : V.slice(1).sort((a, c) => c.l - a.l)[0]; for (const w of [fr, w2]) { if (!w) continue; const g = w === fr ? fa.d : fa.l2; if (!g) continue; S.push().tr(w.x, b.y, w.z).ry(Math.atan2(-w.dz, w.dx)); g(pincel(S, w.l, lod), w.l); S.pop(); } }

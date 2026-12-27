@@ -3,7 +3,7 @@ import * as THREE from '../../lib/three.min.js';
 import { COMMON, TBN } from './lib.glsl.js';
 import { K } from '../mesh.js';
 const RM = (vs, fs, U, extra = {}, o = {}, def = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, uniforms: { ...U, ...extra }, defines: { ...U._def, ...def }, ...o });
-const VH = `precision highp float;precision highp int;precision highp sampler2D;uniform mat4 projectionMatrix,viewMatrix,modelMatrix;uniform sampler2D uMask;in vec3 position;in vec3 chk;bool hid(){return chk.z>.5&&abs(texelFetch(uMask,ivec2(chk.xy+.5),0).r*255.-chk.z)>.5;}`; // chk = pedaço e nível de distância; a máscara diz que nível aparece em cada pedaço
+const VH = `precision highp float;precision highp int;precision highp sampler2D;uniform mat4 projectionMatrix,viewMatrix,modelMatrix;uniform vec3 cameraPosition;uniform sampler2D uMask;in vec3 position;in vec3 chk;bool hid(){return chk.z>.5&&abs(texelFetch(uMask,ivec2(chk.xy+.5),0).r*255.-chk.z)>.5;}`; // chk = pedaço e nível de distância; a máscara diz que nível aparece em cada pedaço
 const WET = /*glsl*/`
 void wetness(inout vec3 alb,inout float ro,inout vec3 N,vec3 P,float por){if(uWet<.01)return;float up=smoothstep(.55,.95,N.y);float pud=smoothstep(.50,.66,vnoise(P.xz*.31)*.6+vnoise(P.xz*.9)*.4+uWet*.10)*up*step(.3,uWet);alb*=mix(1.,.52,uWet*por*(.35+.65*up));ro=mix(ro,mix(.28,.045,pud),uWet*(.4+.6*up));if(pud>0.){vec2 q=P.xz*2.3;vec2 c=fract(q)-.5;float k=hash(q),t=fract(uTime*1.3+k);float d=length(c);float rp=sin((d-t*.5)*46.)*smoothstep(.08,.0,abs(d-t*.5))*(1.-t);N=normalize(mix(N,vec3(0,1,0),pud*uWet)+vec3(c.x,0.,c.y)/max(d,.02)*rp*.13*pud*step(.25,uWet));}}`;
 export function makeMaterials(U) {
@@ -23,7 +23,7 @@ vec3 p=position;vN=nrm.xyz;
 #endif
 vC=col;
 #endif
-vP=p;vU=uv;vM=mat;vR=nrm.w*127.;if(hid()){gl_Position=vec4(2,2,2,1);return;}gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
+vP=p;vU=uv;vM=mat;vR=nrm.w*127.;if(hid()){gl_Position=vec4(2,2,2,1);return;}gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(p-cameraPosition),1.);}`;
   const ROAD = /*glsl*/`
 float ln(float x,float c,float w,float fw){return clamp((w*.5-abs(x-c))/fw+.5,0.,1.)*min(1.,w/fw);}
 float dash(float s,float on,float per,float fw){float q=fract(s/per)*per;return mix(clamp(min(q,on-q)/fw+.5,0.,1.),on/per,smoothstep(per*.2,per*.6,fw));}
@@ -79,7 +79,7 @@ vec3 p=(modelMatrix*vec4(position,1.)).xyz;vN=mat3(modelMatrix)*nrm.xyz;
 #else
 vec3 p=position;vN=nrm.xyz;
 #endif
-vP=p;vU=uv;vC=col;vM=mat;vE=ext;if(hid()){gl_Position=vec4(2,2,2,1);return;}gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
+vP=p;vU=uv;vC=col;vM=mat;vE=ext;if(hid()){gl_Position=vec4(2,2,2,1);return;}gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(p-cameraPosition),1.);}`;
   const facFS = `${COMMON}${WET}
 uniform sampler2DArray tA,tB;uniform vec4 uLitP;in vec3 vP;flat in vec3 vN;in vec2 vU;in vec4 vC;flat in vec4 vM,vE;out vec4 oC;
 vec3 pick(float h){return h<.2?vec3(.62,.55,.45):h<.4?vec3(.50,.55,.55):h<.6?vec3(.66,.60,.52):h<.8?vec3(.55,.42,.34):vec3(.42,.48,.44);}
@@ -152,12 +152,12 @@ void main(){
  oC=vec4(fog(col,vP),1.);}`;
   M.facade = RM(facVS, facFS, U); M.facadeObj = RM(facVS, facFS, U, {}, {}, { MODEL: 1 });
   // ---------------------------------------------------------------- folhagem
-  const folVS = `${VH}in vec4 nrm,col,mat;in vec2 uv;uniform float uTime;uniform vec3 uWindv;out vec3 vP,vN;out vec2 vU;out vec4 vC;flat out float vL;void main(){vL=mat.x;vec3 p=position;float s=mat.y/255.;float ph=dot(p.xz,vec2(.13,.17));vec2 w=uWindv.xy*(.5+.5*sin(uTime*1.7+ph)+.35*sin(uTime*3.9+ph*3.1+p.y));p.xz+=w*s*s*.55*uWindv.z;p.xz+=.022*s*vec2(sin(uTime*6.+p.y*5.+p.x*3.),cos(uTime*5.3+p.x*4.+p.z*3.))*uWindv.z;vP=p;vN=nrm.xyz;vU=uv;vC=col;if(hid()){gl_Position=vec4(2,2,2,1);return;}gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
+  const folVS = `${VH}in vec4 nrm,col,mat;in vec2 uv;uniform float uTime;uniform vec3 uWindv;out vec3 vP,vN;out vec2 vU;out vec4 vC;flat out float vL;void main(){vL=mat.x;vec3 p=position;float s=mat.y/255.;float ph=dot(p.xz,vec2(.13,.17));vec2 w=uWindv.xy*(.5+.5*sin(uTime*1.7+ph)+.35*sin(uTime*3.9+ph*3.1+p.y));p.xz+=w*s*s*.55*uWindv.z;p.xz+=.022*s*vec2(sin(uTime*6.+p.y*5.+p.x*3.),cos(uTime*5.3+p.x*4.+p.z*3.))*uWindv.z;vP=p;vN=nrm.xyz;vU=uv;vC=col;if(hid()){gl_Position=vec4(2,2,2,1);return;}gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(p-cameraPosition),1.);}`;
   const folFS = `${COMMON}uniform sampler2D uLeaf;in vec3 vP,vN;in vec2 vU;in vec4 vC;flat in float vL;out vec4 oC;void main(){vec4 t=texture(uLeaf,vU);vec2 q=vU*1024.;float lod=.5*log2(max(dot(dFdx(q),dFdx(q)),dot(dFdy(q),dFdy(q)))+1e-6);float a=t.a*(1.+max(0.,lod)*.32);if(vL>.5&&vL<4.5||vL>6.5){vec3 fn=normalize(cross(dFdx(vP),dFdy(vP)));a*=smoothstep(.02,.34,abs(dot(fn,normalize(uCam-vP))));}if(a<.5)discard;
  vec3 N=normalize(vN),V=normalize(uCam-vP);vec3 alb=t.rgb*t.rgb*vC.rgb*vC.rgb*1.25;alb*=.8+.4*vnoise(vP.xz*.06);float ao=vC.a*vC.a;float nl=dot(N,uSunDir),s=shadow(vP,N);float df=max(0.,nl*.75+.25);float tr=max(0.,-dot(N,uSunDir)*.5+.5)*(.25+1.1*pow(max(0.,dot(-V,uSunDir)),4.));vec3 c=alb/PI*uSunCol*s*(df*mix(.5,1.,ao)+tr*vec3(1.1,1.15,.55)*ao);c+=alb*ambient(N)*ao*1.05*skyVis(vP);c+=alb*lampAt(vP,vec3(0,1,0))*ao;float F=.04*pow(1.-max(dot(N,V),0.),3.);c+=F*uAmbUp*ao;oC=vec4(fog(c,vP),1.);}`;
   M.foliage = RM(folVS, folFS, U, {}, { side: THREE.DoubleSide });
   // ---------------------------------------------------------------- terreno
-  const terVS = `${VH}out vec3 vP;void main(){vP=position;if(hid()){gl_Position=vec4(2,2,2,1);return;}gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
+  const terVS = `${VH}out vec3 vP;void main(){vP=position;if(hid()){gl_Position=vec4(2,2,2,1);return;}gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(position-cameraPosition),1.);}`;
   const terFS = `${COMMON}${WET}uniform sampler2DArray tA,tB;uniform sampler2D uTN,uTS;in vec3 vP;out vec4 oC;
 void smp(float l,vec3 P,vec3 N,float ts,out vec4 a,out vec4 b,out vec3 n){vec3 q=P/ts;vec3 A=abs(N);vec2 u;if(l==17.&&A.y<.72){if(A.x>A.z){u=q.zy;}else u=q.xy;}else u=q.xz;vec3 dx=dFdx(q),dy=dFdy(q);vec2 gx=l==17.&&A.y<.72?(A.x>A.z?dx.zy:dx.xy):dx.xz,gy=l==17.&&A.y<.72?(A.x>A.z?dy.zy:dy.xy):dy.xz;a=textureGrad(tA,vec3(u,l),gx,gy);b=textureGrad(tB,vec3(u,l),gx,gy);vec2 k=b.xy*2.-1.;n=l==17.&&A.y<.72?(A.x>A.z?normalize(N+vec3(0,k.y,k.x)):normalize(N+vec3(k.x,k.y,0))):normalize(N+vec3(k.x,0,k.y));}
 void main(){vec2 w=vP.xz/6144.+.5;vec4 tn=texture(uTN,w),s=texture(uTS,(vP.xz+6144.)/12288.);vec3 N;N.xz=tn.xy*2.-1.;N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));N=normalize(N);vec3 V=normalize(uCam-vP);float ns=vnoise(vP.xz*.07),n2=vnoise(vP.xz*.35);
@@ -169,10 +169,10 @@ void main(){vec2 w=vP.xz/6144.+.5;vec4 tn=texture(uTN,w),s=texture(uTS,(vP.xz+61
  vec3 c=lit(vP,N,V,alb,ro,0.,tn.z*mix(1.,b.b,.7),0.,vec3(0));oC=vec4(fog(c,vP),1.);}`;
   M.terrain = RM(terVS, terFS, U, {}, { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
   // chão de muito longe: cor média de cada lugar, vinda do retrato do mapa visto de cima
-  M.aerea = RM(`${VH}in vec4 nrm;out vec3 vP,vN;void main(){vP=position;vN=nrm.xyz;if(hid()){gl_Position=vec4(2,2,2,1);return;}gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+  M.aerea = RM(`${VH}in vec4 nrm;out vec3 vP,vN;void main(){vP=position;vN=nrm.xyz;if(hid()){gl_Position=vec4(2,2,2,1);return;}gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(position-cameraPosition),1.);}`,
     `${COMMON}uniform sampler2D uAerea;in vec3 vP,vN;out vec4 oC;void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 p=vP.xz,e=abs(p)-6140.;/* fora do mapa: repete um pedaço de mata e cana */if(max(e.x,e.y)>0.)p=vec2(-3900.,4900.)+abs(fract(p/vec2(3000.,2400.))*2.-1.)*vec2(1500.,1200.);vec3 t=texture(uAerea,(p+6144.)/12288.).rgb;vec3 alb=t*t*(.82+.24*vnoise(vP.xz*.045)+.12*vnoise(vP.xz*.011));float ro=mix(.95,.4,uWet*.6);oC=vec4(fog(lit(vP,N,V,alb*mix(1.,.62,uWet),ro,0.,1.,0.,vec3(0)),vP),1.);}`, U, {}, { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
   // ---------------------------------------------------------------- profundidade (sombras)
-  const dFS = `precision highp float;void main(){}`, dVS = `precision highp float;precision highp int;uniform mat4 projectionMatrix,viewMatrix,modelMatrix;in vec3 position;
+  const dFS = `precision highp float;void main(){}`, dVS = `precision highp float;precision highp int;uniform mat4 projectionMatrix,viewMatrix,modelMatrix;uniform vec3 cameraPosition;in vec3 position;
 #ifdef INST
 in vec4 iA,iB;vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 #endif
@@ -182,8 +182,8 @@ vec3 p=qr(iB,position*iA.w)+iA.xyz;
 #else
 vec3 p=(modelMatrix*vec4(position,1.)).xyz;
 #endif
-gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
+gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(p-cameraPosition),1.);}`;
   const dO = { side: THREE.DoubleSide, colorWrite: false }; M.depth = RM(dVS, dFS, {}, {}, dO); M.depthInst = RM(dVS, dFS, {}, {}, dO, { INST: 1 });
-  M.depthLeaf = RM(`precision highp float;uniform mat4 projectionMatrix,viewMatrix;in vec3 position;in vec2 uv;out vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`, `precision highp float;uniform sampler2D uLeaf;in vec2 vU;void main(){if(texture(uLeaf,vU).a<.42)discard;}`, { uLeaf: U.uLeaf }, {}, dO);
+  M.depthLeaf = RM(`precision highp float;uniform mat4 projectionMatrix,viewMatrix;uniform vec3 cameraPosition;in vec3 position;in vec2 uv;out vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(position-cameraPosition),1.);}`, `precision highp float;uniform sampler2D uLeaf;in vec2 vU;void main(){if(texture(uLeaf,vU).a<.42)discard;}`, { uLeaf: U.uLeaf }, {}, dO);
   M._solidVS = solidVS; M._solidFS = solidFS; M.RM = (vs, fs, ex, o, d) => RM(vs, fs, U, ex, o, d); M.VH = VH; M.WET = WET; return M;
 }
