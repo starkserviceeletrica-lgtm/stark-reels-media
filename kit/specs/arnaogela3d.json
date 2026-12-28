@@ -1,0 +1,98 @@
+{
+ "title": "Refrigeração: ar ligado e saindo quente (loop)",
+ "voice": "Orus",
+ "model": "gemini-3.1-flash-tts-preview",
+ "pause_between_requests": 8,
+ "scene": "arnaogela3d",
+ "pill": "Digita REFRIGERAÇÃO no direct",
+ "gap_after": {
+  "5": 4.0
+ },
+ "lines": [
+  {
+   "text": "Ligado em dezesseis graus e o ar sai quente. Qual desses quatro erros é o seu?",
+   "events": {
+    "ligado": "Ligado",
+    "dezesseis": "dezesseis",
+    "quente": "quente",
+    "qual": "Qual",
+    "quatro": "quatro",
+    "seu": "seu"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Primeiro: o modo. Se está em ventilar ou em seco, ele não refrigera.",
+   "events": {
+    "modo": "modo",
+    "ventilar": "ventilar",
+    "seco": "seco",
+    "refrigera": "refrigera"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Segundo: o filtro. Filtro sujo atrapalha o ar e o aparelho perde rendimento.",
+   "events": {
+    "filtro": "filtro",
+    "sujo": "sujo",
+    "atrapalha": "atrapalha",
+    "perde": "perde",
+    "rendimento": "rendimento"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Terceiro: a unidade de fora. O ventilador tem que girar e o ar tem que sair livre, sem obstáculo.",
+   "events": {
+    "unidade": "unidade",
+    "ventilador": "ventilador",
+    "girar": "girar",
+    "livre": "livre",
+    "obstaculo": "obstáculo"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Quarto: o ambiente. Porta aberta e sol batendo fazem o aparelho dar conta de menos.",
+   "events": {
+    "ambiente": "ambiente",
+    "porta": "Porta",
+    "sol": "sol",
+    "conta": "conta",
+    "menos": "menos"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Se os quatro estão certos e continua quente, pode ser falta de gás ou defeito. Aí é com técnico.",
+   "events": {
+    "certos": "certos",
+    "continua": "continua",
+    "gas": "gás",
+    "defeito": "defeito",
+    "tecnico": "técnico"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "O segredo: quase sempre o problema é simples. Confira antes de chamar alguém.",
+   "events": {
+    "segredo": "segredo",
+    "simples": "simples",
+    "confira": "Confira",
+    "chamar": "chamar"
+   },
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  },
+  {
+   "text": "Digita REFRIGERAÇÃO no direct e adquira a apostila de Refrigeração.",
+   "spoken": "Digita refrigeração no direct e adquira a apostila de refrigeração",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  }
+ ],
+ "cards": [],
+ "fx": {},
+ "end_line": 7,
+ "scene_opts": {}
+}

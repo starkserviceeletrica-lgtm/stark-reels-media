@@ -165,6 +165,13 @@
    "legenda": "legendas/bitola3d.txt",
    "aprovado": false,
    "status": "pronto, aguardando o dono ver o vídeo"
+  },
+  {
+   "nome": "arnaogela3d",
+   "arquivo": "videos/arnaogela3d.mp4",
+   "legenda": "legendas/arnaogela3d.txt",
+   "aprovado": false,
+   "status": "pronto, aguardando o dono ver o vídeo"
   }
  ]
 }
