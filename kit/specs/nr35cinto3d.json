@@ -1,0 +1,62 @@
+{
+ "title": "NR-35: inspeção do cinto antes de subir (loop, checklist de 5 itens)",
+ "voice": "Orus",
+ "model": "gemini-3.1-flash-tts-preview",
+ "pause_between_requests": 8,
+ "scene": "nr35cinto3d",
+ "pill": "Digita NR35 no direct",
+ "gap_after": {
+  "6": 4.0
+ },
+ "lines": [
+  {
+   "text": "Ele vai subir. E tem uma coisa errada no equipamento dele. Você vê?",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {"subir": "subir", "errada": "errada", "ve": "vê"}
+  },
+  {
+   "text": "Antes de subir, o equipamento é inspecionado. Cinco itens.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {"antes": "Antes", "insp": "inspecionado", "cinco": "Cinco"}
+  },
+  {
+   "text": "Um: fitas e costuras, sem corte, sem fiapo, sem costura aberta.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {"um": "Um", "fitas": "fitas", "costuras": "costuras", "corte": "corte", "fiapo": "fiapo", "aberta": "aberta"}
+  },
+  {
+   "text": "Dois: fivelas e ferragens, sem ferrugem, sem amassado.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {"dois": "Dois", "fivelas": "fivelas", "ferragens": "ferragens", "ferrugem": "ferrugem", "amassado": "amassado"}
+  },
+  {
+   "text": "Três: mosquetão, com a trava fechando sozinha.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {"tres": "Três", "mosq": "mosquetão", "trava": "trava", "sozinha": "sozinha"}
+  },
+  {
+   "text": "Quatro: absorvedor de energia, inteiro, sem estar aberto ou rasgado.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {"quatro": "Quatro", "absorvedor": "absorvedor", "inteiro": "inteiro", "aberto": "aberto", "rasgado": "rasgado"}
+  },
+  {
+   "text": "Cinco: etiqueta legível, com identificação e validade.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {"cinco5": "Cinco", "etiqueta": "etiqueta", "legivel": "legível", "ident": "identificação", "validade": "validade"}
+  },
+  {
+   "text": "Alerta: se qualquer item falhar, não suba. Troque o equipamento.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {"alerta": "Alerta", "falhar": "falhar", "naosuba": "suba", "troque": "Troque"}
+  },
+  {
+   "text": "Digita NR35 no direct e adquira a apostila do Pacote NR.",
+   "spoken": "Digita ene érre trinta e cinco no direct e adquira a apostila do pacote ene érre",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:"
+  }
+ ],
+ "cards": [],
+ "fx": {},
+ "end_line": 8,
+ "scene_opts": {}
+}

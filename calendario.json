@@ -172,6 +172,13 @@
    "legenda": "legendas/arnaogela3d.txt",
    "aprovado": false,
    "status": "pronto, aguardando o dono ver o vídeo"
+  },
+  {
+   "nome": "nr35cinto3d",
+   "arquivo": "videos/nr35cinto3d.mp4",
+   "legenda": "legendas/nr35cinto3d.txt",
+   "aprovado": false,
+   "status": "pronto, aguardando o dono ver o vídeo"
   }
  ]
 }
