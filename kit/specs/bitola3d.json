@@ -1,0 +1,112 @@
+{
+ "title": "Elétrica Predial: qual fio usar (loop)",
+ "voice": "Orus",
+ "model": "gemini-3.1-flash-tts-preview",
+ "pause_between_requests": 8,
+ "scene": "bitola3d",
+ "pill": "Digita ELÉTRICA no direct",
+ "gap_after": {
+  "6": 4.0
+ },
+ "lines": [
+  {
+   "text": "Esse fio está ligado num chuveiro. Quanto tempo até derreter?",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "fio0": "fio",
+    "chuveiro": "chuveiro",
+    "quanto": "Quanto",
+    "derreter": "derreter"
+   }
+  },
+  {
+   "text": "Quem decide a bitola não é a cor, nem o preço. É a corrente que vai passar.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "bitola": "bitola",
+    "cor": "cor",
+    "preco": "preço",
+    "corrente1": "corrente",
+    "passar": "passar"
+   }
+  },
+  {
+   "text": "Passo um: ache a potência na etiqueta, em watts.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "passo1": "Passo",
+    "potencia": "potência",
+    "etiqueta": "etiqueta",
+    "watts2": "watts"
+   }
+  },
+  {
+   "text": "Passo dois: divida pela tensão, duzentos e vinte volts. O resultado é a corrente, em amperes.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "passo2": "Passo",
+    "divida": "divida",
+    "tensao": "tensão",
+    "volts3": "volts",
+    "resultado": "resultado",
+    "corrente3": "corrente",
+    "amperes": "amperes"
+   }
+  },
+  {
+   "text": "O fio fino não aguentou.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "aguentou": "aguentou"
+   }
+  },
+  {
+   "text": "Passo três: escolha um fio que aguente mais do que essa corrente. E o disjuntor protege o fio, não o aparelho.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "passo3": "Passo",
+    "escolha": "escolha",
+    "aguente": "aguente",
+    "corrente5": "corrente",
+    "disjuntor": "disjuntor",
+    "protege": "protege",
+    "fio5": ["fio", 1],
+    "aparelho": "aparelho"
+   }
+  },
+  {
+   "text": "Passo quatro: confira a tabela. Iluminação, no mínimo um e meio. Tomadas, no mínimo dois e meio, em milímetros quadrados.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "passo4": "Passo",
+    "tabela": "tabela",
+    "iluminacao": "Iluminação",
+    "tomadas": "Tomadas",
+    "milimetros": "milímetros"
+   }
+  },
+  {
+   "text": "Alerta: fio fino esquenta, derrete a capa e pode causar incêndio.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "alerta": "Alerta",
+    "esquenta": "esquenta",
+    "capa": "capa",
+    "incendio": "incêndio"
+   }
+  },
+  {
+   "text": "Digita ELÉTRICA no direct e adquira a apostila de Elétrica.",
+   "style": "Diga com voz grave, firme e confiante, como um instrutor experiente:",
+   "events": {
+    "digita": "Digita",
+    "apostila": "apostila"
+   },
+   "spoken": "Digita elétrica no direct e adquira a apostila de elétrica"
+  }
+ ],
+ "cards": [],
+ "fx": {},
+ "end_line": 8,
+ "scene_opts": {}
+}

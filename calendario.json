@@ -158,6 +158,13 @@
    "legenda": "legendas/partidadireta3d.txt",
    "aprovado": true,
    "status": "publicado 18/12 (media 17974592003983504)"
+  },
+  {
+   "nome": "bitola3d",
+   "arquivo": "videos/bitola3d.mp4",
+   "legenda": "legendas/bitola3d.txt",
+   "aprovado": false,
+   "status": "pronto, aguardando o dono ver o vídeo"
   }
  ]
 }
