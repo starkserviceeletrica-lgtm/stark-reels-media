@@ -163,22 +163,22 @@
    "nome": "bitola3d",
    "arquivo": "videos/bitola3d.mp4",
    "legenda": "legendas/bitola3d.txt",
-   "aprovado": false,
-   "status": "pronto, aguardando o dono ver o vídeo"
+   "aprovado": true,
+   "status": "agendado: qua 31/12 12h (Recife)"
   },
   {
    "nome": "arnaogela3d",
    "arquivo": "videos/arnaogela3d.mp4",
    "legenda": "legendas/arnaogela3d.txt",
-   "aprovado": false,
-   "status": "pronto, aguardando o dono ver o vídeo"
+   "aprovado": true,
+   "status": "agendado: qui 01/01 12h (Recife)"
   },
   {
    "nome": "nr35cinto3d",
    "arquivo": "videos/nr35cinto3d.mp4",
    "legenda": "legendas/nr35cinto3d.txt",
-   "aprovado": false,
-   "status": "pronto, aguardando o dono ver o vídeo"
+   "aprovado": true,
+   "status": "agendado: sex 02/01 12h (Recife)"
   }
  ]
 }
