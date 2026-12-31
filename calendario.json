@@ -164,7 +164,7 @@
    "arquivo": "videos/bitola3d.mp4",
    "legenda": "legendas/bitola3d.txt",
    "aprovado": true,
-   "status": "agendado: qua 31/12 12h (Recife)"
+   "status": "enviado 31/12 12h com timeout; ainda não aparece na lista: conferir no perfil antes de repetir"
   },
   {
    "nome": "arnaogela3d",
