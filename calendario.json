@@ -171,14 +171,14 @@
    "arquivo": "videos/arnaogela3d.mp4",
    "legenda": "legendas/arnaogela3d.txt",
    "aprovado": true,
-   "status": "enviado 01/01 12h com timeout; lista do Windsor com cache antigo: conferir no perfil antes de repetir"
+   "status": "publicado 01/01 13h22 Recife (media 18015081794783196)"
   },
   {
    "nome": "nr35cinto3d",
    "arquivo": "videos/nr35cinto3d.mp4",
    "legenda": "legendas/nr35cinto3d.txt",
    "aprovado": true,
-   "status": "agendado: sex 02/01 12h (Recife)"
+   "status": "publicado 02/01 (media 18351563350259337); enviado ~54 min após as 12h"
   }
  ]
 }
