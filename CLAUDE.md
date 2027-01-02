@@ -38,3 +38,6 @@ Todo vídeo novo usa a voz Orus (modelo gemini-3.1-flash-tts-preview), escolhida
 
 ## Como falar com o dono (decisão dele, 02/12/2026)
 Mensagens curtas. Não narrar o que eu faço sozinho. Só avisar o que importa: (1) o que ficou pronto, em uma linha; (2) o que o dono PRECISA fazer, só o que é obrigatório e sem alternativa, numerado. Opções e explicações longas só se ele pedir.
+
+## Teste dos 100 espectadores (decisão do dono, 02/01/2027)
+Todo vídeo novo passa pelo prompt de `kit/PROMPT-100-ESPECTADORES.md` depois do roteiro e antes da aprovação do dono e da produção. Ajustar o roteiro com as mudanças de maior impacto e mostrar ao dono só o veredito e as 3 mudanças. É simulação, não previsão.

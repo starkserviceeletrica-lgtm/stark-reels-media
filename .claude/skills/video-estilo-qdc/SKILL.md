@@ -51,3 +51,6 @@ Atenção (03/12/2026): não colocar @rhaylook nem nome de pessoa nas legendas; 
 
 ## Vídeo em loop (decisão do dono, 15/12/2026)
 O último quadro emenda no primeiro. Renderizar com LOOP_END=1 (junto com END_IMG/END_SUB quando houver capa de apostila): o cartão final escuro é desligado, a capa da apostila e o pill aparecem sobre a cena, e título, marca d'água e legenda somem nos últimos 0,4 s. A cena precisa terminar com a câmera e os objetos no estado do quadro 0. O texto da capa (ex.: 'ISSO NÃO DEVIA ESTAR LIGADO') fica grande na tela desde o início; ao postar usar thumb_offset para a capa mostrar esse texto.
+
+## Teste dos 100 espectadores (02/01/2027)
+Antes de pedir aprovação do roteiro, rodar o prompt de kit/PROMPT-100-ESPECTADORES.md, aplicar as 3 mudanças de maior impacto e registrar o resultado em roteiros/<nome>-TESTE.md.
